@@ -53,8 +53,8 @@ deploy_test_job:
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} set image deployment/telegrambot telegrambot=$CI_REGISTRY_IMAGE:$VERSION
   only:
     - tags
-  
-  deploy_prod_job:
+
+deploy_prod_job:
   stage: deploy_prod
   image: nicopaez/kubectl:1.32.5
   environment: prod
@@ -68,4 +68,3 @@ deploy_test_job:
   only:
     - tags
   when: manual
-
