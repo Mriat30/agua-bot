@@ -3,13 +3,13 @@ services:
   - docker:dind
 
 variables:
-  TEAM: docentes
+  TEAM: agua
 
 stages:
   - build
   - package
   - deploy_test
-  - deplot_prod
+  - deploy_prod
 
 build_job:
   stage: build
