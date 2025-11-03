@@ -9,6 +9,7 @@ stages:
   - build
   - package
   - deploy_test
+  - deplot_prod
 
 build_job:
   stage: build
@@ -23,7 +24,6 @@ build_job:
       - reports/
     reports:
       junit: reports/spec/rspec.xml
-
 
 package_job:
   stage: package
@@ -53,3 +53,19 @@ deploy_test_job:
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} set image deployment/telegrambot telegrambot=$CI_REGISTRY_IMAGE:$VERSION
   only:
     - tags
+  
+  deploy_test_job:
+  stage: deploy_test
+  image: nicopaez/kubectl:1.32.5
+  environment: test
+  script:
+    - VERSION=$(cat VERSION.txt)
+    - cp ${KUBECONFIG} $HOME/.kube/config
+    - cp ${SECRETS} infra/${CI_ENVIRONMENT_NAME}.secrets.yaml
+    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.secrets.yaml
+    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.configmap.yaml
+    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} set image deployment/telegrambot telegrambot=$CI_REGISTRY_IMAGE:$VERSION
+  only:
+    - tags
+  when: manual
+
