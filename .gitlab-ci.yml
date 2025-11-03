@@ -3,7 +3,7 @@ services:
   - docker:dind
 
 variables:
-  TEAM: agua
+  TEAM: docentes
 
 stages:
   - build
