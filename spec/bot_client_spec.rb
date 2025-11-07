@@ -156,10 +156,33 @@ describe 'BotClient' do
   #   token = 'fake_token'
   #
   #   # Escenario: RU1 - Cuando intento registrarme con mail no tomado, es exitoso
-  #   when_i_send_text(token, '/register user@gmail.com user')
-  #   then_i_get_text(token, 'Registro exitoso!')
+  #   when_i_send_text(token, 'aleatoreo')
   #
+  #   #  El bot sugiere registrarse y muestra botón "Registrarme"
+  #   then_i_get_register_keyboard(token)
   #   app = BotClient.new(token)
+  #   app.run_once
+  #
+  #   # El usuario aprieta el botón "Registrarme"
+  #   when_i_press_register_button(token)
+  #
+  #   # El bot pide email
+  #   then_i_get_text(token, 'Decime tu email:')
+  #
+  #   app.run_once
+  #
+  #   # El usuario envía email
+  #   when_i_send_text(token, 'user@gmail.com')
+  #
+  #   # El bot pide nombre
+  #   then_i_get_text(token, 'Decime tu nombre:')
+  #
+  #   app.run_once
+  #
+  #   # El usuario envía nombre
+  #   when_i_send_text(token, 'user)
+  #
+  #   then_i_get_text(token, 'Registro exitoso!')
   #
   #   app.run_once
   # end
