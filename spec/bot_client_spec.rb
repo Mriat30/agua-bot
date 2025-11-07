@@ -152,4 +152,15 @@ describe 'BotClient' do
 
     app.run_once
   end
+  # it 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
+  #   token = 'fake_token'
+  #
+  #   # Escenario: RU1 - Cuando intento registrarme con mail no tomado, es exitoso
+  #   when_i_send_text(token, '/register user@gmail.com user')
+  #   then_i_get_text(token, 'Registro exitoso!')
+  #
+  #   app = BotClient.new(token)
+  #
+  #   app.run_once
+  # end
 end
