@@ -45,7 +45,7 @@ def when_i_send_keyboard_updates(token, message_text, inline_selection)
     .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
 end
 
-def then_i_get_text(token, message_text)
+def entonces_obtengo_texto(token, message_text)
   body = { "ok": true,
            "result": { "message_id": 12,
                        "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
@@ -94,7 +94,7 @@ describe 'BotClient' do
     token = 'fake_token'
 
     when_i_send_text(token, '/version')
-    then_i_get_text(token, Version.current)
+    entonces_obtengo_texto(token, Version.current)
 
     app = BotClient.new(token)
 
@@ -105,7 +105,7 @@ describe 'BotClient' do
     token = 'fake_token'
 
     when_i_send_text(token, '/say_hi Emilio')
-    then_i_get_text(token, 'Hola, Emilio')
+    entonces_obtengo_texto(token, 'Hola, Emilio')
 
     app = BotClient.new(token)
 
@@ -116,7 +116,7 @@ describe 'BotClient' do
     token = 'fake_token'
 
     when_i_send_text(token, '/start')
-    then_i_get_text(token, 'Hola, Emilio')
+    entonces_obtengo_texto(token, 'Hola, Emilio')
 
     app = BotClient.new(token)
 
@@ -127,7 +127,7 @@ describe 'BotClient' do
     token = 'fake_token'
 
     when_i_send_text(token, '/stop')
-    then_i_get_text(token, 'Chau, egutter')
+    entonces_obtengo_texto(token, 'Chau, egutter')
 
     app = BotClient.new(token)
 
@@ -149,7 +149,7 @@ describe 'BotClient' do
     token = 'fake_token'
 
     when_i_send_keyboard_updates(token, 'Quien se queda con el trono?', '2')
-    then_i_get_text(token, 'A mi también me encantan los dragones!')
+    entonces_obtengo_texto(token, 'A mi también me encantan los dragones!')
 
     app = BotClient.new(token)
 
@@ -163,14 +163,60 @@ describe 'BotClient' do
   #   app = BotClient.new(token)
   #   app.run_once
   #   when_i_press_register_button(token)
-  #   then_i_get_text(token, 'Decime tu email:')
+  #   entonces_obtengo_texto(token, 'Decime tu email:')
   #   app.run_once
   #   when_i_send_text(token, 'user@gmail.com')
-  #   then_i_get_text(token, 'Decime tu nombre:')
+  #   entonces_obtengo_texto(token, 'Decime tu nombre:')
   #   app.run_once
   #   when_i_send_text(token, 'user')
-  #   then_i_get_text(token, 'Registro exitoso!')
+  #   entonces_obtengo_texto(token, 'Registro exitoso!')
   #   app.run_once
+  # end
+
+  # xit 'bRU2 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
+  #   token = 'fake_token'
+  #   dado_que_estoy_registrado(token)
+  #   dado_que_hay_cancha_disponible(token, "Fútbol")
+  #   app = BotClient.new(token)
+  #   app.run_once
+  #   cuando_aprieto_reservar_cancha_boton(token)
+  #   entonces_obtengo_texto(token, 'Seleccione el deporte')
+  #   cuando_aprieto_seleccionar_deporte_boton(token, "Fútbol")
+  #   entonces_obtengo_texto(token, 'Seleccione la cancha')
+  #   cuando_aprieto_seleccionar_cancha_boton(token)
+  #   entonces_obtengo_texto(token, 'Seleccione el día')
+  #   cuando_aprieto_seleccionar_dia_boton(token, "10-11-2025")
+  #   entonces_obtengo_texto(token, 'Seleccione el horario')
+  #   cuando_aprieto_seleccionar_horario_boton(token, "18:00")
+  #   entonces_obtengo_texto(token, 'Confirma la reserva para el día 10-11-2025 en el horario 18:00 en la cancha x para jugar Fútbol')
+  #   cuando_aprieto_confirmar_reserva_boton(token)
+  #   entonces_obtengo_texto(token, 'Reserva exitosa!')
+  # end
+
+  # xit 'bRU3 - Cuando intento reservar una cancha ocupada estando registrado, no se muestra la cancha en el listado' do
+  #   token = 'fake_token'
+  #   dado_que_estoy_registrado(token)
+  #   dado_que_hay_cancha_ocupada(token, "Fútbol", "10-11-2025", "18:00")
+  #   app = BotClient.new(token)
+  #   app.run_once
+  #   cuando_aprieto_reservar_cancha_boton(token)
+  #   entonces_obtengo_texto(token, 'Seleccione el deporte')
+  #   cuando_aprieto_seleccionar_deporte_boton(token, "Fútbol")
+  #   entonces_obtengo_texto(token, 'Seleccione la cancha')
+  #   cuando_aprieto_seleccionar_cancha_boton(token)
+  #   entonces_obtengo_texto(token, 'Seleccione el día')
+  #   cuando_aprieto_seleccionar_dia_boton(token, "10-11-2025")
+  #   entonces_obtengo_texto(token, 'Seleccione el horario')
+  #   no_se_muestra_horario_ocupado(token, "18:00")
+  # end
+
+  # xit 'bRU4 - Cuando intento reservar una cancha no estando registrado, obtengo texto de que debo estarlo' do
+  #   token = 'fake_token'
+  #   dado_que_hay_cancha_disponible(token, "Fútbol")
+  #   app = BotClient.new(token)
+  #   app.run_once
+  #   cuando_aprieto_reservar_cancha_boton(token)
+  #   entonces_obtengo_texto(token, 'Debe registrarse para reservar una cancha.')
   # end
 
   it 'responde con botón de registración cuando envío un texto' do
