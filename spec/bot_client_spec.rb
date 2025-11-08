@@ -59,6 +59,20 @@ def then_i_get_text(token, message_text)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def then_i_get_register_keyboard(token)
+  body = { "ok": true, "result": { "message_id": 99 } }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(
+      body: hash_including(
+        'chat_id' => '141733544',
+        'text' => '¿Querés registrarte?',
+        'reply_markup' => '{"inline_keyboard":[[{"text":"Registrarme","callback_data":"register"}]]}'
+      )
+    )
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
 def then_i_get_keyboard_message(token, message_text)
   body = { "ok": true,
            "result": { "message_id": 12,
@@ -142,48 +156,29 @@ describe 'BotClient' do
     app.run_once
   end
 
-  it 'should get an unknown message message and respond with Do not understand' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/unknown')
-    then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-  # it 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
+  # xit 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
   #   token = 'fake_token'
-  #
-  #   # Escenario: RU1 - Cuando intento registrarme con mail no tomado, es exitoso
   #   when_i_send_text(token, 'aleatoreo')
-  #
-  #   #  El bot sugiere registrarse y muestra botón "Registrarme"
   #   then_i_get_register_keyboard(token)
   #   app = BotClient.new(token)
   #   app.run_once
-  #
-  #   # El usuario aprieta el botón "Registrarme"
   #   when_i_press_register_button(token)
-  #
-  #   # El bot pide email
   #   then_i_get_text(token, 'Decime tu email:')
-  #
   #   app.run_once
-  #
-  #   # El usuario envía email
   #   when_i_send_text(token, 'user@gmail.com')
-  #
-  #   # El bot pide nombre
   #   then_i_get_text(token, 'Decime tu nombre:')
-  #
   #   app.run_once
-  #
-  #   # El usuario envía nombre
-  #   when_i_send_text(token, 'user)
-  #
+  #   when_i_send_text(token, 'user')
   #   then_i_get_text(token, 'Registro exitoso!')
-  #
   #   app.run_once
   # end
+
+  it 'responde con botón de registración cuando envío un texto' do
+    token = 'prueba'
+    when_i_send_text(token, 'Hola')
+    then_i_get_register_keyboard(token)
+
+    app = BotClient.new(token)
+    app.run_once
+  end
 end

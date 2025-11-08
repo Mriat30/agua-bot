@@ -54,6 +54,17 @@ class Routes
   end
 
   default do |bot, message|
-    bot.api.send_message(chat_id: message.chat.id, text: 'Uh? No te entiendo! Me repetis la pregunta?')
+    kb = [
+      [
+        Telegram::Bot::Types::InlineKeyboardButton.new(text: 'Registrarme', callback_data: 'register')
+      ]
+    ]
+    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: kb)
+
+    bot.api.send_message(
+      chat_id: message.chat.id,
+      text: '¿Querés registrarte?',
+      reply_markup: markup
+    )
   end
 end
