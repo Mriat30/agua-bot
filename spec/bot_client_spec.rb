@@ -173,7 +173,7 @@ describe 'BotClient' do
   #   app.run_once
   # end
 
-  # xit 'bRU2 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
+  # xit 'bRC1 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
   #   token = 'fake_token'
   #   dado_que_estoy_registrado(token)
   #   dado_que_hay_cancha_disponible(token, "Fútbol")
@@ -193,7 +193,7 @@ describe 'BotClient' do
   #   entonces_obtengo_texto(token, 'Reserva exitosa!')
   # end
 
-  # xit 'bRU3 - Cuando intento reservar una cancha ocupada estando registrado, no se muestra la cancha en el listado' do
+  # xit 'bRC2 - Cuando intento reservar una cancha ocupada estando registrado, no se muestra la cancha en el listado' do
   #   token = 'fake_token'
   #   dado_que_estoy_registrado(token)
   #   dado_que_hay_cancha_ocupada(token, "Fútbol", "10-11-2025", "18:00")
@@ -210,7 +210,7 @@ describe 'BotClient' do
   #   no_se_muestra_horario_ocupado(token, "18:00")
   # end
 
-  # xit 'bRU4 - Cuando intento reservar una cancha no estando registrado, obtengo texto de que debo estarlo' do
+  # xit 'bRC3 - Cuando intento reservar una cancha no estando registrado, obtengo texto de que debo estarlo' do
   #   token = 'fake_token'
   #   dado_que_hay_cancha_disponible(token, "Fútbol")
   #   app = BotClient.new(token)
