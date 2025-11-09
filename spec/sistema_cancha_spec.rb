@@ -6,7 +6,7 @@ describe 'SistemaCancha' do
     conector = instance_double(ConectorApi)
     allow(conector).to receive(:registrar_cliente).and_return(true)
     sistema_cancha = SistemaCancha.new(conector)
-    resultado = sistema_cancha.registrar('usuario_nuevo', 'usuario_nuevo@gmail.com')
+    resultado = sistema_cancha.registrar('usuario_nuevo', 'usuario_nuevo@gmail.com', '0000000000')
     expect(resultado).to be true
   end
 
@@ -15,7 +15,7 @@ describe 'SistemaCancha' do
     allow(conector).to receive(:registrar_cliente).and_raise(StandardError)
 
     sistema_cancha = SistemaCancha.new(conector)
-    resultado = sistema_cancha.registrar('usuario_existente', 'usuario_existente@gmail.com')
+    resultado = sistema_cancha.registrar('usuario_existente', 'usuario_existente@gmail.com', '0000000000')
     expect(resultado).to be false
   end
 end

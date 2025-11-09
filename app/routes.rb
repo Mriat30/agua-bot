@@ -53,7 +53,7 @@ class Routes
     manejar_mensaje_default(bot, message)
   end
 
-  def self.registrar_usuario(bot, message)
+  def self.registrar_usuario(bot, message) # rubocop:disable Metrics/AbcSize
     user_id = message.from.id
     nombre = message.text
 
@@ -63,7 +63,7 @@ class Routes
     api_url = ENV['API_URL']
     sistema = SistemaCancha.new(ConectorApi.new(api_url))
 
-    texto = if sistema.registrar(nombre, email)
+    texto = if sistema.registrar(nombre, email, user_id.to_s)
               'Registro exitoso!'
             else
               'Hubo un error en el registro. Por favor, intentá nuevamente más tarde.'
@@ -100,7 +100,7 @@ class Routes
     api_url = ENV['API_URL']
     sistema = SistemaCancha.new(ConectorApi.new(api_url))
 
-    texto = if sistema.registrar(nombre, email)
+    texto = if sistema.registrar(nombre, email, user_id.to_s)
               'Registro exitoso!'
             else
               'Hubo un error en el registro. Por favor, intentá nuevamente más tarde.'

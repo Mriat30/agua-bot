@@ -11,7 +11,6 @@ class StubRequestHelper
     stub_request(:post, "#{@api_url}/usuarios")
       .with(
         headers: { 'Content-Type' => 'application/json' },
-        # Agrega esta línea para que también espere un body que sea un JSON
         body: hash_including(mail: String, nombre: String, username: String)
       )
       .to_return(
