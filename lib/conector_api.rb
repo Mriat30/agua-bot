@@ -3,8 +3,13 @@ class ConectorApi
     @api_url = api_url
   end
 
-  def registrar_cliente(_mail, _nombre)
-    # TODO: implementar llamada HTTP real a la API externa y manejar errores/respuestas.
-    true
+  def registrar_cliente(mail, nombre)
+    body = {  mail:, nombre: }
+    respuesta = Faraday.post("#{@api_url}/usuarios", body.to_json)
+    if respuesta.status == 201
+      true
+    else
+      raise StandardError
+    end
   end
 end
