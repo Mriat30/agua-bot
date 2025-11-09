@@ -94,39 +94,6 @@ describe 'BotClient' do
     app.run_once
   end
 
-  it 'should get a /say_hi message and respond with Hola Emilio' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/say_hi Emilio')
-    entonces_obtengo_texto(token, 'Hola, Emilio')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
-  it 'should get a /start message and respond with Hola' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/start')
-    entonces_obtengo_texto(token, 'Hola, Emilio')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
-  it 'should get a /stop message and respond with Chau' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/stop')
-    entonces_obtengo_texto(token, 'Chau, egutter')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
   # xit 'bRC1 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
   #   token = 'fake_token'
   #   dado_que_estoy_registrado(token)
