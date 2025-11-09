@@ -1,5 +1,6 @@
 require 'spec_helper'
 require 'web_mock'
+require_relative 'stub_request_helper'
 # Uncomment to use VCR
 # require 'vcr_helper'
 
@@ -152,12 +153,11 @@ describe 'BotClient' do
   # rubocop:disable RSpec/ExampleLength
   it 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
     token = 'fake_token'
+    api_url = 'http://fake_url.com'
 
-    stub_request_post_usuarios_exito
-
-    ENV['API_URL'] = 'http://fake_url.com'
     # stub de la llamada a la API externa que realiza el registro
-    stub_request(:post, "#{ENV['API_URL']}/usuarios").to_return(status: 201, body: '', headers: {})
+    StubRequestHelper.new(api_url).stub_request_post_usuarios_exito
+    ENV['API_URL'] = api_url
 
     # paso 1: envío un texto cualquiera -> debería recibir el teclado de "Registrarme"
     when_i_send_text(token, 'Hola')
