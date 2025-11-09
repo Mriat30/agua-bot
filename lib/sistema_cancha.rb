@@ -4,7 +4,7 @@ class SistemaCancha
   end
 
   def registrar(nombre_usuario, email)
-    @conector_api.registrar_cliente(nombre_usuario, email)
+    @conector_api.registrar_cliente(email, nombre_usuario)
     true
   rescue StandardError
     false

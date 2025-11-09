@@ -30,6 +30,15 @@ module Routing
     clazz.extend ClazzMethods
   end
 
+  def extract_message_text(message)
+    return '' if message.nil?
+
+    text_from_direct(message) ||
+      text_from_data_and_message(message) ||
+      text_from_callback_query_wrapper(message) ||
+      ''
+  end
+
   def handle(bot, message)
     handler = find_handler_for(message)
     handler, named_captures = find_regex_handler_for(message) if handler.nil?
@@ -37,7 +46,12 @@ module Routing
     if !handler.nil?
       handler.call(bot, message, named_captures)
     else
-      (handler || default_handler(message)).call(bot, message)
+      target_message = if message.respond_to?(:message) && !message.respond_to?(:text)
+                         message.message
+                       else
+                         message
+                       end
+      (handler || default_handler(target_message)).call(bot, target_message)
     end
   end
 
@@ -65,6 +79,33 @@ module Routing
 
   private
 
+  def text_from_direct(message)
+    return unless message.respond_to?(:text)
+
+    message.text unless message.text.nil?
+  end
+
+  def text_from_data_and_message(message)
+    return unless message.respond_to?(:data) && message.respond_to?(:message) && message.message.respond_to?(:text)
+
+    return message.message.text unless message.message.text.nil?
+    return message.data unless message.data.nil?
+
+    nil
+  end
+
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+  def text_from_callback_query_wrapper(message)
+    return unless message.respond_to?(:callback_query) && message.callback_query
+
+    cq = message.callback_query
+    return cq.data if cq.respond_to?(:data) && !cq.data.nil?
+    return cq.message.text if cq.respond_to?(:message) && cq.message.respond_to?(:text) && !cq.message.text.nil?
+
+    nil
+  end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
+
   def find_handler_for(message)
     case message
     when Telegram::Bot::Types::Message
@@ -79,14 +120,16 @@ module Routing
   end
 
   def find_regex_handler_for(message)
-    message_text = message.text
+    message_text = extract_message_text(message)
     regex, handler = Routing.regex_message_handlers.find do |regex, _block|
       message_text =~ regex
     end
     return unless handler
 
     matches = message_text.match(regex)
-    [handler, matches.named_captures]
+
+    named_captures = matches.respond_to?(:named_captures) ? matches.named_captures : {}
+    [handler, named_captures]
   end
 
   def default_handler(message)

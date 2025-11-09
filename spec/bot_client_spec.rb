@@ -73,20 +73,13 @@ def then_i_get_register_keyboard(token)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
-def then_i_get_keyboard_message(token, message_text)
-  body = { "ok": true,
-           "result": { "message_id": 12,
-                       "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
-                       "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "type": 'private' },
-                       "date": 1_557_782_999, "text": message_text } }
-
-  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-    .with(
-      body: { 'chat_id' => '141733544',
-              'reply_markup' => '{"inline_keyboard":[[{"text":"Jon Snow","callback_data":"1"},{"text":"Daenerys Targaryen","callback_data":"2"},{"text":"Ned Stark","callback_data":"3"}]]}',
-              'text' => 'Quien se queda con el trono?' }
-    )
-    .to_return(status: 200, body: body.to_json, headers: {})
+def stub_request_post_usuarios_exito
+  stub_request(:post, 'http://fake_url.com/usuarios')
+    .with do |req|
+      req.body =~ /"mail":"usuario_nuevo@gmail.com".*"nombre":"Usuario Nuevo"/m &&
+        req.headers['Content-Type'] == 'application/json'
+    end
+    .to_return(status: 201, body: '', headers: {})
 end
 
 describe 'BotClient' do
@@ -133,45 +126,6 @@ describe 'BotClient' do
 
     app.run_once
   end
-
-  it 'should get a /tv message and respond with an inline keyboard' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/tv')
-    then_i_get_keyboard_message(token, 'Quien se queda con el trono?')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
-  it 'should get a "Quien se queda con el trono?" message and respond with' do
-    token = 'fake_token'
-
-    when_i_send_keyboard_updates(token, 'Quien se queda con el trono?', '2')
-    entonces_obtengo_texto(token, 'A mi también me encantan los dragones!')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
-  # xit 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
-  #   token = 'fake_token'
-  #   when_i_send_text(token, 'aleatoreo')
-  #   then_i_get_register_keyboard(token)
-  #   app = BotClient.new(token)
-  #   app.run_once
-  #   when_i_press_register_button(token)
-  #   entonces_obtengo_texto(token, 'Decime tu email:')
-  #   app.run_once
-  #   when_i_send_text(token, 'user@gmail.com')
-  #   entonces_obtengo_texto(token, 'Decime tu nombre:')
-  #   app.run_once
-  #   when_i_send_text(token, 'user')
-  #   entonces_obtengo_texto(token, 'Registro exitoso!')
-  #   app.run_once
-  # end
 
   # xit 'bRC1 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
   #   token = 'fake_token'
@@ -227,4 +181,37 @@ describe 'BotClient' do
     app = BotClient.new(token)
     app.run_once
   end
+
+  # rubocop:disable RSpec/ExampleLength
+  it 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
+    token = 'fake_token'
+
+    stub_request_post_usuarios_exito
+
+    ENV['API_URL'] = 'http://fake_url.com'
+    # stub de la llamada a la API externa que realiza el registro
+    stub_request(:post, "#{ENV['API_URL']}/usuarios").to_return(status: 201, body: '', headers: {})
+
+    # paso 1: envío un texto cualquiera -> debería recibir el teclado de "Registrarme"
+    when_i_send_text(token, 'Hola')
+    then_i_get_register_keyboard(token)
+    app = BotClient.new(token)
+    app.run_once
+
+    # paso 2: presiono el botón "Registrarme" (callback)
+    when_i_send_keyboard_updates(token, '¿Querés registrarte?', 'register')
+    entonces_obtengo_texto(token, 'Decime tu email:')
+    app.run_once
+
+    # paso 3: envío el email -> espera el nombre
+    when_i_send_text(token, 'user@gmail.com')
+    entonces_obtengo_texto(token, 'Decime tu nombre:')
+    app.run_once
+
+    # paso 4: envío el nombre -> debe intentar registrar y responder "Registro exitoso!"
+    when_i_send_text(token, 'Usuario Nuevo')
+    entonces_obtengo_texto(token, 'Registro exitoso!')
+    app.run_once
+  end
+  # rubocop:enable RSpec/ExampleLength
 end

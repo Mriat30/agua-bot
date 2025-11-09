@@ -5,29 +5,19 @@ require 'webmock/rspec'
 describe 'ConectorApi' do
   def stub_request_post_usuarios_exito
     stub_request(:post, 'http://fake_url.com/usuarios')
-      .with(
-        body: { '{"mail":"usuario_nuevo@gmail.com","nombre":"Usuario Nuevo"}' => nil },
-        headers: {
-          'Accept' => '*/*',
-          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
-          'Content-Type' => 'application/x-www-form-urlencoded',
-          'User-Agent' => 'Faraday v2.7.4'
-        }
-      )
+      .with do |req|
+        req.body =~ /"mail":"usuario_nuevo@gmail.com".*"nombre":"Usuario Nuevo"/m &&
+          req.headers['Content-Type'] == 'application/json'
+      end
       .to_return(status: 201, body: '', headers: {})
   end
 
   def stub_request_post_usuarios_falla
     stub_request(:post, 'http://invalid_url/usuarios')
-      .with(
-        body: { '{"mail":"usuario_nuevo@gmail.com","nombre":"Usuario Nuevo"}' => nil },
-        headers: {
-          'Accept' => '*/*',
-          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
-          'Content-Type' => 'application/x-www-form-urlencoded',
-          'User-Agent' => 'Faraday v2.7.4'
-        }
-      )
+      .with do |req|
+        req.body =~ /"mail":"usuario_nuevo@gmail.com".*"nombre":"Usuario Nuevo"/m &&
+          req.headers['Content-Type'] == 'application/json'
+      end
       .to_return(status: 500, body: '', headers: {})
   end
 
