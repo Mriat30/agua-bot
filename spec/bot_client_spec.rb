@@ -142,8 +142,6 @@ describe 'BotClient' do
   #   cuando_aprieto_reservar_cancha_boton(token)
   #   entonces_obtengo_texto(token, 'Seleccione el deporte')
   #   cuando_aprieto_seleccionar_deporte_boton(token, "Fútbol")
-  #   entonces_obtengo_texto(token, 'Seleccione la cancha')
-  #   cuando_aprieto_seleccionar_cancha_boton(token)
   #   entonces_obtengo_texto(token, 'Seleccione el día')
   #   cuando_aprieto_seleccionar_dia_boton(token, "10-11-2025")
   #   entonces_obtengo_texto(token, 'Seleccione el horario')
@@ -162,8 +160,6 @@ describe 'BotClient' do
   #   cuando_aprieto_reservar_cancha_boton(token)
   #   entonces_obtengo_texto(token, 'Seleccione el deporte')
   #   cuando_aprieto_seleccionar_deporte_boton(token, "Fútbol")
-  #   entonces_obtengo_texto(token, 'Seleccione la cancha')
-  #   cuando_aprieto_seleccionar_cancha_boton(token)
   #   entonces_obtengo_texto(token, 'Seleccione el día')
   #   cuando_aprieto_seleccionar_dia_boton(token, "10-11-2025")
   #   entonces_obtengo_texto(token, 'Seleccione el horario')
@@ -179,14 +175,13 @@ describe 'BotClient' do
   #   entonces_obtengo_texto(token, 'Debe registrarse para reservar una cancha.')
   # end
 
-  # it 'responde con botón de registración cuando envío un texto' do
-  #   token = 'prueba'
-  #   cuando_envio_texto(token, 'Hola')
-  #   then_i_get_register_keyboard(token)
-  #
-  #   app = BotClient.new(token)
-  #   app.run_once
-  #  end
+  it 'responde con botón de registración cuando envío un texto' do
+    token = 'prueba'
+    cuando_envio_texto(token, 'Hola')
+    then_i_get_register_keyboard(token)
+    app = BotClient.new(token)
+    app.run_once
+  end
 
   # rubocop:disable RSpec/ExampleLength
   it 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
@@ -216,6 +211,15 @@ describe 'BotClient' do
     # paso 4: envío el nombre -> debe intentar registrar y responder "Registro exitoso!"
     cuando_envio_texto(token, 'Usuario Nuevo')
     entonces_obtengo_texto(token, 'Registro exitoso!')
+    app.run_once
+  end
+
+  it 'dado que estoy registrado, cuando envío un texto, obtengo opción reservar en el menú' do
+    token = 'prueba'
+    entonces_obtengo_boton_reservar(token)
+    dado_que_estoy_registrado(token)
+    cuando_envio_texto(token, 'Hola')
+    app = BotClient.new(token)
     app.run_once
   end
   # rubocop:enable RSpec/ExampleLength

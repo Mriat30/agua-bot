@@ -4,13 +4,23 @@ require "#{File.dirname(__FILE__)}/tv/series"
 require "#{File.dirname(__FILE__)}/../lib/conector_api"
 require "#{File.dirname(__FILE__)}/../lib/sistema_cancha"
 
+# rubocop:disable Metrics/ClassLength
 class Routes
   include Routing
 
   @pending_registrations = {}
+  @registered_users = {}
 
   class << self
-    attr_accessor :pending_registrations
+    attr_accessor :pending_registrations, :registered_users
+  end
+
+  def self.registered?(user_id)
+    !!registered_users[user_id]
+  end
+
+  def self.mark_registered(user_id)
+    registered_users[user_id] = true
   end
 
   on_message '/busqueda_centro' do |bot, message|
@@ -63,12 +73,14 @@ class Routes
     api_url = ENV['API_URL']
     sistema = SistemaCancha.new(ConectorApi.new(api_url))
 
-    texto = if sistema.registrar(nombre, email, user_id.to_s)
+    success = sistema.registrar(nombre, email, user_id.to_s)
+    texto = if success
               'Registro exitoso!'
             else
               'Hubo un error en el registro. Por favor, intentá nuevamente más tarde.'
             end
     bot.api.send_message(chat_id: message.chat.id, text: texto)
+    mark_registered(user_id) if success
   end
 
   def self.manejar_mensaje_default(bot, message)
@@ -78,7 +90,24 @@ class Routes
     return if procesar_email_pendiente(bot, message, user_id, pending)
     return if procesar_nombre_pendiente(bot, message, user_id, pending)
 
-    mostrar_teclado_registro(bot, message)
+    if registered?(user_id)
+      mostrar_menu(bot, message)
+    else
+      mostrar_teclado_registro(bot, message)
+    end
+  end
+
+  def self.mostrar_menu(bot, message)
+    kb = [[
+      Telegram::Bot::Types::InlineKeyboardButton.new(text: 'Reservar', callback_data: 'reservar')
+    ]]
+    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: kb)
+
+    bot.api.send_message(
+      chat_id: message.chat.id,
+      text: 'Menú',
+      reply_markup: markup
+    )
   end
 
   def self.procesar_email_pendiente(bot, message, user_id, pending)
@@ -97,16 +126,23 @@ class Routes
     stored = pending_registrations.delete(user_id) || {}
     email = stored[:email] || ''
 
+    success, texto = perform_registration_and_text(nombre, email, user_id)
+    bot.api.send_message(chat_id: message.chat.id, text: texto)
+    mark_registered(user_id) if success
+    true
+  end
+
+  def self.perform_registration_and_text(nombre, email, user_id)
     api_url = ENV['API_URL']
     sistema = SistemaCancha.new(ConectorApi.new(api_url))
 
-    texto = if sistema.registrar(nombre, email, user_id.to_s)
+    success = sistema.registrar(nombre, email, user_id.to_s)
+    texto = if success
               'Registro exitoso!'
             else
               'Hubo un error en el registro. Por favor, intentá nuevamente más tarde.'
             end
-    bot.api.send_message(chat_id: message.chat.id, text: texto)
-    true
+    [success, texto]
   end
 
   def self.mostrar_teclado_registro(bot, message)
@@ -122,3 +158,4 @@ class Routes
     )
   end
 end
+# rubocop:enable Metrics/ClassLength
