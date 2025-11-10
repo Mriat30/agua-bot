@@ -250,7 +250,7 @@ describe 'BotClient' do
     ENV['API_URL'] = api_url
 
     # Stub la API de deportes
-    StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis]) # Ajustado para coincidir con el body del error
+    StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
 
     # Stubs de Telegram
     entonces_obtengo_boton_reservar(token)
@@ -276,5 +276,35 @@ describe 'BotClient' do
         .with(body: hash_including('text' => 'Seleccione el deporte'))
     ).to have_been_made
   end
+
+  it 'al seleccionar reservar y el deporte, se muestran las opciones de días' do
+    token = 'prueba'
+    api_url = 'http://fake_url.com'
+    ENV['API_URL'] = api_url
+
+    StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+
+    stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+      .to_return(status: 200, body: '{}', headers: {})
+    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .to_return(status: 200, body: '{}', headers: {})
+
+    dado_que_estoy_registrado(token)
+    cuando_envio_texto(token, 'Hola')
+    app = BotClient.new(token)
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Tennis')
+    app.run_once
+
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => 'Seleccione el día'))
+    ).to have_been_made
+  end
+
   # rubocop:enable RSpec/ExampleLength
 end

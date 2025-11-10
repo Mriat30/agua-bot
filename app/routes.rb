@@ -75,6 +75,23 @@ class Routes
     bot.api.send_message(chat_id: message.message.chat.id, text: 'Seleccione el deporte', reply_markup: markup)
   end
 
+  on_response_to 'Seleccione el deporte' do |bot, message|
+    data = message.respond_to?(:data) ? message.data : message.callback_query&.data
+    next unless data&.start_with?('deporte:')
+
+    deporte = data.split(':', 2).last
+    mostrar_dias_disponibles(bot, message, deporte, offset: 0)
+  end
+
+  on_response_to 'Seleccione el día' do |bot, message|
+    data = message.respond_to?(:data) ? message.data : message.callback_query&.data
+    next unless data&.start_with?('dias:')
+
+    _, deporte, offset_str = data.split(':')
+    offset = offset_str.to_i + 5
+    mostrar_dias_disponibles(bot, message, deporte, offset:)
+  end
+
   default do |bot, message|
     manejar_mensaje_default(bot, message)
   end
@@ -159,6 +176,38 @@ class Routes
               'Hubo un error en el registro. Por favor, intentá nuevamente más tarde.'
             end
     [success, texto]
+  end
+
+  def self.mostrar_dias_disponibles(bot, message, deporte, offset: 0)
+    dias = generar_dias(offset)
+    markup = construir_teclado_dias(dias, deporte, offset)
+
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: 'Seleccione el día',
+      reply_markup: markup
+    )
+  end
+
+  def self.generar_dias(offset)
+    hoy = Date.today
+    (0...5).map { |i| hoy + (i + offset) }
+  end
+
+  def self.construir_teclado_dias(dias, deporte, offset)
+    boton = dias.map do |dia|
+      [Telegram::Bot::Types::InlineKeyboardButton.new(
+        text: dia.strftime('%d-%m-%Y'),
+        callback_data: "dia:#{deporte}:#{dia.strftime('%d-%m-%Y')}"
+      )]
+    end
+
+    boton << [Telegram::Bot::Types::InlineKeyboardButton.new(
+      text: 'Mostrar más',
+      callback_data: "dias:#{deporte}:#{offset}"
+    )]
+
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: boton)
   end
 
   def self.mostrar_teclado_registro(bot, message)
