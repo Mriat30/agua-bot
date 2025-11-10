@@ -15,14 +15,26 @@ class ConectorApi
   end
 
   def usuario_registrado?(username)
-    response = Faraday.get("#{@api_url}/usuarios") do |req|
+    respuesta = Faraday.get("#{@api_url}/usuarios") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.body = { username: }.to_json
     end
-    response.status == 200
+    respuesta.status == 200
   rescue StandardError
     false
   end
 
-  def deportes_disponibles; end
+  def deportes_disponibles
+    respuesta = Faraday.get("#{@api_url}/deportes") do |req|
+      req.headers['Content-Type'] = 'application/json'
+    end
+    if respuesta.status == 200
+      parsed = JSON.parse(respuesta.body)
+      Array(parsed['deportes'] || [])
+    else
+      raise StandardError
+    end
+  rescue StandardError
+    []
+  end
 end

@@ -55,4 +55,16 @@ class StubRequestHelper
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_request_get_deportes_exito
+    stub_request(:get, "#{@api_url}/deportes")
+      .with(
+        headers: { 'Content-Type' => 'application/json' }
+      )
+      .to_return(
+        status: 200,
+        body: { deportes: %w[Futbol Basquet Tennis] }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

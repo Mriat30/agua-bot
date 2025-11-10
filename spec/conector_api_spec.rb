@@ -38,4 +38,13 @@ describe 'ConectorApi' do
     registrado = conector_api.usuario_registrado?('0000000000')
     expect(registrado).to be false
   end
+
+  it 'deportes_disponibles llama a la api y devuelve la lista de deportes' do
+    api_url = 'http://fake_url.com'
+    StubRequestHelper.new(api_url).stub_request_get_deportes_exito
+
+    conector_api = ConectorApi.new(api_url)
+    deportes = conector_api.deportes_disponibles
+    expect(deportes).to eq(%w[Futbol Basquet Tennis])
+  end
 end
