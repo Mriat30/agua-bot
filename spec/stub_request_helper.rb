@@ -42,4 +42,17 @@ class StubRequestHelper
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_request_get_usuario_registrado_falla
+    stub_request(:get, "#{@api_url}/usuarios")
+      .with(
+        headers: { 'Content-Type' => 'application/json' },
+        body: hash_including(username: String)
+      )
+      .to_return(
+        status: 404,
+        body: { error: 'not_found' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

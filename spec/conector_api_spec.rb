@@ -29,4 +29,13 @@ describe 'ConectorApi' do
     registrado = conector_api.usuario_registrado?('0000000000')
     expect(registrado).to be true
   end
+
+  it 'obtener si usuario no esta registrado llama a la api y devuelve false' do
+    api_url = 'http://fake_url.com'
+    StubRequestHelper.new(api_url).stub_request_get_usuario_registrado_falla
+
+    conector_api = ConectorApi.new(api_url)
+    registrado = conector_api.usuario_registrado?('0000000000')
+    expect(registrado).to be false
+  end
 end
