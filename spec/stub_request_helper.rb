@@ -29,4 +29,17 @@ class StubRequestHelper
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_request_get_usuario_registrado_exito
+    stub_request(:get, "#{@api_url}/usuarios")
+      .with(
+        headers: { 'Content-Type' => 'application/json' },
+        body: hash_including(username: String)
+      )
+      .to_return(
+        status: 200,
+        body: { mail: 'usuario_registrado@gmail.com', nombre: 'Usuario Registrado' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

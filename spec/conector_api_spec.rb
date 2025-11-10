@@ -20,4 +20,13 @@ describe 'ConectorApi' do
       conector_api.registrar_cliente('usuario_nuevo@gmail.com', 'Usuario Nuevo', '0000000000')
     end.to raise_error(StandardError)
   end
+
+  it 'obtener si usuario esta registrado llama a la api y devuelve true' do
+    api_url = 'http://fake_url.com'
+    StubRequestHelper.new(api_url).stub_request_get_usuario_registrado_exito
+
+    conector_api = ConectorApi.new(api_url)
+    registrado = conector_api.usuario_registrado?('0000000000')
+    expect(registrado).to be true
+  end
 end

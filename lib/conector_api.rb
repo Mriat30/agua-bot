@@ -13,4 +13,14 @@ class ConectorApi
 
     raise StandardError
   end
+
+  def usuario_registrado?(username)
+    response = Faraday.get("#{@api_url}/usuarios") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.body = { username: }.to_json
+    end
+    response.status == 200
+  rescue StandardError
+    false
+  end
 end
