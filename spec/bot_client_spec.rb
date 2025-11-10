@@ -6,7 +6,7 @@ require_relative 'stub_request_helper'
 
 require "#{File.dirname(__FILE__)}/../app/bot_client"
 
-def when_i_send_text(token, message_text)
+def cuando_envio_texto(token, message_text)
   body = { "ok": true, "result": [{ "update_id": 693_981_718,
                                     "message": { "message_id": 11,
                                                  "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "language_code": 'en' },
@@ -60,6 +60,30 @@ def entonces_obtengo_texto(token, message_text)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def dado_que_estoy_registrado(token)
+  api_url = 'http://fake_url.com'
+  # stub de la llamada a la API externa que realiza el registro
+  StubRequestHelper.new(api_url).stub_request_post_usuarios_exito
+  ENV['API_URL'] = api_url
+
+  cuando_envio_texto(token, 'Hola')
+  then_i_get_register_keyboard(token)
+  app = BotClient.new(token)
+  app.run_once
+
+  when_i_send_keyboard_updates(token, '¿Querés registrarte?', 'register')
+  entonces_obtengo_texto(token, 'Decime tu email:')
+  app.run_once
+
+  cuando_envio_texto(token, 'user@gmail.com')
+  entonces_obtengo_texto(token, 'Decime tu nombre:')
+  app.run_once
+
+  cuando_envio_texto(token, 'Usuario Nuevo')
+  entonces_obtengo_texto(token, 'Registro exitoso!')
+  app.run_once
+end
+
 def then_i_get_register_keyboard(token)
   body = { "ok": true, "result": { "message_id": 99 } }
 
@@ -69,6 +93,20 @@ def then_i_get_register_keyboard(token)
         'chat_id' => '141733544',
         'text' => '¿Querés registrarte?',
         'reply_markup' => '{"inline_keyboard":[[{"text":"Registrarme","callback_data":"register"}]]}'
+      )
+    )
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
+def entonces_obtengo_boton_reservar(token)
+  body = { "ok": true, "result": { "message_id": 99 } }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(
+      body: hash_including(
+        'chat_id' => '141733544',
+        'text' => 'Menú',
+        'reply_markup' => '{"inline_keyboard":[[{"text":"Reservar","callback_data":"reservar"}]]}'
       )
     )
     .to_return(status: 200, body: body.to_json, headers: {})
@@ -87,7 +125,7 @@ describe 'BotClient' do
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
 
-    when_i_send_text(token, '/version')
+    cuando_envio_texto(token, '/version')
     entonces_obtengo_texto(token, Version.current)
 
     app = BotClient.new(token)
@@ -141,14 +179,14 @@ describe 'BotClient' do
   #   entonces_obtengo_texto(token, 'Debe registrarse para reservar una cancha.')
   # end
 
-  it 'responde con botón de registración cuando envío un texto' do
-    token = 'prueba'
-    when_i_send_text(token, 'Hola')
-    then_i_get_register_keyboard(token)
-
-    app = BotClient.new(token)
-    app.run_once
-  end
+  # it 'responde con botón de registración cuando envío un texto' do
+  #   token = 'prueba'
+  #   cuando_envio_texto(token, 'Hola')
+  #   then_i_get_register_keyboard(token)
+  #
+  #   app = BotClient.new(token)
+  #   app.run_once
+  #  end
 
   # rubocop:disable RSpec/ExampleLength
   it 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
@@ -160,7 +198,7 @@ describe 'BotClient' do
     ENV['API_URL'] = api_url
 
     # paso 1: envío un texto cualquiera -> debería recibir el teclado de "Registrarme"
-    when_i_send_text(token, 'Hola')
+    cuando_envio_texto(token, 'Hola')
     then_i_get_register_keyboard(token)
     app = BotClient.new(token)
     app.run_once
@@ -171,12 +209,12 @@ describe 'BotClient' do
     app.run_once
 
     # paso 3: envío el email -> espera el nombre
-    when_i_send_text(token, 'user@gmail.com')
+    cuando_envio_texto(token, 'user@gmail.com')
     entonces_obtengo_texto(token, 'Decime tu nombre:')
     app.run_once
 
     # paso 4: envío el nombre -> debe intentar registrar y responder "Registro exitoso!"
-    when_i_send_text(token, 'Usuario Nuevo')
+    cuando_envio_texto(token, 'Usuario Nuevo')
     entonces_obtengo_texto(token, 'Registro exitoso!')
     app.run_once
   end
