@@ -1,6 +1,8 @@
 require 'telegram/bot'
 require "#{File.dirname(__FILE__)}/../app/routes"
 require 'semantic_logger'
+require_relative 'controllers/usuarios_controller'
+require_relative 'controllers/menu_controller'
 
 class BotClient
   def initialize(token = ENV['TELEGRAM_TOKEN'], log_level = ENV['LOG_LEVEL'] || 'error', log_url = ENV['LOG_URL'])
@@ -45,7 +47,8 @@ class BotClient
 
   def handle_message(message, bot)
     @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
-
-    Routes.new.handle(bot, message)
+    menu_controller = MenuController.new
+    usuarios_controller = UsuariosController.new
+    Routes.new(usuarios_controller, menu_controller).handle(bot, message)
   end
 end

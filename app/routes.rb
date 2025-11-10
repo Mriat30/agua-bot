@@ -4,7 +4,9 @@ require "#{File.dirname(__FILE__)}/tv/series"
 require "#{File.dirname(__FILE__)}/../lib/conector_api"
 require "#{File.dirname(__FILE__)}/../lib/sistema_cancha"
 
-# rubocop:disable Metrics/ClassLength
+require_relative 'controllers/usuarios_controller'
+require_relative 'controllers/menu_controller'
+
 class Routes
   include Routing
 
@@ -15,6 +17,13 @@ class Routes
     attr_accessor :pending_registrations, :registered_users
   end
 
+  def initialize(usuarios_controller, menu_controller)
+    @usuarios_controller = usuarios_controller
+    @menu_controller = menu_controller
+    self.class.instance_variable_set(:@usuarios_controller, usuarios_controller)
+    self.class.instance_variable_set(:@menu_controller, menu_controller)
+  end
+
   def self.registered?(user_id)
     !!registered_users[user_id]
   end
@@ -23,139 +32,29 @@ class Routes
     registered_users[user_id] = true
   end
 
-  on_message '/busqueda_centro' do |bot, message|
-    kb = [[
-      Telegram::Bot::Types::KeyboardButton.new(text: 'Compartime tu ubicacion', request_location: true)
-    ]]
-    markup = Telegram::Bot::Types::ReplyKeyboardMarkup.new(keyboard: kb)
-    bot.api.send_message(chat_id: message.chat.id, text: 'Busqueda por ubicacion', reply_markup: markup)
+  on_response_to '¿Querés registrarte?' do |bot, message|
+    @usuarios_controller.iniciar_registro(bot, message)
   end
 
-  on_location_response do |bot, message|
-    response = "Ubicacion es Lat:#{message.location.latitude} - Long:#{message.location.longitude}"
-    puts response
-    bot.api.send_message(chat_id: message.chat.id, text: response)
+  on_response_to 'Decime tu email:' do |bot, message|
+    @usuarios_controller.recibir_email(bot, message)
+  end
+
+  on_response_to 'Decime tu nombre:' do |bot, message|
+    @usuarios_controller.registrar_usuario(bot, message)
   end
 
   on_message '/version' do |bot, message|
     bot.api.send_message(chat_id: message.chat.id, text: Version.current)
   end
 
-  on_response_to '¿Querés registrarte?' do |bot, message|
-    user_id = message.from.id
-    chat_id = message.message.chat.id
-    Routes.pending_registrations[user_id] = { step: :waiting_email }
-    bot.api.send_message(chat_id:, text: 'Decime tu email:')
-  end
-
-  on_response_to 'Decime tu email:' do |bot, message|
-    user_id = message.from.id
-    email = message.text
-    Routes.pending_registrations[user_id] = { step: :waiting_name, email: }
-    bot.api.send_message(chat_id: message.chat.id, text: 'Decime tu nombre:')
-  end
-
-  on_response_to 'Decime tu nombre:' do |bot, message|
-    registrar_usuario(bot, message)
-  end
-
   default do |bot, message|
-    manejar_mensaje_default(bot, message)
-  end
-
-  def self.registrar_usuario(bot, message) # rubocop:disable Metrics/AbcSize
     user_id = message.from.id
-    nombre = message.text
-
-    stored = pending_registrations.delete(user_id) || {}
-    email = stored[:email] || ''
-
-    api_url = ENV['API_URL']
-    sistema = SistemaCancha.new(ConectorApi.new(api_url))
-
-    success = sistema.registrar(nombre, email, user_id.to_s)
-    texto = if success
-              'Registro exitoso!'
-            else
-              'Hubo un error en el registro. Por favor, intentá nuevamente más tarde.'
-            end
-    bot.api.send_message(chat_id: message.chat.id, text: texto)
-    mark_registered(user_id) if success
-  end
-
-  def self.manejar_mensaje_default(bot, message)
-    user_id = message.from.id
-    pending = pending_registrations[user_id]
-
-    return if procesar_email_pendiente(bot, message, user_id, pending)
-    return if procesar_nombre_pendiente(bot, message, user_id, pending)
 
     if registered?(user_id)
-      mostrar_menu(bot, message)
+      @menu_controller.mostrar_menu(bot, message)
     else
-      mostrar_teclado_registro(bot, message)
+      @menu_controller.mostrar_teclado_registro(bot, message)
     end
   end
-
-  def self.mostrar_menu(bot, message)
-    kb = [[
-      Telegram::Bot::Types::InlineKeyboardButton.new(text: 'Reservar', callback_data: 'reservar')
-    ]]
-    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: kb)
-
-    bot.api.send_message(
-      chat_id: message.chat.id,
-      text: 'Menú',
-      reply_markup: markup
-    )
-  end
-
-  def self.procesar_email_pendiente(bot, message, user_id, pending)
-    return false unless pending && pending[:step] == :waiting_email
-
-    email = message.text
-    pending_registrations[user_id] = { step: :waiting_name, email: }
-    bot.api.send_message(chat_id: message.chat.id, text: 'Decime tu nombre:')
-    true
-  end
-
-  def self.procesar_nombre_pendiente(bot, message, user_id, pending)
-    return false unless pending && pending[:step] == :waiting_name
-
-    nombre = message.text
-    stored = pending_registrations.delete(user_id) || {}
-    email = stored[:email] || ''
-
-    success, texto = perform_registration_and_text(nombre, email, user_id)
-    bot.api.send_message(chat_id: message.chat.id, text: texto)
-    mark_registered(user_id) if success
-    true
-  end
-
-  def self.perform_registration_and_text(nombre, email, user_id)
-    api_url = ENV['API_URL']
-    sistema = SistemaCancha.new(ConectorApi.new(api_url))
-
-    success = sistema.registrar(nombre, email, user_id.to_s)
-    texto = if success
-              'Registro exitoso!'
-            else
-              'Hubo un error en el registro. Por favor, intentá nuevamente más tarde.'
-            end
-    [success, texto]
-  end
-
-  def self.mostrar_teclado_registro(bot, message)
-    kb = [[
-      Telegram::Bot::Types::InlineKeyboardButton.new(text: 'Registrarme', callback_data: 'register')
-    ]]
-    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: kb)
-
-    bot.api.send_message(
-      chat_id: message.chat.id,
-      text: '¿Querés registrarte?',
-      reply_markup: markup
-    )
-  end
 end
-# rubocop:enable Metrics/ClassLength
