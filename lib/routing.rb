@@ -94,17 +94,24 @@ module Routing
     nil
   end
 
-  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
   def text_from_callback_query_wrapper(message)
     return unless message.respond_to?(:callback_query) && message.callback_query
 
-    cq = message.callback_query
-    return cq.data if cq.respond_to?(:data) && !cq.data.nil?
-    return cq.message.text if cq.respond_to?(:message) && cq.message.respond_to?(:text) && !cq.message.text.nil?
-
-    nil
+    cbq = message.callback_query
+    callback_query_data(cbq) || callback_query_message_text(cbq)
   end
-  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
+
+  def callback_query_data(cbq)
+    return unless cbq.respond_to?(:data)
+
+    cbq.data unless cbq.data.nil?
+  end
+
+  def callback_query_message_text(cbq)
+    return unless cbq.respond_to?(:message) && cbq.message.respond_to?(:text)
+
+    cbq.message.text unless cbq.message.text.nil?
+  end
 
   def find_handler_for(message)
     case message
