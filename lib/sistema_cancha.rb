@@ -9,4 +9,8 @@ class SistemaCancha
   rescue StandardError
     false
   end
+
+  def usuario_registrado?(username)
+    @conector_api.usuario_registrado?(username)
+  end
 end

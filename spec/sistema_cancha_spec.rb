@@ -18,4 +18,22 @@ describe 'SistemaCancha' do
     resultado = sistema_cancha.registrar('usuario_existente', 'usuario_existente@gmail.com', '0000000000')
     expect(resultado).to be false
   end
+
+  it 'registrado? devuelve true si el usuario ya esta registrado' do
+    conector = instance_double(ConectorApi)
+    allow(conector).to receive(:usuario_registrado?).and_return(true)
+
+    sistema_cancha = SistemaCancha.new(conector)
+    resultado = sistema_cancha.usuario_registrado?('usuario_existente')
+    expect(resultado).to be true
+  end
+
+  it 'registrado? devuelve false si el usuario no esta registrado' do
+    conector = instance_double(ConectorApi)
+    allow(conector).to receive(:usuario_registrado?).and_return(false)
+
+    sistema_cancha = SistemaCancha.new(conector)
+    resultado = sistema_cancha.usuario_registrado?('usuario_inexistente')
+    expect(resultado).to be false
+  end
 end
