@@ -222,5 +222,21 @@ describe 'BotClient' do
     app = BotClient.new(token)
     app.run_once
   end
+
+  # it 'cuando quiero reservar en el menú, me muestra las opciones de deportes' do
+  #   token = 'prueba'
+  #     dado_que_estoy_registrado(token)
+  # cuando_envio_texto(token, 'Hola')
+  # entonces_obtengo_boton_reservar(token)
+  # when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+  # entonces_obtengo_texto(token, 'Seleccione el deporte')
+  #     app = BotClient.new(token)
+  # app.run_once
+  #
+  # expect(
+  #   a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+  #     .with(body: hash_including('text' => 'Seleccione el deporte'))
+  # ).to have_been_made
+  # end
   # rubocop:enable RSpec/ExampleLength
 end
