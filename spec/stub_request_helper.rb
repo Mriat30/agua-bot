@@ -20,6 +20,12 @@ class StubRequestHelper
       )
   end
 
+  def stub_deportes_disponibles(api_url, deportes = %w[Fútbol Tenis Básquet])
+    body = { deportes: }.to_json
+    stub_request(:get, "#{api_url}/deportes")
+      .to_return(status: 200, body:, headers: { 'Content-Type' => 'application/json' })
+  end
+
   def stub_request_post_usuarios_falla
     stub_request(:post, "#{@api_url}/usuarios")
       .with(headers: { 'Content-Type' => 'application/json' })

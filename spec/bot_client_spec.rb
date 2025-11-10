@@ -225,14 +225,27 @@ describe 'BotClient' do
 
   # it 'cuando quiero reservar en el menú, me muestra las opciones de deportes' do
   #   token = 'prueba'
-  #     dado_que_estoy_registrado(token)
+  # api_url = 'http://fake_url.com'
+  # ENV['API_URL'] = api_url
+
+  # # Stub la API de deportes
+  # StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, ['Fútbol', 'Tenis', 'Básquet'])
+
+  # # Registrar usuario
+  # dado_que_estoy_registrado(token)
+
+  # Enviar 'Hola' y verificar que muestra el menú
   # cuando_envio_texto(token, 'Hola')
   # entonces_obtengo_boton_reservar(token)
+  # app = BotClient.new(token)
+  # app.run_once
+
+  # # Hacer click en 'Reservar'
   # when_i_send_keyboard_updates(token, 'Menú', 'reservar')
   # entonces_obtengo_texto(token, 'Seleccione el deporte')
-  #     app = BotClient.new(token)
   # app.run_once
-  #
+
+  # Verificar la petición
   # expect(
   #   a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
   #     .with(body: hash_including('text' => 'Seleccione el deporte'))
