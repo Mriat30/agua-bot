@@ -13,4 +13,8 @@ class SistemaCancha
   def usuario_registrado?(username)
     @conector_api.usuario_registrado?(username)
   end
+
+  def deportes_disponibles
+    @conector_api.deportes_disponibles
+  end
 end

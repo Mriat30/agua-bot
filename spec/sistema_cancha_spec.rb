@@ -36,4 +36,14 @@ describe 'SistemaCancha' do
     resultado = sistema_cancha.usuario_registrado?('usuario_inexistente')
     expect(resultado).to be false
   end
+
+  it 'preguntar_deportes devuelve la lista de deportes disponibles' do
+    conector = instance_double(ConectorApi)
+    deportes_disponibles = %w[Futbol Tenis Padel]
+    allow(conector).to receive(:deportes_disponibles).and_return(deportes_disponibles)
+
+    sistema_cancha = SistemaCancha.new(conector)
+    resultado = sistema_cancha.deportes_disponibles
+    expect(resultado).to eq(deportes_disponibles)
+  end
 end

@@ -23,4 +23,6 @@ class ConectorApi
   rescue StandardError
     false
   end
+
+  def deportes_disponibles; end
 end
