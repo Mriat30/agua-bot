@@ -59,6 +59,22 @@ class Routes
     registrar_usuario(bot, message)
   end
 
+  on_response_to 'Menú' do |bot, message|
+    data = message.respond_to?(:data) ? message.data : message.callback_query&.data
+    next unless data == 'reservar'
+
+    api_url = ENV['API_URL']
+    sistema = SistemaCancha.new(ConectorApi.new(api_url))
+    deportes = sistema.deportes_disponibles
+
+    kb = deportes.map do |deporte|
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: deporte, callback_data: "deporte:#{deporte}")]
+    end
+    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: kb)
+
+    bot.api.send_message(chat_id: message.message.chat.id, text: 'Seleccione el deporte', reply_markup: markup)
+  end
+
   default do |bot, message|
     manejar_mensaje_default(bot, message)
   end
