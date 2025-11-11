@@ -73,4 +73,24 @@ class StubRequestHelper
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_request_post_reserva_exito
+    stub_request(:post, "#{@api_url}/reservas")
+      .with(
+        headers: { 'Content-Type' => 'application/json' },
+        body: hash_including(username: String, deporte: String, fecha: String, horario: String)
+      )
+      .to_return(
+        status: 201,
+        body: {
+          id: 123,
+          cancha: 5,
+          usuario: '0000000000',
+          deporte: 'Futbol',
+          fecha_y_hora: '2023-09-01T10:00:00Z',
+          mensaje: 'Reserva registrada con éxito'
+        }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

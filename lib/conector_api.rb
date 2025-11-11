@@ -1,3 +1,5 @@
+require 'ostruct'
+
 class ConectorApi
   def initialize(api_url)
     @api_url = api_url
@@ -29,8 +31,8 @@ class ConectorApi
       req.headers['Content-Type'] = 'application/json'
     end
     if respuesta.status == 200
-      parsed = JSON.parse(respuesta.body)
-      Array(parsed['deportes'] || [])
+      parseado = JSON.parse(respuesta.body)
+      Array(parseado['deportes'] || [])
     else
       raise StandardError
     end
@@ -38,5 +40,30 @@ class ConectorApi
     []
   end
 
-  def registrar_reserva(username, deporte, fecha, horario); end
+  def registrar_reserva(username, deporte, fecha, horario)
+    respuesta = Faraday.post("#{@api_url}/reservas") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.body = { username:, deporte:, fecha:, horario: }.to_json
+    end
+
+    if respuesta.status == 201
+      parseado = JSON.parse(respuesta.body)
+      construir_reserva(parseado)
+    else
+      raise StandardError
+    end
+  end
+
+  private
+
+  def construir_reserva(parseado)
+    OpenStruct.new(
+      id: parseado['id'],
+      cancha: parseado['cancha'],
+      usuario: parseado['usuario'],
+      deporte: parseado['deporte'],
+      fecha_y_hora: DateTime.parse(parseado['fecha_y_hora']),
+      mensaje: parseado['mensaje']
+    )
+  end
 end
