@@ -22,12 +22,25 @@ class ControladorRegistracion < ControladorBase
       @registraciones_pendientes ||= {}
     end
 
+    def sistema
+      @sistema ||= begin
+        api_url = ENV['API_URL']
+        SistemaCancha.new(ConectorApi.new(api_url))
+      end
+    end
+
     def usuarios_registrados
       @usuarios_registrados ||= {}
     end
 
     def registrado?(user_id)
-      !!usuarios_registrados[user_id]
+      return true if usuarios_registrados[user_id]
+
+      if sistema.usuario_registrado?(user_id.to_s)
+        marcar_registrado(user_id)
+        return true
+      end
+      false
     end
 
     def marcar_registrado(user_id)

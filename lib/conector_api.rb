@@ -16,10 +16,13 @@ class ConectorApi
     raise StandardError
   end
 
+  def registrar_usuario(email:, nombre:, username: nil)
+    registrar_cliente(email, nombre, username || email)
+  end
+
   def usuario_registrado?(username)
-    respuesta = Faraday.get("#{@api_url}/usuarios") do |req|
+    respuesta = Faraday.get("#{@api_url}/usuarios/#{username}") do |req|
       req.headers['Content-Type'] = 'application/json'
-      req.body = { username: }.to_json
     end
     respuesta.status == 200
   rescue StandardError

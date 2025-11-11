@@ -60,11 +60,26 @@ def entonces_obtengo_texto(token, message_text)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def configurar_stubs_registro(api_url)
+  stub_helper = StubRequestHelper.new(api_url)
+  stub_helper.stub_request_post_usuarios_exito
+  stub_helper.stub_request_get_usuario_registrado_falla('141733544')
+  ENV['API_URL'] = api_url
+end
+
+def ejecutar_flujo_registro(token, app)
+  cuando_envio_texto(token, 'user@gmail.com')
+  entonces_obtengo_texto(token, 'Decime tu nombre:')
+  app.run_once
+
+  cuando_envio_texto(token, 'Usuario Nuevo')
+  entonces_obtengo_texto(token, 'Registro exitoso!')
+  app.run_once
+end
+
 def dado_que_estoy_registrado(token)
   api_url = 'http://fake_url.com'
-  # stub de la llamada a la API externa que realiza el registro
-  StubRequestHelper.new(api_url).stub_request_post_usuarios_exito
-  ENV['API_URL'] = api_url
+  configurar_stubs_registro(api_url)
 
   cuando_envio_texto(token, 'Hola')
   then_i_get_register_keyboard(token)
@@ -75,13 +90,7 @@ def dado_que_estoy_registrado(token)
   entonces_obtengo_texto(token, 'Decime tu email:')
   app.run_once
 
-  cuando_envio_texto(token, 'user@gmail.com')
-  entonces_obtengo_texto(token, 'Decime tu nombre:')
-  app.run_once
-
-  cuando_envio_texto(token, 'Usuario Nuevo')
-  entonces_obtengo_texto(token, 'Registro exitoso!')
-  app.run_once
+  ejecutar_flujo_registro(token, app)
 end
 
 def then_i_get_register_keyboard(token)
@@ -152,7 +161,10 @@ describe 'BotClient' do
     api_url = 'http://fake_url.com'
     ENV['API_URL'] = api_url
 
-    StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper = StubRequestHelper.new(api_url)
+    stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+
     stub_request(:post, "#{api_url}/reservas")
       .to_return(status: 201, body: { success: true }.to_json, headers: {})
 
@@ -217,6 +229,12 @@ describe 'BotClient' do
 
   it 'responde con botón de registración cuando envío un texto' do
     token = 'prueba'
+    api_url = 'http://fake_url.com'
+    ENV['API_URL'] = api_url
+
+    stub_helper = StubRequestHelper.new(api_url)
+    stub_helper.stub_request_get_usuario_registrado_falla('141733544')
+
     cuando_envio_texto(token, 'Hola')
     entonces_obtengo_boton_reservar(token)
     app = BotClient.new(token)
@@ -227,8 +245,12 @@ describe 'BotClient' do
     token = 'fake_token'
     api_url = 'http://fake_url.com'
 
+    stub_helper = StubRequestHelper.new(api_url)
     # stub de la llamada a la API externa que realiza el registro
-    StubRequestHelper.new(api_url).stub_request_post_usuarios_exito
+    stub_helper.stub_request_post_usuarios_exito
+    # stub para verificar que el usuario NO está registrado
+    stub_helper.stub_request_get_usuario_registrado_falla('141733544')
+
     ENV['API_URL'] = api_url
 
     # paso 1: envío un texto cualquiera -> debería recibir el teclado de "Registrarme"
@@ -255,6 +277,12 @@ describe 'BotClient' do
 
   it 'dado que estoy registrado, cuando envío un texto, obtengo opción reservar en el menú' do
     token = 'prueba'
+    api_url = 'http://fake_url.com'
+    ENV['API_URL'] = api_url
+
+    stub_helper = StubRequestHelper.new(api_url)
+    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+
     entonces_obtengo_boton_reservar(token)
     dado_que_estoy_registrado(token)
 
@@ -275,8 +303,10 @@ describe 'BotClient' do
     api_url = 'http://fake_url.com'
     ENV['API_URL'] = api_url
 
+    stub_helper = StubRequestHelper.new(api_url)
     # Stub la API de deportes
-    StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
 
     # Stubs de Telegram
     entonces_obtengo_boton_reservar(token)
@@ -308,7 +338,9 @@ describe 'BotClient' do
     api_url = 'http://fake_url.com'
     ENV['API_URL'] = api_url
 
-    StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper = StubRequestHelper.new(api_url)
+    stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
 
     stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
       .to_return(status: 200, body: '{}', headers: {})
@@ -337,7 +369,9 @@ describe 'BotClient' do
     api_url = 'http://fake_url.com'
     ENV['API_URL'] = api_url
 
-    StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper = StubRequestHelper.new(api_url)
+    stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
 
     # permitir llamadas genéricas a Telegram
     stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")

@@ -17,8 +17,6 @@ class Routes
   # Manejo de mensajes por defecto
   default do |bot, mensaje|
     controlador = ControladorRegistracion.new(bot, mensaje)
-
-    # Intentar procesar registro pendiente
     unless controlador.manejar_registraciones_pendientes
       # Si está registrado, mostrar menú
       if ControladorRegistracion.registrado?(mensaje.from.id)
