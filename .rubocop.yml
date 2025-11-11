@@ -9,7 +9,7 @@ AllCops:
 Metrics/MethodLength:
   Max: 30
 Metrics/BlockLength:
-  AllowedMethods: ['controllers', 'describe', 'context']
+  AllowedMethods: ['controladores', 'describe', 'context']
 Layout/LineLength:
   Max: 200
   AllowedPatterns: ['(When|Given|Then)', '(get|post|put)']
@@ -36,4 +36,3 @@ RSpec/ExampleLength:
 Style/GuardClause:
   Enabled: false
 
-   

@@ -1,0 +1,36 @@
+# app/controladores/controlador_base.rb
+class ControladorBase
+  attr_reader :bot, :message
+
+  def initialize(bot, message)
+    @bot = bot
+    @message = message
+  end
+
+  def chat_id
+    if message.is_a?(Telegram::Bot::Types::CallbackQuery)
+      message.message.chat.id
+    else
+      message.chat.id
+    end
+  end
+
+  def user_id
+    message.from.id
+  end
+
+  def callback_data
+    message.respond_to?(:data) ? message.data : message.callback_query&.data
+  end
+
+  def send_message(text, options = {})
+    bot.api.send_message(options.merge(chat_id:, text:))
+  end
+
+  def sistema
+    @sistema ||= begin
+      api_url = ENV['API_URL']
+      SistemaCancha.new(ConectorApi.new(api_url))
+    end
+  end
+end
