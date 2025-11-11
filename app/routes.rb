@@ -85,11 +85,22 @@ class Routes
 
   on_response_to 'Seleccione el día' do |bot, message|
     data = message.respond_to?(:data) ? message.data : message.callback_query&.data
-    next unless data&.start_with?('dias:')
+    next unless data
 
-    _, deporte, offset_str = data.split(':')
-    offset = offset_str.to_i + 5
-    mostrar_dias_disponibles(bot, message, deporte, offset:)
+    if data&.start_with?('dias:')
+      _, deporte, offset_str = data.split(':')
+      offset = offset_str.to_i + 5
+      mostrar_dias_disponibles(bot, message, deporte, offset:)
+    elsif data&.start_with?('dia:')
+      # usuario seleccionó un día -> mostrar horarios
+      _, deporte, dia = data.split(':', 3)
+      markup = construir_teclado_horarios(dia, deporte, offset: 0)
+      bot.api.send_message(
+        chat_id: message.message.chat.id,
+        text: 'Seleccione el horario',
+        reply_markup: markup
+      )
+    end
   end
 
   default do |bot, message|
@@ -221,6 +232,23 @@ class Routes
       text: '¿Querés registrarte?',
       reply_markup: markup
     )
+  end
+
+  def self.construir_teclado_horarios(dia, deporte, offset: 0)
+    botones = (9..19).map do |hora|
+      Telegram::Bot::Types::InlineKeyboardButton.new(
+        text: "#{hora}:00",
+        callback_data: "hora:#{deporte}:#{dia}:#{hora}:00"
+      )
+    end
+
+    filas = botones.each_slice(3).to_a
+    filas << [Telegram::Bot::Types::InlineKeyboardButton.new(
+      text: 'Mostrar más',
+      callback_data: "horas:#{deporte}:#{dia}:#{offset}"
+    )]
+
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: filas)
   end
 end
 # rubocop:enable Metrics/ClassLength

@@ -306,5 +306,40 @@ describe 'BotClient' do
     ).to have_been_made
   end
 
+  it 'al seleccionar un día, se muestran los horarios (paginar de a 5)' do
+    token = 'prueba'
+    api_url = 'http://fake_url.com'
+    ENV['API_URL'] = api_url
+
+    StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+
+    # permitir llamadas genéricas a Telegram
+    stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+      .to_return(status: 200, body: '{}', headers: {})
+    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .to_return(status: 200, body: '{}', headers: {})
+
+    dado_que_estoy_registrado(token)
+    cuando_envio_texto(token, 'Hola')
+    app = BotClient.new(token)
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Tennis')
+    app.run_once
+
+    # seleccionar el primer día generado por el bot
+    first_day = Date.today.strftime('%d-%m-%Y')
+    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Tennis:#{first_day}")
+    app.run_once
+
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => 'Seleccione el horario'))
+    ).to have_been_made
+  end
+
   # rubocop:enable RSpec/ExampleLength
 end
