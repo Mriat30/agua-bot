@@ -43,7 +43,7 @@ class ConectorApi
   def registrar_reserva(username, deporte, fecha, horario)
     respuesta = Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
-      req.body = { username:, deporte:, fecha:, horario: }.to_json
+      req.body = { username:, deporte:, fecha:, fecha_hora: horario }.to_json
     end
 
     if respuesta.status == 201
@@ -57,12 +57,23 @@ class ConectorApi
   private
 
   def construir_reserva(parseado)
+    fecha_str = parseado['fecha_hora']
+    fecha_y_hora = begin
+      if fecha_str =~ /\A\d{2}-\d{2}-\d{4} \d{2}:\d{2}\z/
+        DateTime.strptime(fecha_str, '%d-%m-%Y %H:%M')
+      else
+        DateTime.parse(fecha_str.to_s)
+      end
+    rescue ArgumentError, TypeError
+      nil
+    end
+
     OpenStruct.new(
       id: parseado['id'],
-      cancha: parseado['cancha'],
+      cancha_id: parseado['cancha_id'] || parseado['cancha'],
       usuario: parseado['usuario'],
       deporte: parseado['deporte'],
-      fecha_y_hora: DateTime.parse(parseado['fecha_y_hora']),
+      fecha_y_hora:,
       mensaje: parseado['mensaje']
     )
   end
