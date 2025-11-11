@@ -3,6 +3,7 @@ require "#{File.dirname(__FILE__)}/../app/routes"
 require 'semantic_logger'
 require_relative '../lib/routing'
 require_relative '../app/controladores/controlador_registracion'
+require_relative '../app/controladores/controlador_menu'
 
 class ManejadorRutas
   include Routing

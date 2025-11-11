@@ -26,7 +26,6 @@ class ControladorRegistracion < ControladorBase
       @usuarios_registrados ||= {}
     end
 
-    # ✅ Ahora solo usa la memoria local
     def registrado?(user_id)
       !!usuarios_registrados[user_id]
     end
