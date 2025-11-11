@@ -57,6 +57,8 @@ class ConectorApi
     end
   end
 
+  def horarios_disponibles(deporte, fecha); end
+
   private
 
   def construir_reserva(parseado)
