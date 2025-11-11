@@ -46,4 +46,20 @@ describe 'SistemaCancha' do
     resultado = sistema_cancha.deportes_disponibles
     expect(resultado).to eq(deportes_disponibles)
   end
+
+  it 'reservar envia username, deporte, fecha y horario a la api y devuelve la reserva' do
+    conector = instance_double(ConectorApi)
+    reserva = instance_double('Reserva', mensaje: 'Reserva registrada con Ã©xito', id: 42, cancha: 2,
+                                         usuario: 'usuario1', deporte: 'Futbol', fecha_y_hora: DateTime.new(2024, 7, 1, 9, 0))
+
+    allow(conector).to receive(:registrar_reserva)
+      .with('usuario1', 'Futbol', '2024-07-01', '09:00')
+      .and_return(reserva)
+
+    sistema_cancha = SistemaCancha.new(conector)
+    resultado = sistema_cancha.registrar_reserva('usuario1', 'Futbol', '2024-07-01', '09:00')
+
+    expect(resultado.id).to eq 42
+    expect(resultado.cancha).to eq 2
+  end
 end

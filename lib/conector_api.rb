@@ -37,4 +37,6 @@ class ConectorApi
   rescue StandardError
     []
   end
+
+  def registrar_reserva(username, deporte, fecha, horario); end
 end

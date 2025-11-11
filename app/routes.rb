@@ -1,6 +1,5 @@
 require "#{File.dirname(__FILE__)}/../lib/routing"
 require "#{File.dirname(__FILE__)}/../lib/version"
-require "#{File.dirname(__FILE__)}/tv/series"
 require "#{File.dirname(__FILE__)}/../lib/conector_api"
 require "#{File.dirname(__FILE__)}/../lib/sistema_cancha"
 
@@ -21,20 +20,6 @@ class Routes
 
   def self.mark_registered(user_id)
     registered_users[user_id] = true
-  end
-
-  on_message '/busqueda_centro' do |bot, message|
-    kb = [[
-      Telegram::Bot::Types::KeyboardButton.new(text: 'Compartime tu ubicacion', request_location: true)
-    ]]
-    markup = Telegram::Bot::Types::ReplyKeyboardMarkup.new(keyboard: kb)
-    bot.api.send_message(chat_id: message.chat.id, text: 'Busqueda por ubicacion', reply_markup: markup)
-  end
-
-  on_location_response do |bot, message|
-    response = "Ubicacion es Lat:#{message.location.latitude} - Long:#{message.location.longitude}"
-    puts response
-    bot.api.send_message(chat_id: message.chat.id, text: response)
   end
 
   on_message '/version' do |bot, message|
