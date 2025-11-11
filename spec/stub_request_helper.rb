@@ -78,7 +78,7 @@ class StubRequestHelper
     stub_request(:post, "#{@api_url}/reservas")
       .with(
         headers: { 'Content-Type' => 'application/json' },
-        body: hash_including(username: String, deporte: String, fecha: String, fecha_hora: String)
+        body: hash_including(username: String, deporte: String, fecha: String, hora: String)
       )
       .to_return(
         status: 201,

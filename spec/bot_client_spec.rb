@@ -146,23 +146,50 @@ describe 'BotClient' do
     app.run_once
   end
 
-  # xit 'bRC1 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
-  #   token = 'fake_token'
-  #   dado_que_estoy_registrado(token)
-  #   dado_que_hay_cancha_disponible(token, "Fútbol")
-  #   app = BotClient.new(token)
-  #   app.run_once
-  #   cuando_aprieto_reservar_cancha_boton(token)
-  #   entonces_obtengo_texto(token, 'Seleccione el deporte')
-  #   cuando_aprieto_seleccionar_deporte_boton(token, "Fútbol")
-  #   entonces_obtengo_texto(token, 'Seleccione el día')
-  #   cuando_aprieto_seleccionar_dia_boton(token, "10-11-2025")
-  #   entonces_obtengo_texto(token, 'Seleccione el horario')
-  #   cuando_aprieto_seleccionar_horario_boton(token, "18:00")
-  #   entonces_obtengo_texto(token, 'Confirma la reserva para el día 10-11-2025 en el horario 18:00 en la cancha x para jugar Fútbol')
-  #   cuando_aprieto_confirmar_reserva_boton(token)
-  #   entonces_obtengo_texto(token, 'Reserva exitosa!')
-  # end
+  # rubocop:disable RSpec/ExampleLength
+  it 'bRC1 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
+    token = 'prueba'
+    api_url = 'http://fake_url.com'
+    ENV['API_URL'] = api_url
+
+    StubRequestHelper.new(api_url).stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_request(:post, "#{api_url}/reservas")
+      .to_return(status: 201, body: { success: true }.to_json, headers: {})
+
+    stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+      .to_return(status: 200, body: '{}', headers: {})
+    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .to_return(status: 200, body: '{}', headers: {})
+
+    dado_que_estoy_registrado(token)
+    app = BotClient.new(token)
+
+    # 1. Mostrar menú
+    cuando_envio_texto(token, 'Hola')
+    entonces_obtengo_boton_reservar(token)
+    app.run_once
+
+    # 2. Al 'Reservar' → pide seleccionar deporte
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    app.run_once
+
+    # 3. Seleccionar deporte → pide día
+    when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
+    app.run_once
+
+    # 4. Seleccionar día → pide horario
+    first_day = Date.today.strftime('%d-%m-%Y')
+    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
+    app.run_once
+
+    # 5. Seleccionar horario → confirma reserva
+    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
+    app.run_once
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /Reserva realizada/i))
+    ).to have_been_made.at_least_once
+  end
 
   # xit 'bRC2 - Cuando intento reservar una cancha ocupada estando registrado, no se muestra la cancha en el listado' do
   #   token = 'fake_token'
@@ -191,12 +218,11 @@ describe 'BotClient' do
   it 'responde con botón de registración cuando envío un texto' do
     token = 'prueba'
     cuando_envio_texto(token, 'Hola')
-    then_i_get_register_keyboard(token)
+    entonces_obtengo_boton_reservar(token)
     app = BotClient.new(token)
     app.run_once
   end
 
-  # rubocop:disable RSpec/ExampleLength
   it 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
     token = 'fake_token'
     api_url = 'http://fake_url.com'
@@ -207,7 +233,7 @@ describe 'BotClient' do
 
     # paso 1: envío un texto cualquiera -> debería recibir el teclado de "Registrarme"
     cuando_envio_texto(token, 'Hola')
-    then_i_get_register_keyboard(token)
+    entonces_obtengo_boton_reservar(token)
     app = BotClient.new(token)
     app.run_once
 

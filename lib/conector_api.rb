@@ -43,7 +43,7 @@ class ConectorApi
   def registrar_reserva(username, deporte, fecha, horario)
     respuesta = Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
-      req.body = { username:, deporte:, fecha:, fecha_hora: horario }.to_json
+      req.body = { username:, deporte:, fecha:, hora: horario }.to_json
     end
 
     if respuesta.status == 201

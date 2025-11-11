@@ -88,6 +88,28 @@ class Routes
     end
   end
 
+  on_response_to 'Seleccione el horario' do |bot, message|
+    data = message.respond_to?(:data) ? message.data : message.callback_query&.data
+    next unless data&.start_with?('hora:')
+
+    _, deporte, dia, hora_part, minute_part = data.split(':', 5)
+    hora = "#{hora_part}:#{minute_part}"
+
+    api_url = ENV['API_URL']
+    sistema = SistemaCancha.new(ConectorApi.new(api_url))
+
+    user_id = message.from.id.to_s
+    reserva_exitosa = sistema.registrar_reserva(user_id, deporte, dia, hora)
+
+    texto = if reserva_exitosa
+              "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora}"
+            else
+              '❌ No se pudo realizar la reserva. Intentá nuevamente más tarde.'
+            end
+
+    bot.api.send_message(chat_id: message.message.chat.id, text: texto)
+  end
+
   default do |bot, message|
     manejar_mensaje_default(bot, message)
   end
