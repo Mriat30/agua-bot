@@ -2,6 +2,21 @@
 require_relative 'controlador_base'
 
 class ControladorRegistracion < ControladorBase
+  include Routing
+
+  on_response_to '¿Querés registrarte?' do |bot, mensaje|
+    new(bot, mensaje).iniciar_registracion
+  end
+
+  on_response_to 'Decime tu email:' do |bot, mensaje|
+    new(bot, mensaje).procesar_mail(mensaje.text)
+    controlador.procesar_mail(mensaje.text)
+  end
+
+  on_response_to 'Decime tu nombre:' do |bot, mensaje|
+    new(bot, mensaje).procesar_nombre(mensaje.text)
+  end
+
   class << self
     def registraciones_pendientes
       @registraciones_pendientes ||= {}

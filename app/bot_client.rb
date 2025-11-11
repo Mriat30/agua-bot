@@ -1,6 +1,12 @@
 require 'telegram/bot'
 require "#{File.dirname(__FILE__)}/../app/routes"
 require 'semantic_logger'
+require_relative '../lib/routing'
+require_relative '../app/controladores/controlador_registracion'
+
+class ManejadorRutas
+  include Routing
+end
 
 class BotClient
   def initialize(token = ENV['TELEGRAM_TOKEN'], log_level = ENV['LOG_LEVEL'] || 'error', log_url = ENV['LOG_URL'])
@@ -18,22 +24,24 @@ class BotClient
       )
     end
     @logger = SemanticLogger['BotClient']
+    @manejador = ManejadorRutas.new
   end
 
   def start
-    @logger.info "Starting bot version:#{Version.current}"
+    @logger.info "Iniciando bot version:#{Version.current}"
     @logger.info "username is #{@username}"
     @logger.info "token is #{@token}"
     run_client do |bot|
-      bot.listen { |message| handle_message(message, bot) }
-    rescue StandardError => e
-      @logger.fatal e.message
+      escuchar_mensajes(bot)
     end
   end
 
   def run_once
     run_client do |bot|
-      bot.fetch_updates { |message| handle_message(message, bot) }
+      bot.fetch_updates do |message|
+        @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
+        @manejador.handle(bot, message)
+      end
     end
   end
 
@@ -43,8 +51,15 @@ class BotClient
     Telegram::Bot::Client.run(@token, logger: @logger) { |bot| block.call bot }
   end
 
-  def handle_message(message, bot)
-    @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
-    Routes.new.handle(bot, message)
+  def escuchar_mensajes(bot)
+    bot.listen do |message|
+      @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
+      @manejador.handle(bot, message)
+    rescue StandardError => e
+      @logger.fatal "Error manejando mensaje: #{e.message}"
+      @logger.fatal e.backtrace.join("\n")
+    end
+  rescue StandardError => e
+    @logger.fatal e.message
   end
 end

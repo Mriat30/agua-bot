@@ -14,24 +14,6 @@ class Routes
     bot.api.send_message(chat_id: mensaje.chat.id, text: Version.current)
   end
 
-  # Inicio del proceso de registro
-  on_response_to '¿Querés registrarte?' do |bot, mensaje|
-    controlador = ControladorRegistracion.new(bot, mensaje)
-    controlador.iniciar_registracion
-  end
-
-  # Procesamiento de email
-  on_response_to 'Decime tu email:' do |bot, mensaje|
-    controlador = ControladorRegistracion.new(bot, mensaje)
-    controlador.procesar_mail(mensaje.text)
-  end
-
-  # Procesamiento de nombre
-  on_response_to 'Decime tu nombre:' do |bot, mensaje|
-    controlador = ControladorRegistracion.new(bot, mensaje)
-    controlador.procesar_nombre(mensaje.text)
-  end
-
   # Menú principal - opción reservar
   on_response_to 'Menú' do |bot, mensaje|
     controlador = ControladorReservas.new(bot, mensaje)
