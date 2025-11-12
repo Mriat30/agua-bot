@@ -1,5 +1,6 @@
 # app/controladores/controlador_reservas.rb
 require_relative 'controlador_base'
+require_relative '../reservas_caso_de_uso'
 require 'date'
 
 class ControladorReservas < ControladorBase
@@ -21,13 +22,10 @@ class ControladorReservas < ControladorBase
     datos = controlador.callback_data
     next unless datos
 
-    if datos&.start_with?('dias:')
-      # Mostrar más días
+    if datos.start_with?('dias:')
       _, deporte, offset_str = datos.split(':')
-      offset = offset_str.to_i + 5
-      controlador.mostrar_dias(deporte, offset:)
-    elsif datos&.start_with?('dia:')
-      # Usuario seleccionó un día específico
+      controlador.mostrar_dias(deporte, offset: offset_str.to_i + 5)
+    elsif datos.start_with?('dia:')
       _, deporte, dia = datos.split(':', 3)
       controlador.mostrar_horarios(deporte, dia, offset: 0)
     end
@@ -47,7 +45,6 @@ class ControladorReservas < ControladorBase
 
   def mostrar_deportes
     deportes = sistema.deportes_disponibles
-
     opciones = deportes.map do |deporte|
       [Telegram::Bot::Types::InlineKeyboardButton.new(
         text: deporte,
@@ -55,33 +52,37 @@ class ControladorReservas < ControladorBase
       )]
     end
     markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: opciones)
-
     send_message('Seleccione el deporte', reply_markup: markup)
   end
 
   def mostrar_dias(deporte, offset: 0)
     dias = generar_dias(offset)
     markup = mostrar_dias_opciones(dias, deporte, offset)
-
     send_message('Seleccione el día', reply_markup: markup)
   end
 
   def mostrar_horarios(deporte, dia, offset: 0)
     markup = mostrar_horarios_opciones(dia, deporte, offset:)
-
     send_message('Seleccione el horario', reply_markup: markup)
   end
 
   def confirmar_reserva(deporte, dia, hora)
-    reserva_exitosa = sistema.registrar_reserva(user_id.to_s, deporte, dia, hora)
+    caso = ReservasCasoDeUso.new(api_url: ENV['API_URL'] || 'http://fake_url.com')
+    reserva_exitosa = caso.registrar_reserva(user_id.to_s, deporte, dia, hora)
 
     texto = if reserva_exitosa
               "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora}"
             else
               '❌ Turno ocupado, intente con otro horario.'
             end
-
     send_message(texto)
+  end
+
+  def mostrar_reservas
+    caso = ReservasCasoDeUso.new(api_url: ENV['API_URL'] || 'http://fake_url.com')
+    reservas = caso.obtener_reservas_usuario(user_id.to_s)
+    texto = caso.formatear_reservas(reservas)
+    send_message("Tus reservas:\n\n#{texto}")
   end
 
   private
@@ -98,12 +99,10 @@ class ControladorReservas < ControladorBase
         callback_data: "dia:#{deporte}:#{dia.strftime('%d-%m-%Y')}"
       )]
     end
-
     botones << [Telegram::Bot::Types::InlineKeyboardButton.new(
       text: 'Mostrar más',
       callback_data: "dias:#{deporte}:#{offset}"
     )]
-
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
   end
 
@@ -115,13 +114,11 @@ class ControladorReservas < ControladorBase
         callback_data: "hora:#{deporte}:#{dia}:#{hora_formateada}"
       )
     end
-
     filas = botones.each_slice(3).to_a
     filas << [Telegram::Bot::Types::InlineKeyboardButton.new(
       text: 'Mostrar más',
       callback_data: "horas:#{deporte}:#{dia}:#{offset}"
     )]
-
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: filas)
   end
 end

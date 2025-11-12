@@ -426,5 +426,87 @@ describe 'BotClient' do
     ).to have_been_made
   end
 
+  it 'dado que estoy registrado y NO tengo reservas, cuando selecciono "Mis reservas", muestra mensaje sin reservas' do
+    token = 'prueba'
+    api_url = 'http://fake_url.com'
+    ENV['API_URL'] = api_url
+
+    stub_helper = StubRequestHelper.new(api_url)
+    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+    stub_request(:get, "#{api_url}/usuarios/141733544/reservas")
+      .to_return(status: 200, body: [].to_json, headers: { 'Content-Type' => 'application/json' })
+
+    stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+      .to_return(status: 200, body: '{}', headers: {})
+    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .to_return(status: 200, body: '{}', headers: {})
+
+    dado_que_estoy_registrado(token)
+
+    cuando_envio_texto(token, 'Hola')
+    app = BotClient.new(token)
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
+    app.run_once
+
+    expect(
+      a_request(:get, "#{api_url}/usuarios/141733544/reservas")
+    ).to have_been_made.once
+
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /No tenés reservas/i))
+    ).to have_been_made.at_least_once
+  end
+
+  it 'dado que estoy registrado y tengo reservas, cuando selecciono "Mis reservas", las muestra correctamente' do
+    token = 'prueba'
+    api_url = 'http://fake_url.com'
+    ENV['API_URL'] = api_url
+
+    stub_helper = StubRequestHelper.new(api_url)
+    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+
+    reservas_response = [
+      {
+        'deporte' => 'Futbol',
+        'cancha' => 'Cancha 1',
+        'fecha' => '15-11-2025',
+        'hora' => '18:00'
+      }
+    ]
+
+    stub_request(:get, "#{api_url}/usuarios/141733544/reservas")
+      .to_return(status: 200, body: reservas_response.to_json, headers: { 'Content-Type' => 'application/json' })
+
+    stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+      .to_return(status: 200, body: '{}', headers: {})
+    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .to_return(status: 200, body: '{}', headers: {})
+
+    dado_que_estoy_registrado(token)
+
+    cuando_envio_texto(token, 'Hola')
+    app = BotClient.new(token)
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
+    app.run_once
+
+    expect(
+      a_request(:get, "#{api_url}/usuarios/141733544/reservas")
+    ).to have_been_made.once
+
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /Tus reservas:/i))
+    ).to have_been_made.at_least_once
+
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /Futbol/))
+    ).to have_been_made.at_least_once
+  end
   # rubocop:enable RSpec/ExampleLength
 end
