@@ -78,7 +78,7 @@ class ControladorReservas < ControladorBase
     texto = if reserva_exitosa
               "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora}"
             else
-              '❌ No se pudo realizar la reserva. Intentá nuevamente más tarde.'
+              '❌ Turno ocupado, intente con otro horario.'
             end
 
     send_message(texto)

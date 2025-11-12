@@ -203,29 +203,54 @@ describe 'BotClient' do
     ).to have_been_made.at_least_once
   end
 
-  # xit 'bRC2 - Cuando intento reservar una cancha ocupada estando registrado, no se muestra la cancha en el listado' do
-  #   token = 'fake_token'
-  #   dado_que_estoy_registrado(token)
-  #   dado_que_hay_cancha_ocupada(token, "Fútbol", "10-11-2025", "18:00")
-  #   app = BotClient.new(token)
-  #   app.run_once
-  #   cuando_aprieto_reservar_cancha_boton(token)
-  #   entonces_obtengo_texto(token, 'Seleccione el deporte')
-  #   cuando_aprieto_seleccionar_deporte_boton(token, "Fútbol")
-  #   entonces_obtengo_texto(token, 'Seleccione el día')
-  #   cuando_aprieto_seleccionar_dia_boton(token, "10-11-2025")
-  #   entonces_obtengo_texto(token, 'Seleccione el horario')
-  #   no_se_muestra_horario_ocupado(token, "18:00")
-  # end
+  it 'bRC2 - Cuando intento reservar una cancha en horario ocupado estando registrado, muestra mensaje Turno ocupado, intente con otro horario' do
+    token = 'prueba'
+    api_url = 'http://fake_url.com'
+    ENV['API_URL'] = api_url
 
-  # xit 'bRC3 - Cuando intento reservar una cancha no estando registrado, obtengo texto de que debo estarlo' do
-  #   token = 'fake_token'
-  #   dado_que_hay_cancha_disponible(token, "Fútbol")
-  #   app = BotClient.new(token)
-  #   app.run_once
-  #   cuando_aprieto_reservar_cancha_boton(token)
-  #   entonces_obtengo_texto(token, 'Debe registrarse para reservar una cancha.')
-  # end
+    stub_helper = StubRequestHelper.new(api_url)
+    stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+
+    # Simular respuesta de reserva fallida por horario ocupado
+    stub_request(:post, "#{api_url}/reservas")
+      .to_return(status: 409, body: { success: false, error: 'Turno ocupado' }.to_json, headers: {})
+
+    stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+      .to_return(status: 200, body: '{}', headers: {})
+    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .to_return(status: 200, body: '{}', headers: {})
+
+    dado_que_estoy_registrado(token)
+    # aca simular una reserva previa para el mismo horario, deporte y dia
+    app = BotClient.new(token)
+
+    # 1. Mostrar menú
+    cuando_envio_texto(token, 'Hola')
+    entonces_obtengo_boton_reservar(token)
+    app.run_once
+
+    # 2. Al 'Reservar' → pide seleccionar deporte
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    app.run_once
+
+    # 3. Seleccionar deporte → pide día
+    when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
+    app.run_once
+
+    # 4. Seleccionar día → pide horario
+    first_day = Date.today.strftime('%d-%m-%Y')
+    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
+    app.run_once
+
+    # 5. Seleccionar horario → confirma reserva (debería fallar y notificar)
+    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
+    app.run_once
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /Turno ocupado, intente con otro horario/i))
+    ).to have_been_made.at_least_once
+  end
 
   it 'responde con botón de registración cuando envío un texto' do
     token = 'prueba'
