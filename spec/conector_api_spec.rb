@@ -74,4 +74,15 @@ describe 'ConectorApi' do
     horarios = conector_api.horarios_disponibles('Futbol', '2023-09-01')
     expect(horarios).to eq(%w[09:00 10:00 11:00 12:00])
   end
+
+  it 'llama a la api de reservas y devuelve los datos esperados de la reserva' do
+    api_url = 'http://fake_url.com'
+    stub_request(:get, "#{api_url}/usuarios/0000000000/reservas")
+      .to_return(status: 200, body: [{ 'id' => 1, 'fecha_hora' => '10-11-2025 18:00', 'deporte' => 'Futbol' }].to_json)
+
+    conector_api = ConectorApi.new(api_url)
+    reservas = conector_api.reservas_usuario('0000000000')
+    expect(reservas.size).to eq(1)
+    expect(reservas.first['deporte']).to eq('Futbol')
+  end
 end
