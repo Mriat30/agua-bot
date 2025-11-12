@@ -52,14 +52,39 @@ class ConectorApi
     if respuesta.status == 201
       parseado = JSON.parse(respuesta.body)
       construir_reserva(parseado)
+    elsif respuesta.status == 409
+      false
     else
       raise StandardError
     end
   end
 
-  def horarios_disponibles(deporte, fecha); end
+  def horarios_disponibles(deporte, fecha)
+    fecha_param = format_fecha(fecha)
+
+    respuesta = Faraday.get("#{@api_url}/deportes/#{deporte}/disponibilidad") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.params['fecha'] = fecha_param
+    end
+
+    return [] unless respuesta.status == 200
+
+    parseado = JSON.parse(respuesta.body)
+    extract_horarios(parseado)
+  rescue StandardError
+    []
+  end
 
   private
+
+  def format_fecha(fecha)
+    fecha.respond_to?(:strftime) ? fecha.strftime('%Y-%m-%d') : fecha.to_s
+  end
+
+  def extract_horarios(parseado)
+    horarios = Array(parseado['horarios'] || [])
+    horarios.map { |h| h.is_a?(Hash) ? h['hora'] : h }
+  end
 
   def construir_reserva(parseado)
     fecha_str = parseado['fecha_hora']

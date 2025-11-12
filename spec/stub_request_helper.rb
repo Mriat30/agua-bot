@@ -112,4 +112,46 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
                                                       )
     end
   end
+
+  def stub_request_get_horarios_disponibles_exito
+    stub_request(:get, 'http://fake_url.com/deportes/Futbol/disponibilidad?fecha=2023-09-01')
+      .with(
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: {
+          deporte: 'Futbol',
+          fecha: '2023-09-01',
+          turno_minutos: 60,
+          hora_inicio_default: '09:00',
+          hora_fin_default: '21:00',
+          horarios: [
+            { hora: '09:00', canchas_disponibles: 1, cancha_ids: [1] },
+            { hora: '10:00', canchas_disponibles: 1, cancha_ids: [1] },
+            { hora: '11:00', canchas_disponibles: 1, cancha_ids: [1] },
+            { hora: '12:00', canchas_disponibles: 1, cancha_ids: [1] }
+          ]
+        }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_request_post_reserva_falla
+    stub_request(:post, "#{@api_url}/reservas").with(
+      headers: { 'Content-Type' => 'application/json' },
+      body: hash_including(username: String, deporte: String, fecha: String, hora: String)
+    ).to_return(
+      status: 409,
+      body: {
+        error: 'El slot ya está ocupado'
+      }.to_json,
+      headers: { 'Content-Type' => 'application/json' }
+    )
+  end
 end
