@@ -115,7 +115,7 @@ def entonces_obtengo_boton_reservar(token)
       body: hash_including(
         'chat_id' => '141733544',
         'text' => 'Menú',
-        'reply_markup' => '{"inline_keyboard":[[{"text":"Reservar","callback_data":"reservar"}]]}'
+        'reply_markup' => '{"inline_keyboard":[[{"text":"Reservar","callback_data":"reservar"}],[{"text":"Mis reservas","callback_data":"mis_reservas"}]]}'
       )
     )
     .to_return(status: 200, body: body.to_json, headers: {})
