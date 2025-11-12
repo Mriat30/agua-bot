@@ -27,7 +27,7 @@ build_job:
 
 package_job:
   stage: package
-  image: docker:stable
+  image: docker:27-cli
   before_script:
     - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
   script:
