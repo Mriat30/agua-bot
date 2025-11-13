@@ -185,16 +185,21 @@ describe 'BotClient' do
       when_i_send_keyboard_updates(token, 'Menú', 'reservar')
       app.run_once
 
-      # 3. Seleccionar deporte → pide día
+      # 3. Seleccionar deporte → pide cancha
       when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
       app.run_once
 
-      # 4. Seleccionar día → pide horario
+      # 4. Seleccionar cancha → pide día
+
+      # when_i_send_keyboard_updates(token, 'Seleccione cancha', 'cancha:Futbol:Cancha Parque Patricios')
+      # app.run_once
+
+      # 5. Seleccionar día → pide horario
       first_day = Date.today.strftime('%d-%m-%Y')
       when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
       app.run_once
 
-      # 5. Seleccionar horario → confirma reserva
+      # 6. Seleccionar horario → confirma reserva
       when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
       app.run_once
       expect(
