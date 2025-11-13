@@ -144,6 +144,16 @@ def then_i_get_sport_selection_keyboard(token)
 end
 
 describe 'BotClient' do
+  let(:token) { 'fake_token' }
+  let(:api_url) { 'http://fake_url.com' }
+  let(:stub_helper) { StubRequestHelper.new(api_url, token) }
+  let(:user_id) { '141733544' }
+  let(:app) { BotClient.new(token) }
+
+  before(:each) do
+    ENV['API_URL'] = api_url
+  end
+
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
 
@@ -155,52 +165,43 @@ describe 'BotClient' do
     app.run_once
   end
 
-  # rubocop:disable RSpec/ExampleLength
-  it 'bRC1 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
-    token = 'prueba'
-    api_url = 'http://fake_url.com'
-    ENV['API_URL'] = api_url
+  describe 'La reserva es exitosa' do
+    before(:each) do
+      stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+      stub_helper.stub_request_get_usuario_registrado_exito(user_id)
+      stub_helper.stub_request_post_reserva_exito_simple
+      stub_helper.stub_request_telegram_llamadas_genericas
+      dado_que_estoy_registrado(token)
+    end
 
-    stub_helper = StubRequestHelper.new(api_url)
-    stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
-    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+    # rubocop:disable RSpec/ExampleLength
+    it 'bRC1 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
+      # 1. Mostrar menú
+      cuando_envio_texto(token, 'Hola')
+      entonces_obtengo_boton_reservar(token)
+      app.run_once
 
-    stub_request(:post, "#{api_url}/reservas")
-      .to_return(status: 201, body: { success: true }.to_json, headers: {})
+      # 2. Al 'Reservar' → pide seleccionar deporte
+      when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+      app.run_once
 
-    stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
-      .to_return(status: 200, body: '{}', headers: {})
-    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-      .to_return(status: 200, body: '{}', headers: {})
+      # 3. Seleccionar deporte → pide día
+      when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
+      app.run_once
 
-    dado_que_estoy_registrado(token)
-    app = BotClient.new(token)
+      # 4. Seleccionar día → pide horario
+      first_day = Date.today.strftime('%d-%m-%Y')
+      when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
+      app.run_once
 
-    # 1. Mostrar menú
-    cuando_envio_texto(token, 'Hola')
-    entonces_obtengo_boton_reservar(token)
-    app.run_once
-
-    # 2. Al 'Reservar' → pide seleccionar deporte
-    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
-    app.run_once
-
-    # 3. Seleccionar deporte → pide día
-    when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
-    app.run_once
-
-    # 4. Seleccionar día → pide horario
-    first_day = Date.today.strftime('%d-%m-%Y')
-    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
-    app.run_once
-
-    # 5. Seleccionar horario → confirma reserva
-    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
-    app.run_once
-    expect(
-      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-        .with(body: hash_including('text' => /Reserva realizada/i))
-    ).to have_been_made.at_least_once
+      # 5. Seleccionar horario → confirma reserva
+      when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
+      app.run_once
+      expect(
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+          .with(body: hash_including('text' => /Reserva realizada/i))
+      ).to have_been_made.at_least_once
+    end
   end
 
   it 'bRC2 - Cuando intento reservar una cancha en horario ocupado estando registrado, muestra mensaje Turno ocupado, intente con otro horario' do
@@ -523,6 +524,6 @@ describe 'BotClient' do
   #   entonces_obtengo_texto(token, 'Seleccione el horario')
   #   no_se_muestra_horario_ocupado(token, "18:00")
   # end
-  
+
   # rubocop:enable RSpec/ExampleLength
 end

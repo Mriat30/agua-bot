@@ -3,8 +3,16 @@ require 'webmock/rspec'
 
 class StubRequestHelper # rubocop:disable Metrics/ClassLength
   include WebMock::API
-  def initialize(api_url = 'http://fake_url.com')
+  def initialize(api_url = 'http://fake_url.com', fake_token = 'fake_token')
     @api_url = api_url
+    @fake_token = fake_token
+  end
+
+  def stub_request_telegram_llamadas_genericas
+    stub_request(:any, "https://api.telegram.org/bot#{@fake_token}/getUpdates")
+      .to_return(status: 200, body: '{}', headers: {})
+    stub_request(:post, "https://api.telegram.org/bot#{@fake_token}/sendMessage")
+      .to_return(status: 200, body: '{}', headers: {})
   end
 
   def stub_request_post_usuarios_exito
@@ -18,9 +26,9 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
     )
   end
 
-  def stub_deportes_disponibles(api_url, deportes = %w[Fútbol Tenis Básquet])
+  def stub_deportes_disponibles(_api_url, deportes = %w[Fútbol Tenis Básquet])
     body = { deportes: }.to_json
-    stub_request(:get, "#{api_url}/deportes").to_return(status: 200, body:, headers: { 'Content-Type' => 'application/json' })
+    stub_request(:get, "#{@api_url}/deportes").to_return(status: 200, body:, headers: { 'Content-Type' => 'application/json' })
   end
 
   def stub_request_post_usuarios_falla
@@ -37,6 +45,11 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       body: { deportes: %w[Futbol Basquet Tennis] }.to_json,
       headers: { 'Content-Type' => 'application/json' }
     )
+  end
+
+  def stub_request_post_reserva_exito_simple
+    stub_request(:post, "#{@api_url}/reservas")
+      .to_return(status: 201, body: { success: true }.to_json, headers: {})
   end
 
   def stub_request_post_reserva_exito

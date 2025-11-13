@@ -15,6 +15,3 @@ reports
 !*.secret
 modelo/usuario.rb
 modelo/usuarios.rb
-spec/features_spec/bot_client_reserva_cancha_spec.rb
-spec/features_spec/bot_client_ver_canchas_spec.rb
-spec/bot_client_helper.rb
