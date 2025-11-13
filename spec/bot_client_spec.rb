@@ -508,5 +508,21 @@ describe 'BotClient' do
         .with(body: hash_including('text' => /Futbol/))
     ).to have_been_made.at_least_once
   end
+
+  # xit 'bRDD1 - Cuando intento reservar una cancha ocupada estando registrado, no se muestra la cancha en el listado' do
+  #   token = 'fake_token'
+  #   dado_que_estoy_registrado(token)
+  #   dado_que_hay_cancha_ocupada(token, "Fútbol", "10-11-2025", "18:00")
+  #   app = BotClient.new(token)
+  #   app.run_once
+  #   cuando_aprieto_reservar_cancha_boton(token)
+  #   entonces_obtengo_texto(token, 'Seleccione el deporte')
+  #   cuando_aprieto_seleccionar_deporte_boton(token, "Fútbol")
+  #   entonces_obtengo_texto(token, 'Seleccione el día')
+  #   cuando_aprieto_seleccionar_dia_boton(token, "10-11-2025")
+  #   entonces_obtengo_texto(token, 'Seleccione el horario')
+  #   no_se_muestra_horario_ocupado(token, "18:00")
+  # end
+  
   # rubocop:enable RSpec/ExampleLength
 end
