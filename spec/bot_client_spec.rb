@@ -523,6 +523,6 @@ describe 'BotClient' do
   #   entonces_obtengo_texto(token, 'Seleccione el horario')
   #   no_se_muestra_horario_ocupado(token, "18:00")
   # end
-  
+
   # rubocop:enable RSpec/ExampleLength
 end
