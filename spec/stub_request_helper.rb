@@ -190,4 +190,31 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       headers: { 'Content-Type' => 'application/json' }
     )
   end
+
+  def stub_request_get_reservas_usuario_exito(api_url, username, reservas = [])
+    stub_request(:get, "#{api_url}/usuarios/#{username}/reservas")
+      .to_return(
+        status: 200,
+        body: { reservas: }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_request_patch_reserva_exito(api_url, reserva_id)
+    stub_request(:patch, "#{api_url}/reservas/#{reserva_id}")
+      .to_return(
+        status: 200,
+        body: { success: true }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_request_patch_reserva_falla(reserva_id)
+    stub_request(:patch, "#{@api_url}/reservas/#{reserva_id}")
+      .to_return(
+        status: 400,
+        body: { error: 'No se puede cancelar con menos de 24 horas de anticipación' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

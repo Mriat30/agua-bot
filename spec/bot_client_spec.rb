@@ -607,5 +607,98 @@ describe 'BotClient' do
         .with(body: hash_including('text' => /Reserva realizada/i))
     ).to have_been_made.at_least_once
   end
+
+  xit 'Cancelar reserva unica' do
+    before(:each) do
+      stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+      stub_helper.stub_request_get_usuario_registrado_exito(user_id)
+      stub_helper.stub_request_post_reserva_exito_simple
+      stub_helper.stub_request_telegram_llamadas_genericas
+      stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
+      stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
+      stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
+      stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['09:00', '10:00', '18:00'])
+      dado_que_estoy_registrado(token)
+    end
+
+    it 'bCR1 - Canelar una reserva existente con mas de 24 horas de anticipación es exitoso' do
+      reservas_lejanas = [
+        { 'id' => 1,
+          'deporte' => 'Futbol',
+          'cancha' => 'Cancha 1',
+          'fecha' => (Date.today + 2).strftime('%d-%m-%Y'),
+          'hora' => '18:00' }
+      ]
+      stub_helper.stub_request_get_reservas_usuario_exito(user_id, reservas_lejanas)
+      stub_helper.stub_request_patch_reserva_exito('1')
+      cuando_envio_texto(token, 'Hola')
+      entonces_obtengo_boton_reservar(token)
+      app.run_once
+
+      when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
+      app.run_once
+
+      when_i_send_keyboard_updates(token, 'Tus reservas:', 'cancelar_reserva:1')
+      app.run_once
+
+      expect(
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /Reserva cancelada con éxito/i))
+      ).to have_been_made.at_least_once
+    end
+
+    it 'bCR2 - Las reservas con menos de 24 horas de anticipación no se pueden cancelar' do
+      reservas_cercanas = [
+        { 'id' => 2,
+          'deporte' => 'Futbol',
+          'cancha' => 'Cancha 1',
+          'fecha' => (Date.today + 1).strftime('%d-%m-%Y'),
+          'hora' => '18:00' }
+      ]
+      stub_helper.stub_request_get_reservas_usuario_exito(user_id, reservas_cercanas)
+      stub_helper.stub_request_patch_reserva_falla(1) # Stub para falla
+
+      cuando_envio_texto(token, 'Hola')
+      entonces_obtengo_boton_reservar(token)
+      app.run_once
+
+      when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
+      app.run_once
+
+      when_i_send_keyboard_updates(token, 'Tus reservas:', 'cancelar_reserva:1')
+      app.run_once
+
+      expect(
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /No se puede cancelar con menos de 24 horas de anticipación/i))
+      ).to have_been_made.at_least_once
+    end
+
+    it 'bRC3 - Cuando intento cancelar una reserva pasada, solo se pueden cancelar reservas futuras' do
+      reservas_pasadas = [
+        { 'id' => 3,
+          'deporte' => 'Futbol',
+          'cancha' => 'Cancha 1',
+          'fecha' => (Date.today - 1).strftime('%d-%m-%Y'),
+          'hora' => '18:00' }
+      ]
+      stub_helper.stub_request_get_reservas_usuario_exito(user_id, reservas_pasadas)
+      stub_helper.stub_request_patch_reserva_falla(3) # Stub para falla
+
+      cuando_envio_texto(token, 'Hola')
+      entonces_obtengo_boton_reservar(token)
+      app.run_once
+
+      when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
+      app.run_once
+
+      when_i_send_keyboard_updates(token, 'Tus reservas:', 'cancelar_reserva:3')
+      app.run_once
+      expect(
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /Solo se pueden cancelar reservas futuras/i))
+      ).to have_been_made.at_least_once
+    end
+  end
   # rubocop:enable RSpec/ExampleLength
 end
