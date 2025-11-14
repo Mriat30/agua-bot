@@ -4,12 +4,13 @@ require 'date'
 require 'faraday'
 require_relative 'conector_api/reservas'
 require_relative '../app/dominio/deporte'
+require_relative 'conector_api/usuarios'
 
-# rubocop:disable Metrics/ClassLength
 class ConectorApi
   def initialize(api_url)
     @api_url = api_url
     @reservas = ConectorApiReservas.new(api_url)
+    @usuarios = ConectorApiUsuarios.new(api_url)
   end
 
   def reservas_usuario(username)
@@ -17,27 +18,15 @@ class ConectorApi
   end
 
   def registrar_cliente(mail, nombre, username)
-    body = { 'mail' => mail, 'nombre' => nombre, 'username' => username }
-    respuesta = Faraday.post("#{@api_url}/usuarios") do |req|
-      req.headers['Content-Type'] = 'application/json'
-      req.body = body.to_json
-    end
-    return true if respuesta.status == 201
-
-    raise StandardError
+    @usuarios.registrar_cliente(mail, nombre, username)
   end
 
   def registrar_usuario(email:, nombre:, username: nil)
-    registrar_cliente(email, nombre, username || email)
+    registrar_cliente(email:, nombre:, username:)
   end
 
   def usuario_registrado?(username)
-    respuesta = Faraday.get("#{@api_url}/usuarios/#{username}") do |req|
-      req.headers['Content-Type'] = 'application/json'
-    end
-    respuesta.status == 200
-  rescue StandardError
-    false
+    @usuarios.usuario_registrado?(username)
   end
 
   def deportes_disponibles
@@ -134,4 +123,3 @@ class ConectorApi
     horarios.map { |h| h.is_a?(Hash) ? h['hora'] : h }
   end
 end
-# rubocop:enable Metrics/ClassLength
