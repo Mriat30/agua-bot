@@ -51,7 +51,7 @@ class ConectorApi
   end
 
   def canchas_por_deporte(deporte)
-    query = URI.encode_www_form(deporte: deporte)
+    query = URI.encode_www_form(deporte:)
     url = "#{@api_url}/canchas?#{query}"
     respuesta = Faraday.get(url) do |req|
       req.headers['Content-Type'] = 'application/json'
