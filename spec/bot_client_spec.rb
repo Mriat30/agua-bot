@@ -179,6 +179,7 @@ describe 'BotClient' do
       stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
       stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
       stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
+      stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['09:00', '10:00', '18:00'])
 
       # 1. Mostrar menú
       cuando_envio_texto(token, 'Hola')
@@ -194,18 +195,18 @@ describe 'BotClient' do
       app.run_once
 
       # 4. Seleccionar cancha → pide día
-
-      # when_i_send_keyboard_updates(token, 'Seleccione cancha', 'cancha:Futbol:Cancha Parque Patricios')
-      # app.run_once
+      when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:1')
+      app.run_once
 
       # 5. Seleccionar día → pide horario
       first_day = Date.today.strftime('%d-%m-%Y')
-      when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
+      when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:1:#{first_day}")
       app.run_once
 
       # 6. Seleccionar horario → confirma reserva
-      when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
+      when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:1:#{first_day}:18:00")
       app.run_once
+
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
           .with(body: hash_including('text' => /Reserva realizada/i))
@@ -224,6 +225,7 @@ describe 'BotClient' do
     stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
     stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
     stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
+    stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['09:00', '10:00', '18:00'])
 
     # Simular respuesta de reserva fallida por horario ocupado
     stub_request(:post, "#{api_url}/reservas")
@@ -235,7 +237,6 @@ describe 'BotClient' do
       .to_return(status: 200, body: '{}', headers: {})
 
     dado_que_estoy_registrado(token)
-    # aca simular una reserva previa para el mismo horario, deporte y dia
     app = BotClient.new(token)
 
     # 1. Mostrar menú
@@ -247,37 +248,44 @@ describe 'BotClient' do
     when_i_send_keyboard_updates(token, 'Menú', 'reservar')
     app.run_once
 
-    # 3. Seleccionar deporte → pide día
+    # 3. Seleccionar deporte → pide cancha
     when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
     app.run_once
 
-    # 4. Seleccionar día → pide horario
-    first_day = Date.today.strftime('%d-%m-%Y')
-    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
+    # 4. Seleccionar cancha → pide día
+    when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:1')
     app.run_once
 
-    # 5. Seleccionar horario → confirma reserva (debería fallar y notificar)
-    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
+    # 5. Seleccionar día → pide horario
+    first_day = Date.today.strftime('%d-%m-%Y')
+    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:1:#{first_day}")
     app.run_once
+
+    # 6. Seleccionar horario → confirma reserva (debería fallar y notificar)
+    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:1:#{first_day}:18:00")
+    app.run_once
+
     expect(
       a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
         .with(body: hash_including('text' => /Turno ocupado, intente con otro horario/i))
     ).to have_been_made.at_least_once
   end
 
-  it 'responde con botón de registración cuando envío un texto' do
-    token = 'prueba'
-    api_url = 'http://fake_url.com'
-    ENV['API_URL'] = api_url
+  # it 'responde con botón de registración cuando envío un texto' do
+  #  token = 'prueba'
+  #  api_url = 'http://fake_url.com'
+  #  ENV['API_URL'] = api_url
+  #
+  #  stub_helper = StubRequestHelper.new(api_url)
+  #  stub_helper.stub_request_get_usuario_registrado_falla('141733544')
 
-    stub_helper = StubRequestHelper.new(api_url)
-    stub_helper.stub_request_get_usuario_registrado_falla('141733544')
-
-    cuando_envio_texto(token, 'Hola')
-    entonces_obtengo_boton_reservar(token)
-    app = BotClient.new(token)
-    app.run_once
-  end
+  # then_i_get_register_keyboard(token)
+  #
+  # cuando_envio_texto(token, 'Hola')
+  #  app = BotClient.new(token)
+  #
+  #  app.run_once
+  # end
 
   it 'bRU1 - Cuando intento registrarme con mail no tomado, es exitoso' do
     token = 'fake_token'
@@ -288,6 +296,8 @@ describe 'BotClient' do
     stub_helper.stub_request_post_usuarios_exito
     # stub para verificar que el usuario NO está registrado
     stub_helper.stub_request_get_usuario_registrado_falla('141733544')
+
+    then_i_get_register_keyboard(token)
 
     ENV['API_URL'] = api_url
 
@@ -416,10 +426,10 @@ describe 'BotClient' do
     stub_helper = StubRequestHelper.new(api_url)
     stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
     stub_helper.stub_request_get_usuario_registrado_exito('141733544')
-
     stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
     stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
     stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
+    stub_helper.stub_horarios_disponibles_cancha('2', Date.today, ['09:00', '10:00', '11:00'])
 
     # permitir llamadas genéricas a Telegram
     stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
@@ -438,9 +448,13 @@ describe 'BotClient' do
     when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Tennis')
     app.run_once
 
+    # NUEVO: Seleccionar cancha
+    when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Tennis:2')
+    app.run_once
+
     # seleccionar el primer día generado por el bot
     first_day = Date.today.strftime('%d-%m-%Y')
-    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Tennis:#{first_day}")
+    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Tennis:2:#{first_day}")
     app.run_once
 
     expect(
@@ -550,7 +564,6 @@ describe 'BotClient' do
   # language: ruby
   # Cambiar el test para usar consistentemente 'fake_token'
   it 'Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
-    # Usar el mismo token definido en let(:token)
     stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
     stub_helper.stub_request_get_usuario_registrado_exito(user_id)
     stub_helper.stub_request_post_reserva_exito_simple
@@ -558,8 +571,9 @@ describe 'BotClient' do
     stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
     stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
     stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
+    stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['09:00', '10:00', '18:00'])
 
-    dado_que_estoy_registrado(token) # ahora usa 'fake_token'
+    dado_que_estoy_registrado(token)
     app = BotClient.new(token)
 
     # 1. Mostrar menú
@@ -576,16 +590,16 @@ describe 'BotClient' do
     app.run_once
 
     # 4. Seleccionar cancha → pide día
-    when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:Cancha Parque Patricios')
+    when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:1')
     app.run_once
 
     # 5. Seleccionar día → pide horario
     first_day = Date.today.strftime('%d-%m-%Y')
-    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
+    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:1:#{first_day}")
     app.run_once
 
     # 6. Seleccionar horario → confirma reserva
-    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
+    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:1:#{first_day}:18:00")
     app.run_once
 
     expect(

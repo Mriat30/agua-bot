@@ -63,15 +63,17 @@ describe 'SistemaCancha' do
     expect(resultado.cancha_id).to eq 2
   end
 
-  it 'horarios_disponibles devuelve una lista de horarios disponibles para un deporte y fecha' do
+  it 'horarios_disponibles_cancha devuelve una lista de horarios disponibles para una cancha y fecha' do
     conector = instance_double(ConectorApi)
-    horarios = ['09:00', '10:00', '14:00']
-    allow(conector).to receive(:horarios_disponibles)
-      .with('Futbol', '2024-07-01')
+    sistema = SistemaCancha.new(conector)
+    horarios = ['09:00', '10:00', '11:00']
+
+    allow(conector).to receive(:horarios_disponibles_cancha)
+      .with('1', '2024-07-01')
       .and_return(horarios)
 
-    sistema_cancha = SistemaCancha.new(conector)
-    resultado = sistema_cancha.horarios_disponibles('Futbol', '2024-07-01')
+    resultado = sistema.horarios_disponibles_cancha('1', '2024-07-01')
+
     expect(resultado).to eq(horarios)
   end
 

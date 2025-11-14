@@ -168,6 +168,18 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
     )
   end
 
+  def stub_horarios_disponibles_cancha(cancha_id, fecha, horarios = ['09:00', '10:00', '11:00'])
+    fecha_param = fecha.respond_to?(:strftime) ? fecha.strftime('%Y-%m-%d') : fecha.to_s
+
+    stub_request(:get, "#{@api_url}/canchas/#{cancha_id}/disponibles")
+      .with(query: { 'fecha' => fecha_param })
+      .to_return(
+        status: 200,
+        body: { horarios: }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
   def stub_canchas_por_deporte(deporte, canchas)
     stub_request(
       :get,

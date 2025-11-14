@@ -97,6 +97,22 @@ class ConectorApi
     []
   end
 
+  def horarios_disponibles_cancha(cancha_id, fecha)
+    fecha_param = format_fecha(fecha)
+
+    respuesta = Faraday.get("#{@api_url}/canchas/#{cancha_id}/disponibles") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.params['fecha'] = fecha_param
+    end
+
+    return [] unless respuesta.status == 200
+
+    parseado = JSON.parse(respuesta.body)
+    extract_horarios(parseado)
+  rescue StandardError
+    []
+  end
+
   private
 
   def format_fecha(fecha)

@@ -66,13 +66,14 @@ describe 'ConectorApi' do
     expect(reserva).to be_falsey
   end
 
-  it 'horarios_disponibles llama a la api con deporte y fecha' do
-    api_url = 'http://fake_url.com'
-    StubRequestHelper.new(api_url).stub_request_get_horarios_disponibles_exito
+  it 'horarios_disponibles_cancha llama a la api con cancha_id y fecha' do
+    conector = ConectorApi.new('http://fake_url.com')
 
-    conector_api = ConectorApi.new(api_url)
-    horarios = conector_api.horarios_disponibles('Futbol', '2023-09-01')
-    expect(horarios).to eq(%w[09:00 10:00 11:00 12:00])
+    stub_horarios('http://fake_url.com', '1', '2023-09-01', ['09:00', '10:00', '11:00'])
+
+    expect(
+      conector.horarios_disponibles_cancha('1', Date.new(2023, 9, 1))
+    ).to eq(['09:00', '10:00', '11:00'])
   end
 
   it 'llama a la api de reservas y devuelve los datos esperados de la reserva' do
@@ -84,5 +85,16 @@ describe 'ConectorApi' do
     reservas = conector_api.reservas_usuario('0000000000')
     expect(reservas.size).to eq(1)
     expect(reservas.first['deporte']).to eq('Futbol')
+  end
+
+  private
+
+  def stub_horarios(api_url, cancha_id, fecha, horarios)
+    stub_request(:get, "#{api_url}/canchas/#{cancha_id}/disponibles?fecha=#{fecha}")
+      .to_return(
+        status: 200,
+        body: { horarios: }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
   end
 end

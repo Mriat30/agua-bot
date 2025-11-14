@@ -23,9 +23,9 @@ class ControladorReservas < ControladorBase
     datos = controlador.callback_data
     next unless datos&.start_with?('cancha:')
 
-    _, deporte, _cancha_id = datos.split(':', 3)
+    _, deporte, cancha_id = datos.split(':', 3)
 
-    controlador.mostrar_dias(deporte, offset: 0)
+    controlador.mostrar_dias(deporte, cancha_id, offset: 0)
   end
 
   # Selección de día
@@ -35,11 +35,11 @@ class ControladorReservas < ControladorBase
     next unless datos
 
     if datos.start_with?('dias:')
-      _, deporte, offset_str = datos.split(':')
-      controlador.mostrar_dias(deporte, offset: offset_str.to_i + 5)
+      _, deporte, cancha_id, offset_str = datos.split(':', 4)
+      controlador.mostrar_dias(deporte, cancha_id, offset: offset_str.to_i + 5)
     elsif datos.start_with?('dia:')
-      _, deporte, dia = datos.split(':', 3)
-      controlador.mostrar_horarios(deporte, dia, offset: 0)
+      _, deporte, cancha_id, dia = datos.split(':', 4)
+      controlador.mostrar_horarios(deporte, cancha_id, dia)
     end
   end
 
@@ -49,10 +49,10 @@ class ControladorReservas < ControladorBase
     datos = controlador.callback_data
     next unless datos&.start_with?('hora:')
 
-    _, deporte, dia, hora_part, minuto_part = datos.split(':', 5)
+    _, deporte, cancha_id, dia, hora_part, minuto_part = datos.split(':', 6)
     hora = "#{hora_part}:#{minuto_part}"
 
-    controlador.confirmar_reserva(deporte, dia, hora)
+    controlador.confirmar_reserva(deporte, cancha_id, dia, hora)
   end
 
   def mostrar_deportes
@@ -67,18 +67,22 @@ class ControladorReservas < ControladorBase
     send_message('Seleccione el deporte', reply_markup: markup)
   end
 
-  def mostrar_dias(deporte, offset: 0)
+  def mostrar_dias(deporte, cancha_id, offset: 0)
     dias = generar_dias(offset)
-    markup = mostrar_dias_opciones(dias, deporte, offset)
+    markup = mostrar_dias_opciones(dias, deporte, cancha_id, offset)
     send_message('Seleccione el día', reply_markup: markup)
   end
 
-  def mostrar_horarios(deporte, dia, offset: 0)
-    markup = mostrar_horarios_opciones(dia, deporte, offset:)
+  def mostrar_horarios(deporte, cancha_id, dia)
+    # Convertir dia de string a Date
+    fecha = Date.strptime(dia, '%d-%m-%Y')
+    horarios = sistema.horarios_disponibles_cancha(cancha_id, fecha)
+
+    markup = mostrar_horarios_opciones(horarios, dia, deporte, cancha_id)
     send_message('Seleccione el horario', reply_markup: markup)
   end
 
-  def confirmar_reserva(deporte, dia, hora)
+  def confirmar_reserva(deporte, _cancha_id, dia, hora)
     caso = ReservasCasoDeUso.new(api_url: ENV['API_URL'] || 'http://fake_url.com')
     reserva_exitosa = caso.registrar_reserva(user_id.to_s, deporte, dia, hora)
 
@@ -119,34 +123,39 @@ class ControladorReservas < ControladorBase
     (0...5).map { |i| hoy + (i + offset) }
   end
 
-  def mostrar_dias_opciones(dias, deporte, offset)
+  def mostrar_dias_opciones(dias, deporte, cancha_id, offset)
     botones = dias.map do |dia|
       [Telegram::Bot::Types::InlineKeyboardButton.new(
         text: dia.strftime('%d-%m-%Y'),
-        callback_data: "dia:#{deporte}:#{dia.strftime('%d-%m-%Y')}"
+        callback_data: "dia:#{deporte}:#{cancha_id}:#{dia.strftime('%d-%m-%Y')}"
       )]
     end
     botones << [Telegram::Bot::Types::InlineKeyboardButton.new(
       text: 'Mostrar más',
-      callback_data: "dias:#{deporte}:#{offset}"
+      callback_data: "dias:#{deporte}:#{cancha_id}:#{offset}"
     )]
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
   end
 
-  def mostrar_horarios_opciones(dia, deporte, offset: 0)
-    botones = (9..21).map do |hora|
-      hora_formateada = format('%02d:00', hora)
+  def mostrar_horarios_opciones(horarios, dia, deporte, cancha_id)
+    # Si no hay horarios disponibles, mostrar mensaje
+    if horarios.empty?
+      botones = [[Telegram::Bot::Types::InlineKeyboardButton.new(
+        text: 'No hay horarios disponibles',
+        callback_data: 'no_disponible'
+      )]]
+      return Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
+    end
+
+    botones = horarios.map do |horario|
       Telegram::Bot::Types::InlineKeyboardButton.new(
-        text: hora_formateada,
-        callback_data: "hora:#{deporte}:#{dia}:#{hora_formateada}"
+        text: horario,
+        callback_data: "hora:#{deporte}:#{cancha_id}:#{dia}:#{horario}"
       )
     end
+
     filas = botones.each_slice(3).to_a
-    filas << [Telegram::Bot::Types::InlineKeyboardButton.new(
-      text: 'Mostrar más',
-      callback_data: "horas:#{deporte}:#{dia}:#{offset}"
-    )]
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: filas)
   end
-  # rubocop:enable Metrics/ClassLength
 end
+# rubocop:enable Metrics/ClassLength
