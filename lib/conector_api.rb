@@ -5,12 +5,14 @@ require 'faraday'
 require_relative 'conector_api/reservas'
 require_relative '../app/dominio/deporte'
 require_relative 'conector_api/usuarios'
+require_relative 'conector_api/deportes'
 
 class ConectorApi
   def initialize(api_url)
     @api_url = api_url
     @reservas = ConectorApiReservas.new(api_url)
     @usuarios = ConectorApiUsuarios.new(api_url)
+    @deportes = ConectorApiDeportes.new(api_url)
   end
 
   def reservas_usuario(username)
