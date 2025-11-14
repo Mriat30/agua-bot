@@ -93,7 +93,7 @@ describe 'ConectorApi' do
     stub_request(:get, "#{api_url}/canchas/#{cancha_id}/disponibles?fecha=#{fecha}")
       .to_return(
         status: 200,
-        body: { horarios: }.to_json,
+        body: { horarios_disponibles: horarios }.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
   end

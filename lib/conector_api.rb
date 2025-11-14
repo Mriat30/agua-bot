@@ -1,11 +1,10 @@
-# ruby
-# file: lib/conector_api.rb
 require 'ostruct'
 require 'json'
 require 'date'
 require 'faraday'
 require_relative 'conector_api/reservas'
 
+# rubocop:disable Metrics/ClassLength
 class ConectorApi
   include ConectorApiReservas
   def initialize(api_url)
@@ -72,7 +71,6 @@ class ConectorApi
       req.headers['Content-Type'] = 'application/json'
       req.body = body.to_json
     end
-
     if respuesta.status == 201
       parseado = JSON.parse(respuesta.body)
       construir_reserva(parseado)
@@ -85,12 +83,10 @@ class ConectorApi
 
   def horarios_disponibles(deporte, fecha)
     fecha_param = format_fecha(fecha)
-
     respuesta = Faraday.get("#{@api_url}/deportes/#{deporte}/disponibilidad") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.params['fecha'] = fecha_param
     end
-
     return [] unless respuesta.status == 200
 
     parseado = JSON.parse(respuesta.body)
@@ -101,12 +97,10 @@ class ConectorApi
 
   def horarios_disponibles_cancha(cancha_id, fecha)
     fecha_param = format_fecha(fecha)
-
     respuesta = Faraday.get("#{@api_url}/canchas/#{cancha_id}/disponibles") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.params['fecha'] = fecha_param
     end
-
     puts "Respuesta API: #{respuesta.status} - #{respuesta.body}"
     return [] unless respuesta.status == 200
 
@@ -125,10 +119,11 @@ class ConectorApi
   def extract_horarios_disponibles(parseado)
     horarios = Array(parseado['horarios_disponibles'] || [])
     horarios.map { |h| h.is_a?(Hash) ? h['hora'] : h }
-    end
+  end
 
   def extract_horarios(parseado)
     horarios = Array(parseado['horarios'] || [])
     horarios.map { |h| h.is_a?(Hash) ? h['hora'] : h }
   end
 end
+# rubocop:enable Metrics/ClassLength
