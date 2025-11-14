@@ -3,7 +3,11 @@ require 'ostruct'
 require 'date'
 require 'faraday'
 
-module ConectorApiReservas
+class ConectorApiReservas
+  def initialize(api_url)
+    @api_url = api_url
+  end
+
   # obtener reservas de un usuario
   def reservas_usuario(username)
     respuesta = Faraday.get("#{@api_url}/usuarios/#{username}/reservas") do |req|
@@ -17,8 +21,6 @@ module ConectorApiReservas
   rescue StandardError
     []
   end
-
-  private
 
   def construir_reserva(parseado)
     fecha_str = parseado['fecha_hora']

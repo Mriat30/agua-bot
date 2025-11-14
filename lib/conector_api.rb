@@ -7,9 +7,13 @@ require_relative '../app/dominio/deporte'
 
 # rubocop:disable Metrics/ClassLength
 class ConectorApi
-  include ConectorApiReservas
   def initialize(api_url)
     @api_url = api_url
+    @reservas = ConectorApiReservas.new(api_url)
+  end
+
+  def reservas_usuario(username)
+    @reservas.reservas_usuario(username)
   end
 
   def registrar_cliente(mail, nombre, username)
@@ -77,7 +81,7 @@ class ConectorApi
     end
     if respuesta.status == 201
       parseado = JSON.parse(respuesta.body)
-      construir_reserva(parseado)
+      @reservas.construir_reserva(parseado)
     elsif respuesta.status == 409
       false
     else
