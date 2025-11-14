@@ -167,4 +167,15 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       headers: { 'Content-Type' => 'application/json' }
     )
   end
+
+  def stub_canchas_por_deporte(deporte, canchas)
+    stub_request(
+      :get,
+      "#{@api_url}/canchas?deporte=#{deporte}"
+    ).to_return(
+      status: 200,
+      body: { canchas: }.to_json,
+      headers: { 'Content-Type' => 'application/json' }
+    )
+  end
 end

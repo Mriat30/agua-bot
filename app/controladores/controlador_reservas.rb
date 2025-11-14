@@ -3,6 +3,7 @@ require_relative 'controlador_base'
 require_relative '../reservas_caso_de_uso'
 require 'date'
 
+# rubocop:disable Metrics/ClassLength
 class ControladorReservas < ControladorBase
   include Routing
 
@@ -13,6 +14,17 @@ class ControladorReservas < ControladorBase
     next unless datos&.start_with?('deporte:')
 
     deporte = datos.split(':', 2).last
+    controlador.mostrar_canchas(deporte)
+  end
+
+  # Selección de cancha
+  on_response_to 'Seleccione la cancha' do |bot, mensaje|
+    controlador = new(bot, mensaje)
+    datos = controlador.callback_data
+    next unless datos&.start_with?('cancha:')
+
+    _, deporte, _cancha_id = datos.split(':', 3)
+
     controlador.mostrar_dias(deporte, offset: 0)
   end
 
@@ -85,6 +97,21 @@ class ControladorReservas < ControladorBase
     send_message("Tus reservas:\n\n#{texto}")
   end
 
+  def mostrar_canchas(deporte)
+    canchas = sistema.canchas_por_deporte(deporte)
+    opciones = canchas.map do |cancha|
+      [Telegram::Bot::Types::InlineKeyboardButton.new(
+        text: cancha['nombre'],
+        callback_data: "cancha:#{deporte}:#{cancha['id']}"
+      )]
+    end
+
+    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(
+      inline_keyboard: opciones
+    )
+    send_message('Seleccione la cancha', reply_markup: markup)
+  end
+
   private
 
   def generar_dias(offset)
@@ -121,4 +148,5 @@ class ControladorReservas < ControladorBase
     )]
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: filas)
   end
+  # rubocop:enable Metrics/ClassLength
 end

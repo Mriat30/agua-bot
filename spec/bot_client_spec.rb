@@ -176,6 +176,10 @@ describe 'BotClient' do
 
     # rubocop:disable RSpec/ExampleLength
     it 'bRC1 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
+      stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
+      stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
+      stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
+
       # 1. Mostrar menú
       cuando_envio_texto(token, 'Hola')
       entonces_obtengo_boton_reservar(token)
@@ -217,6 +221,9 @@ describe 'BotClient' do
     stub_helper = StubRequestHelper.new(api_url)
     stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
     stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+    stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
+    stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
+    stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
 
     # Simular respuesta de reserva fallida por horario ocupado
     stub_request(:post, "#{api_url}/reservas")
@@ -338,6 +345,9 @@ describe 'BotClient' do
     # Stub la API de deportes
     stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
     stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+    stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
+    stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
+    stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
 
     # Stubs de Telegram
     entonces_obtengo_boton_reservar(token)
@@ -364,7 +374,7 @@ describe 'BotClient' do
     ).to have_been_made
   end
 
-  it 'al seleccionar reservar y el deporte, se muestran las opciones de días' do
+  it 'al seleccionar reservar y el deporte, se muestran las opciones de canchas' do
     token = 'prueba'
     api_url = 'http://fake_url.com'
     ENV['API_URL'] = api_url
@@ -372,6 +382,9 @@ describe 'BotClient' do
     stub_helper = StubRequestHelper.new(api_url)
     stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
     stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+    stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
+    stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
+    stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
 
     stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
       .to_return(status: 200, body: '{}', headers: {})
@@ -391,7 +404,7 @@ describe 'BotClient' do
 
     expect(
       a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-        .with(body: hash_including('text' => 'Seleccione el día'))
+        .with(body: hash_including('text' => 'Seleccione la cancha')) # ← Cambiar aquí
     ).to have_been_made
   end
 
@@ -403,6 +416,10 @@ describe 'BotClient' do
     stub_helper = StubRequestHelper.new(api_url)
     stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
     stub_helper.stub_request_get_usuario_registrado_exito('141733544')
+
+    stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
+    stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
+    stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
 
     # permitir llamadas genéricas a Telegram
     stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
@@ -529,39 +546,52 @@ describe 'BotClient' do
   #   entonces_obtengo_texto(token, 'Seleccione el horario')
   #   no_se_muestra_horario_ocupado(token, "18:00")
   # end
-  # it 'Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
-  #   dado_que_estoy_registrado(token)
-  #   app = BotClient.new(token)
 
-  # 1. Mostrar menú
-  #   cuando_envio_texto(token, 'Hola')
-  #  entonces_obtengo_boton_reservar(token)
-  #   app.run_once
-  #
-  # 2. Al 'Reservar' → pide seleccionar deporte
-  #  when_i_send_keyboard_updates(token, 'Menú', 'reservar')
-  #  app.run_once
+  # language: ruby
+  # Cambiar el test para usar consistentemente 'fake_token'
+  it 'Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
+    # Usar el mismo token definido en let(:token)
+    stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
+    stub_helper.stub_request_get_usuario_registrado_exito(user_id)
+    stub_helper.stub_request_post_reserva_exito_simple
+    stub_helper.stub_request_telegram_llamadas_genericas
+    stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
+    stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
+    stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
 
-  # 3. Seleccionar deporte → pide cancha (solo canchas de ese deporte)
-  #   when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
-  #   app.run_once
+    dado_que_estoy_registrado(token) # ahora usa 'fake_token'
+    app = BotClient.new(token)
 
-  # 4. Seleccionar cancha -> pide dia (solo dias disponibles para ese deporte y para esa cancha)
-  # when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:Cancha Parque Patricios')
-  #   app.run_once
+    # 1. Mostrar menú
+    cuando_envio_texto(token, 'Hola')
+    entonces_obtengo_boton_reservar(token)
+    app.run_once
 
-  # 5. Seleccionar día → pide horario (solo horarios disponibles, para ese dia, ese deporte y esa cancha)
-  #  first_day = Date.today.strftime('%d-%m-%Y')
-  #  when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
-  #  app.run_once
+    # 2. Al 'Reservar' → pide seleccionar deporte
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    app.run_once
 
-  # 6. Seleccionar horario → confirma reserva
-  # when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
-  #  app.run_once
-  # expect(
-  #     a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-  #      .with(body: hash_including('text' => /Reserva realizada/i))
-  # ).to have_been_made.at_least_once
-  # end
+    # 3. Seleccionar deporte → pide cancha
+    when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
+    app.run_once
+
+    # 4. Seleccionar cancha → pide día
+    when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:Cancha Parque Patricios')
+    app.run_once
+
+    # 5. Seleccionar día → pide horario
+    first_day = Date.today.strftime('%d-%m-%Y')
+    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
+    app.run_once
+
+    # 6. Seleccionar horario → confirma reserva
+    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
+    app.run_once
+
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /Reserva realizada/i))
+    ).to have_been_made.at_least_once
+  end
   # rubocop:enable RSpec/ExampleLength
 end
