@@ -104,7 +104,7 @@ class ControladorReservas < ControladorBase
     canchas = sistema.canchas_por_deporte(deporte)
     opciones = canchas.map do |cancha|
       [Telegram::Bot::Types::InlineKeyboardButton.new(
-        text: cancha['nombre'],
+        text: "#{cancha['deporte']} – #{cancha['cantidad_personas']} personas",
         callback_data: "cancha:#{deporte}:#{cancha['id']}"
       )]
     end
