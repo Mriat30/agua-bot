@@ -52,7 +52,7 @@ class ControladorReservas < ControladorBase
     _, deporte, cancha_id, dia, hora_part, minuto_part = datos.split(':', 6)
     hora = "#{hora_part}:#{minuto_part}"
 
-    controlador.confirmar_reserva(deporte, cancha_id, dia, hora)
+    controlador.confirmar_reserva(deporte, cancha_id, dia, hora, cancha_id)
   end
 
   def mostrar_deportes
@@ -81,12 +81,12 @@ class ControladorReservas < ControladorBase
     send_message('Seleccione el horario', reply_markup:)
   end
 
-  def confirmar_reserva(deporte, _cancha_id, dia, hora)
+  def confirmar_reserva(deporte, _cancha_id, dia, hora, cancha_id)
     caso = ReservasCasoDeUso.new(api_url: ENV['API_URL'] || 'http://fake_url.com')
-    reserva_exitosa = caso.registrar_reserva(user_id.to_s, deporte, dia, hora)
+    reserva_exitosa = caso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
 
     texto = if reserva_exitosa
-              "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora}"
+              "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora} \nCancha: #{cancha_id}"
             else
               '❌ Turno ocupado, intente con otro horario.'
             end

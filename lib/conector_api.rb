@@ -69,8 +69,8 @@ class ConectorApi
     []
   end
 
-  def registrar_reserva(username, deporte, fecha, horario)
-    body = { 'username' => username, 'deporte' => deporte, 'fecha' => fecha, 'hora' => horario }
+  def registrar_reserva(username, deporte, fecha, horario, cancha)
+    body = { 'username' => username, 'deporte' => deporte, 'fecha' => fecha, 'hora' => horario, 'cancha' => cancha }
     respuesta = Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.body = body.to_json

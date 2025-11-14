@@ -13,8 +13,8 @@ class ReservasCasoDeUso
     []
   end
 
-  def registrar_reserva(username, deporte, dia, hora)
-    @api.registrar_reserva(username, deporte, dia, hora)
+  def registrar_reserva(username, deporte, dia, hora, cancha_id)
+    @api.registrar_reserva(username, deporte, dia, hora, cancha_id)
   rescue StandardError => e
     puts "ERROR en registrar_reserva: #{e.message}"
     false

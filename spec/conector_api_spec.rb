@@ -52,12 +52,12 @@ describe 'ConectorApi' do
     expect(nombres_de_deportes).to eq(%w[Futbol Basquet Tennis])
   end
 
-  it 'reservar_cancha llama a la api con username, deporte, fecha y horario a la api y devuelve la reserva' do
+  it 'reservar_cancha llama a la api con username, cancha, deporte, fecha y horario a la api y devuelve la reserva' do
     api_url = 'http://fake_url.com'
     StubRequestHelper.new(api_url).stub_request_post_reserva_exito
 
     conector_api = ConectorApi.new(api_url)
-    reserva = conector_api.registrar_reserva('0000000000', 'Futbol', '2023-09-01', '10:00')
+    reserva = conector_api.registrar_reserva('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
     expect(reserva).to be_truthy
   end
 
@@ -66,7 +66,7 @@ describe 'ConectorApi' do
     StubRequestHelper.new(api_url).stub_request_post_reserva_falla
 
     conector_api = ConectorApi.new(api_url)
-    reserva = conector_api.registrar_reserva('0000000000', 'Futbol', '2023-09-01', '10:00')
+    reserva = conector_api.registrar_reserva('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
     expect(reserva).to be_falsey
   end
 

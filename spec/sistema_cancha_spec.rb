@@ -53,11 +53,11 @@ describe 'SistemaCancha' do
                                          usuario: 'usuario1', deporte: 'Futbol', fecha_y_hora: DateTime.new(2024, 7, 1, 9, 0))
 
     allow(conector).to receive(:registrar_reserva)
-      .with('usuario1', 'Futbol', '2024-07-01', '09:00')
+      .with('usuario1', 'Futbol', '2024-07-01', '09:00', '1')
       .and_return(reserva)
 
     sistema_cancha = SistemaCancha.new(conector)
-    resultado = sistema_cancha.registrar_reserva('usuario1', 'Futbol', '2024-07-01', '09:00')
+    resultado = sistema_cancha.registrar_reserva('usuario1', 'Futbol', '2024-07-01', '09:00', '1')
 
     expect(resultado.id).to eq 42
     expect(resultado.cancha_id).to eq 2
