@@ -43,4 +43,20 @@ class ConectorApiReservas
       mensaje: parseado['mensaje']
     )
   end
+
+  def registrar_reserva(username, deporte, fecha, horario, cancha)
+    body = { 'username' => username, 'deporte' => deporte, 'fecha' => fecha, 'hora' => horario, 'cancha' => cancha }
+    respuesta = Faraday.post("#{@api_url}/reservas") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.body = body.to_json
+    end
+    if respuesta.status == 201
+      parseado = JSON.parse(respuesta.body)
+      construir_reserva(parseado)
+    elsif respuesta.status == 409
+      false
+    else
+      raise StandardError
+    end
+  end
 end

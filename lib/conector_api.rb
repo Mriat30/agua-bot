@@ -32,81 +32,23 @@ class ConectorApi
   end
 
   def deportes_disponibles
-    respuesta = Faraday.get("#{@api_url}/deportes") do |req|
-      req.headers['Content-Type'] = 'application/json'
-    end
-
-    return [] unless respuesta.success?
-
-    parseado = JSON.parse(respuesta.body)
-
-    parseado['deportes'].map do |deporte_hash|
-      Deporte.new(deporte_hash['nombre'], deporte_hash['activo'])
-    end
-  rescue Faraday::Error, JSON::ParserError => e
-    logger.error "Falló la conexión o parseo de deportes: #{e.message}"
-    []
+    @deportes.deportes_disponibles
   end
 
   def canchas_por_deporte(deporte)
-    query = URI.encode_www_form(deporte:)
-    url = "#{@api_url}/canchas?#{query}"
-    respuesta = Faraday.get(url) do |req|
-      req.headers['Content-Type'] = 'application/json'
-    end
-    if respuesta.status == 200
-      parseado = JSON.parse(respuesta.body)
-      Array(parseado['canchas'] || [])
-    else
-      raise StandardError
-    end
-  rescue StandardError
-    []
-  end
-
-  def registrar_reserva(username, deporte, fecha, horario, cancha)
-    body = { 'username' => username, 'deporte' => deporte, 'fecha' => fecha, 'hora' => horario, 'cancha' => cancha }
-    respuesta = Faraday.post("#{@api_url}/reservas") do |req|
-      req.headers['Content-Type'] = 'application/json'
-      req.body = body.to_json
-    end
-    if respuesta.status == 201
-      parseado = JSON.parse(respuesta.body)
-      @reservas.construir_reserva(parseado)
-    elsif respuesta.status == 409
-      false
-    else
-      raise StandardError
-    end
+    @deportes.canchas_por_deporte(deporte)
   end
 
   def horarios_disponibles(deporte, fecha)
-    fecha_param = format_fecha(fecha)
-    respuesta = Faraday.get("#{@api_url}/deportes/#{deporte}/disponibilidad") do |req|
-      req.headers['Content-Type'] = 'application/json'
-      req.params['fecha'] = fecha_param
-    end
-    return [] unless respuesta.status == 200
-
-    parseado = JSON.parse(respuesta.body)
-    extract_horarios(parseado)
-  rescue StandardError
-    []
+    @deportes.horarios_disponibles(deporte, fecha)
   end
 
   def horarios_disponibles_cancha(cancha_id, fecha)
-    fecha_param = format_fecha(fecha)
-    respuesta = Faraday.get("#{@api_url}/canchas/#{cancha_id}/disponibles") do |req|
-      req.headers['Content-Type'] = 'application/json'
-      req.params['fecha'] = fecha_param
-    end
-    puts "Respuesta API: #{respuesta.status} - #{respuesta.body}"
-    return [] unless respuesta.status == 200
+    @deportes.horarios_disponibles_cancha(cancha_id, fecha)
+  end
 
-    parseado = JSON.parse(respuesta.body)
-    extract_horarios_disponibles(parseado)
-  rescue StandardError
-    []
+  def registrar_reserva(username, deporte, fecha, horario, cancha)
+    @reservas.registrar_reserva(username, deporte, fecha, horario, cancha)
   end
 
   private
