@@ -529,6 +529,39 @@ describe 'BotClient' do
   #   entonces_obtengo_texto(token, 'Seleccione el horario')
   #   no_se_muestra_horario_ocupado(token, "18:00")
   # end
+  # it 'Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
+  #   dado_que_estoy_registrado(token)
+  #   app = BotClient.new(token)
 
+  # 1. Mostrar menú
+  #   cuando_envio_texto(token, 'Hola')
+  #  entonces_obtengo_boton_reservar(token)
+  #   app.run_once
+  #
+  # 2. Al 'Reservar' → pide seleccionar deporte
+  #  when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+  #  app.run_once
+
+  # 3. Seleccionar deporte → pide cancha (solo canchas de ese deporte)
+  #   when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
+  #   app.run_once
+
+  # 4. Seleccionar cancha -> pide dia (solo dias disponibles para ese deporte y para esa cancha)
+  # when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:Cancha Parque Patricios')
+  #   app.run_once
+
+  # 5. Seleccionar día → pide horario (solo horarios disponibles, para ese dia, ese deporte y esa cancha)
+  #  first_day = Date.today.strftime('%d-%m-%Y')
+  #  when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:#{first_day}")
+  #  app.run_once
+
+  # 6. Seleccionar horario → confirma reserva
+  # when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:#{first_day}:18:00")
+  #  app.run_once
+  # expect(
+  #     a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+  #      .with(body: hash_including('text' => /Reserva realizada/i))
+  # ).to have_been_made.at_least_once
+  # end
   # rubocop:enable RSpec/ExampleLength
 end
