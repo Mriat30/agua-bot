@@ -50,6 +50,20 @@ class ConectorApi
     []
   end
 
+  def canchas_por_deporte(deporte)
+    respuesta = Faraday.get("#{@api_url}/canchas?deporte=#{deporte}/") do |req|
+      req.headers['Content-Type'] = 'application/json'
+    end
+    if respuesta.status == 200
+      parseado = JSON.parse(respuesta.body)
+      Array(parseado['canchas'] || [])
+    else
+      raise StandardError
+    end
+  rescue StandardError
+    []
+  end
+
   def registrar_reserva(username, deporte, fecha, horario)
     body = { 'username' => username, 'deporte' => deporte, 'fecha' => fecha, 'hora' => horario }
     respuesta = Faraday.post("#{@api_url}/reservas") do |req|

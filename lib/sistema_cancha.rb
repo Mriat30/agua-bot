@@ -18,6 +18,10 @@ class SistemaCancha
     @conector_api.deportes_disponibles
   end
 
+  def canchas_por_deporte(deporte)
+    @conector_api.canchas_por_deporte(deporte)
+  end
+
   def registrar_reserva(username, deporte, fecha, horario)
     @conector_api.registrar_reserva(username, deporte, fecha, horario)
   end

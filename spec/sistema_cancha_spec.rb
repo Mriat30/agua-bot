@@ -74,4 +74,21 @@ describe 'SistemaCancha' do
     resultado = sistema_cancha.horarios_disponibles('Futbol', '2024-07-01')
     expect(resultado).to eq(horarios)
   end
+
+  it 'al seleccionar el deporte, me muestra las canchas disponibles para ese deporte' do
+    conector = instance_double(ConectorApi)
+
+    deporte = 'Futbol'
+    canchas = [{ 'id' => 1, 'nombre' => 'Cancha 1' }, { 'id' => 2, 'nombre' => 'Cancha 2' }]
+
+    allow(conector).to receive(:canchas_por_deporte)
+      .with(deporte)
+      .and_return(canchas)
+
+    sistema_cancha = SistemaCancha.new(conector)
+
+    resultado = sistema_cancha.canchas_por_deporte(deporte)
+
+    expect(resultado).to eq(canchas)
+  end
 end
