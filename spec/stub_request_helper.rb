@@ -27,7 +27,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   end
 
   def stub_deportes_disponibles(_api_url, deportes = %w[Fútbol Tenis Básquet])
-    body = { deportes: }.to_json
+    body = { deportes: deportes.map { |d| { nombre: d, activo: true } } }.to_json
     stub_request(:get, "#{@api_url}/deportes").to_return(status: 200, body:, headers: { 'Content-Type' => 'application/json' })
   end
 
@@ -42,7 +42,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   def stub_request_get_deportes_exito
     stub_request(:get, "#{@api_url}/deportes").with(headers: { 'Content-Type' => 'application/json' }).to_return(
       status: 200,
-      body: { deportes: %w[Futbol Basquet Tennis] }.to_json,
+      body: { deportes: %w[Futbol Basquet Tennis].map { |d| { nombre: d, activo: true } } }.to_json,
       headers: { 'Content-Type' => 'application/json' }
     )
   end

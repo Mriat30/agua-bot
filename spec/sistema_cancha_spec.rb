@@ -39,7 +39,7 @@ describe 'SistemaCancha' do
 
   it 'preguntar_deportes devuelve la lista de deportes disponibles' do
     conector = instance_double(ConectorApi)
-    deportes_disponibles = %w[Futbol Tenis Padel]
+    deportes_disponibles = [Deporte.new('Futbol', true), Deporte.new('Tenis', true), Deporte.new('Padel', true)]
     allow(conector).to receive(:deportes_disponibles).and_return(deportes_disponibles)
 
     sistema_cancha = SistemaCancha.new(conector)
@@ -92,5 +92,17 @@ describe 'SistemaCancha' do
     resultado = sistema_cancha.canchas_por_deporte(deporte)
 
     expect(resultado).to eq(canchas)
+  end
+
+  it 'deportes disponibles devuelve una lista de deportes activos' do
+    conector = instance_double(ConectorApi)
+    deportes = [Deporte.new('Futbol', true), Deporte.new('Tenis', true), Deporte.new('Padel', false)]
+    deportes_activos = deportes.select(&:activo)
+    allow(conector).to receive(:deportes_disponibles).and_return(deportes)
+
+    sistema_cancha = SistemaCancha.new(conector)
+    resultado = sistema_cancha.deportes_disponibles
+
+    expect(resultado).to eq(deportes_activos)
   end
 end

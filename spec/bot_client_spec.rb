@@ -647,7 +647,7 @@ describe 'BotClient' do
       ).to have_been_made.at_least_once
     end
 
-    it 'bCR2 - Las reservas con menos de 24 horas de anticipación no se pueden cancelar' do
+    it 'bCR2 - Querer cancelar reservas unicas con menos de 24 horas de anticipación lanza error' do
       reservas_cercanas = [
         { 'id' => 2,
           'deporte' => 'Futbol',
@@ -674,7 +674,7 @@ describe 'BotClient' do
       ).to have_been_made.at_least_once
     end
 
-    it 'bRC3 - Cuando intento cancelar una reserva pasada, solo se pueden cancelar reservas futuras' do
+    it 'bRC3 - Cuando intento cancelar una reserva unica pasada, solo se pueden cancelar reservas futuras' do
       reservas_pasadas = [
         { 'id' => 3,
           'deporte' => 'Futbol',

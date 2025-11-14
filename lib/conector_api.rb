@@ -3,6 +3,7 @@ require 'json'
 require 'date'
 require 'faraday'
 require_relative 'conector_api/reservas'
+require_relative '../app/dominio/deporte'
 
 # rubocop:disable Metrics/ClassLength
 class ConectorApi
@@ -39,13 +40,16 @@ class ConectorApi
     respuesta = Faraday.get("#{@api_url}/deportes") do |req|
       req.headers['Content-Type'] = 'application/json'
     end
-    if respuesta.status == 200
-      parseado = JSON.parse(respuesta.body)
-      Array(parseado['deportes'] || [])
-    else
-      raise StandardError
+
+    return [] unless respuesta.success?
+
+    parseado = JSON.parse(respuesta.body)
+
+    parseado['deportes'].map do |deporte_hash|
+      Deporte.new(deporte_hash['nombre'], deporte_hash['activo'])
     end
-  rescue StandardError
+  rescue Faraday::Error, JSON::ParserError => e
+    logger.error "Falló la conexión o parseo de deportes: #{e.message}"
     []
   end
 

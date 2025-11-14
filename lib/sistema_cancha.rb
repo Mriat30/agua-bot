@@ -15,7 +15,7 @@ class SistemaCancha
   end
 
   def deportes_disponibles
-    @conector_api.deportes_disponibles
+    @conector_api.deportes_disponibles.select(&:activo)
   end
 
   def canchas_por_deporte(deporte)

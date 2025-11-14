@@ -1,6 +1,7 @@
 require 'spec_helper'
 require_relative '../lib/conector_api'
 require_relative 'stub_request_helper'
+require_relative '../app/dominio/deporte'
 
 describe 'ConectorApi' do
   it 'registrar que llama a la api' do
@@ -45,7 +46,10 @@ describe 'ConectorApi' do
 
     conector_api = ConectorApi.new(api_url)
     deportes = conector_api.deportes_disponibles
-    expect(deportes).to eq(%w[Futbol Basquet Tennis])
+
+    nombres_de_deportes = deportes.map(&:nombre)
+
+    expect(nombres_de_deportes).to eq(%w[Futbol Basquet Tennis])
   end
 
   it 'reservar_cancha llama a la api con username, deporte, fecha y horario a la api y devuelve la reserva' do

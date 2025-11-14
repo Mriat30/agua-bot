@@ -59,8 +59,8 @@ class ControladorReservas < ControladorBase
     deportes = sistema.deportes_disponibles
     opciones = deportes.map do |deporte|
       [Telegram::Bot::Types::InlineKeyboardButton.new(
-        text: deporte,
-        callback_data: "deporte:#{deporte}"
+        text: deporte.nombre,
+        callback_data: "deporte:#{deporte.nombre}"
       )]
     end
     markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: opciones)
