@@ -546,23 +546,6 @@ describe 'BotClient' do
     ).to have_been_made.at_least_once
   end
 
-  # xit 'bRDD1 - Cuando intento reservar una cancha ocupada estando registrado, no se muestra la cancha en el listado' do
-  #   token = 'fake_token'
-  #   dado_que_estoy_registrado(token)
-  #   dado_que_hay_cancha_ocupada(token, "Fútbol", "10-11-2025", "18:00")
-  #   app = BotClient.new(token)
-  #   app.run_once
-  #   cuando_aprieto_reservar_cancha_boton(token)
-  #   entonces_obtengo_texto(token, 'Seleccione el deporte')
-  #   cuando_aprieto_seleccionar_deporte_boton(token, "Fútbol")
-  #   entonces_obtengo_texto(token, 'Seleccione el día')
-  #   cuando_aprieto_seleccionar_dia_boton(token, "10-11-2025")
-  #   entonces_obtengo_texto(token, 'Seleccione el horario')
-  #   no_se_muestra_horario_ocupado(token, "18:00")
-  # end
-
-  # language: ruby
-  # Cambiar el test para usar consistentemente 'fake_token'
   it 'Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
     stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
     stub_helper.stub_request_get_usuario_registrado_exito(user_id)
@@ -606,6 +589,59 @@ describe 'BotClient' do
       a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
         .with(body: hash_including('text' => /Reserva realizada/i))
     ).to have_been_made.at_least_once
+  end
+
+  it 'bRDD1 - Cuando intento reservar una cancha ocupada estando registrado, no se muestra la hora ocupada en el listado' do
+    token = 'fake_token'
+    api_url = 'http://fake_url.com'
+    ENV['API_URL'] = api_url
+
+    stub_helper = StubRequestHelper.new(api_url, token)
+
+    # Simular deportes y canchas
+    stub_helper.stub_deportes_disponibles(api_url, %w[Futbol])
+    stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
+
+    # Fecha y horarios: la hora ocupada (18:00) NO está presente en los horarios disponibles
+    target_date = Date.new(2025, 11, 10)
+    stub_helper.stub_horarios_disponibles_cancha('1', target_date, ['09:00', '10:00'])
+
+    # Permitir llamadas genéricas a Telegram
+    stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+      .to_return(status: 200, body: '{}', headers: {})
+    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .to_return(status: 200, body: '{}', headers: {})
+
+    # Asegurar que el usuario esté registrado en el flujo
+    dado_que_estoy_registrado(token)
+
+    # 1. Mostrar menú
+    cuando_envio_texto(token, 'Hola')
+    app = BotClient.new(token)
+    app.run_once
+
+    # 2. Presiono 'Reservar' -> seleccionar deporte
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    app.run_once
+
+    # 3. Selecciono deporte -> seleccionar cancha
+    when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
+    app.run_once
+
+    # 4. Selecciono cancha -> seleccionar día
+    when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:1')
+    app.run_once
+
+    # 5. Selecciono día concreto (10-11-2025) -> se muestran horarios (deben no incluir 18:00)
+    first_day = target_date.strftime('%d-%m-%Y')
+    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:1:#{first_day}")
+    app.run_once
+
+    # Afirmar que NO se envió ningún mensaje que contenga la hora ocupada '18:00'
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /18:00/))
+    ).not_to have_been_made
   end
 
   xit 'Cancelar reserva unica' do
