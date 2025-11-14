@@ -107,10 +107,11 @@ class ConectorApi
       req.params['fecha'] = fecha_param
     end
 
+    puts "Respuesta API: #{respuesta.status} - #{respuesta.body}"
     return [] unless respuesta.status == 200
 
     parseado = JSON.parse(respuesta.body)
-    extract_horarios(parseado)
+    extract_horarios_disponibles(parseado)
   rescue StandardError
     []
   end
@@ -120,6 +121,11 @@ class ConectorApi
   def format_fecha(fecha)
     fecha.respond_to?(:strftime) ? fecha.strftime('%Y-%m-%d') : fecha.to_s
   end
+
+  def extract_horarios_disponibles(parseado)
+    horarios = Array(parseado['horarios_disponibles'] || [])
+    horarios.map { |h| h.is_a?(Hash) ? h['hora'] : h }
+    end
 
   def extract_horarios(parseado)
     horarios = Array(parseado['horarios'] || [])

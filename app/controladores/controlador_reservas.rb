@@ -115,7 +115,6 @@ class ControladorReservas < ControladorBase
     send_message('Seleccione la cancha', reply_markup: markup)
   end
 
-  private
 
   def generar_horarios_botones(horarios, dia, deporte, cancha_id)
     if horarios.empty?
@@ -139,6 +138,7 @@ class ControladorReservas < ControladorBase
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: filas)
   end
 
+  private
   def generar_dias(offset)
     hoy = Date.today
     (0...5).map { |i| hoy + (i + offset) }
