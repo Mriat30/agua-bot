@@ -2,6 +2,7 @@
 # file: app/controladores/controlador_menu.rb
 require_relative 'controlador_base'
 require_relative 'controlador_reservas'
+require_relative '../vistas/vista_menu'
 
 class ControladorMenu < ControladorBase
   include Routing
@@ -18,22 +19,7 @@ class ControladorMenu < ControladorBase
   end
 
   def mostrar
-    keyboard = [
-      [
-        Telegram::Bot::Types::InlineKeyboardButton.new(
-          text: 'Reservar',
-          callback_data: 'reservar'
-        )
-      ],
-      [
-        Telegram::Bot::Types::InlineKeyboardButton.new(
-          text: 'Mis reservas',
-          callback_data: 'mis_reservas'
-        )
-      ]
-    ]
-    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: keyboard)
-
-    send_message('Menú', reply_markup: markup)
+    vista = VistaMenu.new(bot, message)
+    vista.mostrar_menu_usuario_registrado
   end
 end
