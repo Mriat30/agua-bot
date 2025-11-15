@@ -31,6 +31,6 @@ class SistemaCancha
   end
 
   def cancelar_reserva(reserva)
-    @conector_api.cancelar_reserva(reserva)
+    @conector_api.actualizar_estado_reserva(reserva)
   end
 end

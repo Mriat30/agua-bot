@@ -4,6 +4,9 @@ require_relative 'stub_request_helper'
 require_relative '../app/dominio/deporte'
 
 describe 'ConectorApi' do
+  let(:api_url) { 'http://fake_url.com' }
+  let(:stub_request_helper) { StubRequestHelper.new(api_url) }
+
   it 'registrar que llama a la api' do
     api_url = 'http://fake_url.com'
     StubRequestHelper.new(api_url).stub_request_post_usuarios_exito
