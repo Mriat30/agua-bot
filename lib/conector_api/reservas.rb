@@ -68,4 +68,13 @@ class ConectorApiReservas
     end
     respuesta.status == 200
   end
+
+  def cancelar_reserva(username, reserva_id)
+    respuesta = Faraday.patch("#{@api_url}/reservas/#{reserva_id}") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.body = { username:, estado: 'cancelada' }.to_json
+    end
+
+    respuesta.status == 200
+  end
 end

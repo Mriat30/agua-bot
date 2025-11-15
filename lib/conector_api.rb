@@ -51,6 +51,10 @@ class ConectorApi
     @reservas.registrar_reserva(username, deporte, fecha, horario, cancha)
   end
 
+  def cancelar_reserva(username, reserva_id)
+    @reservas.cancelar_reserva(username, reserva_id)
+  end
+
   private
 
   def format_fecha(fecha)

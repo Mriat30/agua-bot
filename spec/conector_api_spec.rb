@@ -94,6 +94,20 @@ describe 'ConectorApi' do
     expect(reservas.first['deporte']).to eq('Futbol')
   end
 
+  it 'cancelar reserva devuelve true cuando la API responde 200' do
+    id = 42
+    user = '1234567890'
+
+    stub_request(:patch, "#{api_url}/reservas/#{id}")
+      .with(body: { username: user, estado: 'cancelada' }.to_json)
+      .to_return(status: 200, body: { estado: 'cancelada' }.to_json)
+
+    resultado = ConectorApi.new(api_url).cancelar_reserva(user, id)
+
+    expect(resultado).to be true
+    expect(a_request(:patch, "#{api_url}/reservas/#{id}")).to have_been_made.once
+  end
+
   private
 
   def stub_horarios(api_url, cancha_id, fecha, horarios)
