@@ -218,13 +218,13 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       )
   end
 
-  def stub_request_patch_cancelar_reserva_con_exito(reserva_id)
-    stub_request(:patch, "http://fake_url.com/reservas/#{reserva_id}")
+  def stub_request_patch_cancelar_reserva_con_exito(reserva)
+    stub_request(:patch, "#{@api_url}/reservas/#{reserva.id}")
       .with(
+        body: "{\"estado\":\"#{reserva.estado}\",\"username\":\"#{reserva.username}\"}",
         headers: {
           'Accept' => '*/*',
           'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
-          'Content-Length' => '0',
           'Content-Type' => 'application/json',
           'User-Agent' => 'Faraday v2.7.4'
         }
