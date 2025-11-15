@@ -59,4 +59,6 @@ class ConectorApiReservas
       raise StandardError
     end
   end
+
+  def cancelar_reserva(reserva); end
 end
