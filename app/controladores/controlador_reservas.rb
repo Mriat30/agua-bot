@@ -110,7 +110,7 @@ class ControladorReservas < ControladorBase
     opciones = canchas.map do |c|
       [
         Telegram::Bot::Types::InlineKeyboardButton.new(
-          text: "#{c['descripcion']}",
+          text: (c['descripcion']).to_s,
           callback_data: "cancha:#{deporte}:#{c['id']}"
         )
       ]
