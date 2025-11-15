@@ -102,16 +102,20 @@ class ControladorReservas < ControladorBase
 
   def mostrar_canchas(deporte)
     canchas = sistema.canchas_por_deporte(deporte)
-    opciones = canchas.map do |cancha|
-      [Telegram::Bot::Types::InlineKeyboardButton.new(
-        text: "#{cancha['deporte']} – #{cancha['cantidad_personas']} personas",
-        callback_data: "cancha:#{deporte}:#{cancha['id']}"
-      )]
+    if canchas.nil? || canchas.empty?
+      send_message("❌ No hay canchas disponibles para #{deporte}.")
+      return
     end
 
-    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(
-      inline_keyboard: opciones
-    )
+    opciones = canchas.map do |c|
+      [
+        Telegram::Bot::Types::InlineKeyboardButton.new(
+          text: "#{c['deporte']} – #{c['cantidad_personas']} personas",
+          callback_data: "cancha:#{deporte}:#{c['id']}"
+        )
+      ]
+    end
+    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: opciones)
     send_message('Seleccione la cancha', reply_markup: markup)
   end
 
