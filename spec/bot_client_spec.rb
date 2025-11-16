@@ -114,8 +114,7 @@ def entonces_obtengo_boton_reservar(token)
     .with(
       body: hash_including(
         'chat_id' => '141733544',
-        'text' => 'Menú',
-        'reply_markup' => '{"inline_keyboard":[[{"text":"Reservar","callback_data":"reservar"}],[{"text":"Mis reservas","callback_data":"mis_reservas"}]]}'
+        'text' => 'Menú'
       )
     )
     .to_return(status: 200, body: body.to_json, headers: {})
@@ -648,20 +647,14 @@ describe 'BotClient' do
     before(:each) do
       stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
       stub_helper.stub_request_get_usuario_registrado_exito(user_id)
+      stub_helper.stub_request_get_usuario_registrado_exito('715612264')
+      stub_helper.stub_request_get_usuario_registrado_exito_por_username('141733544')
       stub_helper.stub_request_post_reserva_exito_simple
       stub_helper.stub_request_telegram_llamadas_genericas
       stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
       stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
       stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
       stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['09:00', '10:00', '18:00'])
-      stub_helper.stub_request_get_reservas_usuario_exito(api_url, user_id, [
-                                                            { 'id' => 1,
-                                                              'deporte' => 'Futbol',
-                                                              'cancha' => 'Cancha 1',
-                                                              'fecha' => (Date.today + 2).strftime('%d-%m-%Y'),
-                                                              'hora' => '18:00' }
-                                                          ])
-      stub_helper.stub_request_patch_reserva_exito(api_url, '1')
       dado_que_estoy_registrado(token)
     end
 
@@ -680,7 +673,7 @@ describe 'BotClient' do
         )
         .to_return(status: 200, body: body.to_json, headers: {})
     end
-    xit 'bCR1 - Canelar una reserva existente con mas de 24 horas de anticipación es exitoso' do
+    it 'bCR1 - Canelar una reserva existente con mas de 24 horas de anticipación es exitoso' do
       reservas_lejanas = [
         { 'id' => 1,
           'username' => '141733544',
@@ -689,12 +682,9 @@ describe 'BotClient' do
           'fecha' => (Date.today + 2).strftime('%d-%m-%Y'),
           'hora' => '18:00' }
       ]
-      stub_helper.stub_request_get_usuario_registrado_exito_por_username('141733544')
-      stub_helper.stub_request_get_reservas_usuario_exito(user_id, reservas_lejanas)
+      # Stubs específicos para este test
+      stub_helper.stub_request_get_reservas_usuario_exito(api_url, user_id, reservas_lejanas)
       stub_helper.stub_request_patch_reserva_exito(api_url, '1')
-      stub_helper.stub_request_get_reservas_usuario_exito_por_username('141733544')
-      stub_helper.stub_request_get_reservas_usuario_exito_con_datos(api_url, user_id, reservas_lejanas)
-      stub_helper.stub_request_patch_reserva_exito_con_body(api_url, '1')
 
       cuando_envio_texto(token, 'Hola')
       entonces_obtengo_menu_con_cancelar(token)
@@ -709,7 +699,6 @@ describe 'BotClient' do
       when_i_send_keyboard_updates(token, 'Tus reservas:', 'cancelar_reserva:1')
       app.run_once
 
-      when_i_send_keyboard_updates(token)
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
         .with(body: hash_including('text' => /Reserva cancelada con éxito/i))

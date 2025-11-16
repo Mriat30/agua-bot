@@ -1,8 +1,8 @@
 require_relative '../lib/conector_api'
 
 class ReservasCasoDeUso
-  def initialize(api_url:)
-    @api = ConectorApi.new(api_url)
+  def initialize(conector_api)
+    @api = conector_api
   end
 
   def obtener_reservas_usuario(username)
@@ -18,6 +18,10 @@ class ReservasCasoDeUso
   rescue StandardError => e
     puts "ERROR en registrar_reserva: #{e.message}"
     false
+  end
+
+  def cancelar_reserva(reserva_id, username)
+    @api.cancelar_reserva(reserva_id, username)
   end
 
   def formatear_reservas(reservas)

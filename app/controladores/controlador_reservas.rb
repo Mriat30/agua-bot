@@ -1,11 +1,22 @@
 # app/controladores/controlador_reservas.rb
 require_relative 'controlador_base'
 require_relative '../reservas_caso_de_uso'
+require_relative '../vistas/vista_reservas'
+require_relative '../../lib/conector_api'
 require 'date'
 
 # rubocop:disable Metrics/ClassLength
 class ControladorReservas < ControladorBase
   include Routing
+
+  def initialize(bot, mensaje)
+    super(bot, mensaje)
+    @caso_de_uso = ReservasCasoDeUso.new(ConectorApi.new(ENV['API_URL']))
+  end
+
+  def vista
+    @vista ||= VistaReservas.new(@bot, @message)
+  end
 
   # Selección de deporte
   on_response_to 'Seleccione el deporte' do |bot, mensaje|
@@ -55,6 +66,34 @@ class ControladorReservas < ControladorBase
     controlador.confirmar_reserva(deporte, cancha_id, dia, hora, cancha_id)
   end
 
+  # Cuando el usuario selecciona "cancelar_reserva" del menú
+  on_response_to 'Menú' do |bot, mensaje|
+    controlador = new(bot, mensaje)
+    datos = controlador.callback_data
+    next unless datos == 'cancelar_reserva'
+
+    controlador.mostrar_opciones_cancelacion
+  end
+
+  # Cuando selecciona cancelar una reserva única
+  on_response_to '¿Qué reserva deseas cancelar?' do |bot, mensaje|
+    controlador = new(bot, mensaje)
+    datos = controlador.callback_data
+    next unless datos == 'cancelar_reserva_unica'
+
+    controlador.mostrar_reservas_cancelables
+  end
+
+  # Cuando selecciona la reserva específica a cancelar
+  on_response_to 'Tus reservas:' do |bot, mensaje|
+    controlador = new(bot, mensaje)
+    datos = controlador.callback_data
+    next unless datos&.start_with?('cancelar_reserva:')
+
+    reserva_id = datos.split(':', 2).last
+    controlador.cancelar_reserva(reserva_id)
+  end
+
   def mostrar_deportes
     deportes = sistema.deportes_disponibles
     opciones = deportes.map do |deporte|
@@ -82,8 +121,7 @@ class ControladorReservas < ControladorBase
   end
 
   def confirmar_reserva(deporte, _cancha_id, dia, hora, cancha_id)
-    caso = ReservasCasoDeUso.new(api_url: ENV['API_URL'] || 'http://fake_url.com')
-    reserva_exitosa = caso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
+    reserva_exitosa = @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
 
     texto = if reserva_exitosa
               "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora} \nCancha: #{cancha_id}"
@@ -94,9 +132,8 @@ class ControladorReservas < ControladorBase
   end
 
   def mostrar_reservas
-    caso = ReservasCasoDeUso.new(api_url: ENV['API_URL'] || 'http://fake_url.com')
-    reservas = caso.obtener_reservas_usuario(user_id.to_s)
-    texto = caso.formatear_reservas(reservas)
+    reservas = @caso_de_uso.obtener_reservas_usuario(user_id.to_s)
+    texto = @caso_de_uso.formatear_reservas(reservas)
     send_message("Tus reservas:\n\n#{texto}")
   end
 
@@ -119,6 +156,27 @@ class ControladorReservas < ControladorBase
     send_message('Seleccione la cancha', reply_markup: markup)
   end
 
+  def mostrar_opciones_cancelacion
+    vista.mostrar_opciones_cancelacion
+  end
+
+  def mostrar_reservas_cancelables
+    reservas = @caso_de_uso.obtener_reservas_usuario(user_id.to_s)
+    vista.mostrar_reservas_cancelables(reservas)
+  end
+
+  def cancelar_reserva(reserva_id)
+    @caso_de_uso.cancelar_reserva(reserva_id, user_id.to_s)
+    vista.mostrar_confirmacion_cancelacion
+  end
+
+  private
+
+  def generar_dias(offset)
+    hoy = Date.today
+    (0...5).map { |i| hoy + (i + offset) }
+  end
+
   def generar_horarios_botones(horarios, dia, deporte, cancha_id)
     if horarios.empty?
       botones = [[
@@ -139,13 +197,6 @@ class ControladorReservas < ControladorBase
 
     filas = botones.each_slice(3).to_a
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: filas)
-  end
-
-  private
-
-  def generar_dias(offset)
-    hoy = Date.today
-    (0...5).map { |i| hoy + (i + offset) }
   end
 
   def mostrar_dias_opciones(dias, deporte, cancha_id, offset)

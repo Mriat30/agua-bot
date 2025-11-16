@@ -102,7 +102,7 @@ describe 'ConectorApi' do
       .with(body: { username: user, estado: 'cancelada' }.to_json)
       .to_return(status: 200, body: { estado: 'cancelada' }.to_json)
 
-    resultado = ConectorApi.new(api_url).cancelar_reserva(user, id)
+    resultado = ConectorApi.new(api_url).cancelar_reserva(id, user)
 
     expect(resultado).to be true
     expect(a_request(:patch, "#{api_url}/reservas/#{id}")).to have_been_made.once

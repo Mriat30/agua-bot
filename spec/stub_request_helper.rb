@@ -195,7 +195,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
     stub_request(:get, "#{api_url}/usuarios/#{username}/reservas")
       .to_return(
         status: 200,
-        body: { reservas: }.to_json,
+        body: reservas.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
   end
