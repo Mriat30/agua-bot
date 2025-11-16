@@ -644,7 +644,7 @@ describe 'BotClient' do
     ).not_to have_been_made
   end
 
-  xit 'Cancelar reserva unica' do
+  describe 'Cancelar reserva unica' do
     before(:each) do
       stub_helper.stub_deportes_disponibles(api_url, %w[Futbol Basquet Tennis])
       stub_helper.stub_request_get_usuario_registrado_exito(user_id)
@@ -654,36 +654,69 @@ describe 'BotClient' do
       stub_helper.stub_canchas_por_deporte('Tennis', [{ 'id' => 2, 'nombre' => 'Cancha 2' }])
       stub_helper.stub_canchas_por_deporte('Basquet', [{ 'id' => 3, 'nombre' => 'Cancha 3' }])
       stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['09:00', '10:00', '18:00'])
+      stub_helper.stub_request_get_reservas_usuario_exito(api_url, user_id, [
+                                                            { 'id' => 1,
+                                                              'deporte' => 'Futbol',
+                                                              'cancha' => 'Cancha 1',
+                                                              'fecha' => (Date.today + 2).strftime('%d-%m-%Y'),
+                                                              'hora' => '18:00' }
+                                                          ])
+      stub_helper.stub_request_patch_reserva_exito(api_url, '1')
       dado_que_estoy_registrado(token)
     end
 
-    it 'bCR1 - Canelar una reserva existente con mas de 24 horas de anticipación es exitoso' do
+    def entonces_obtengo_menu_con_cancelar(token)
+      body = { "ok": true, "result": { "message_id": 99 } }
+
+      stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(
+          body: hash_including(
+            'chat_id' => '141733544',
+            'text' => 'Menú',
+            'reply_markup' => '{
+            "inline_keyboard":[[{"text":"Reservar","callback_data":"reservar"}],[{"text":"Mis reservas","callback_data":"mis_reservas"}],[{"text":"Cancelar reserva","callback_data":"cancelar_reserva"
+            }]]}'
+          )
+        )
+        .to_return(status: 200, body: body.to_json, headers: {})
+    end
+    xit 'bCR1 - Canelar una reserva existente con mas de 24 horas de anticipación es exitoso' do
       reservas_lejanas = [
         { 'id' => 1,
+          'username' => '141733544',
           'deporte' => 'Futbol',
           'cancha' => 'Cancha 1',
           'fecha' => (Date.today + 2).strftime('%d-%m-%Y'),
           'hora' => '18:00' }
       ]
+      stub_helper.stub_request_get_usuario_registrado_exito_por_username('141733544')
       stub_helper.stub_request_get_reservas_usuario_exito(user_id, reservas_lejanas)
-      stub_helper.stub_request_patch_reserva_exito('1')
+      stub_helper.stub_request_patch_reserva_exito(api_url, '1')
+      stub_helper.stub_request_get_reservas_usuario_exito_por_username('141733544')
+      stub_helper.stub_request_get_reservas_usuario_exito_con_datos(api_url, user_id, reservas_lejanas)
+      stub_helper.stub_request_patch_reserva_exito_con_body(api_url, '1')
+
       cuando_envio_texto(token, 'Hola')
-      entonces_obtengo_boton_reservar(token)
+      entonces_obtengo_menu_con_cancelar(token)
       app.run_once
 
-      when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
+      when_i_send_keyboard_updates(token, 'Menú', 'cancelar_reserva')
+      app.run_once
+
+      when_i_send_keyboard_updates(token, '¿Qué reserva deseas cancelar?', 'cancelar_reserva_unica')
       app.run_once
 
       when_i_send_keyboard_updates(token, 'Tus reservas:', 'cancelar_reserva:1')
       app.run_once
 
+      when_i_send_keyboard_updates(token)
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
         .with(body: hash_including('text' => /Reserva cancelada con éxito/i))
       ).to have_been_made.at_least_once
     end
 
-    it 'bCR2 - Querer cancelar reservas unicas con menos de 24 horas de anticipación lanza error' do
+    xit 'bCR2 - Querer cancelar reservas unicas con menos de 24 horas de anticipación lanza error' do
       reservas_cercanas = [
         { 'id' => 2,
           'deporte' => 'Futbol',
@@ -710,7 +743,7 @@ describe 'BotClient' do
       ).to have_been_made.at_least_once
     end
 
-    it 'bRC3 - Cuando intento cancelar una reserva unica pasada, solo se pueden cancelar reservas futuras' do
+    xit 'bRC3 - Cuando intento cancelar una reserva unica pasada, solo se pueden cancelar reservas futuras' do
       reservas_pasadas = [
         { 'id' => 3,
           'deporte' => 'Futbol',

@@ -231,4 +231,87 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       )
       .to_return(status: 200, body: '', headers: {})
   end
+
+  def stub_request_get_usuario_registrado_exito_por_username(username)
+    stub_request(:get, "#{@api_url}/usuarios/#{username}")
+      .with(
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: {
+          id: 1,
+          username:,
+          mail: 'test@test.com',
+          nombre: 'Test User'
+        }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_request_get_reservas_usuario_exito_con_datos(api_url, username, reservas)
+    stub_request(:get, "#{api_url}/usuarios/#{username}/reservas")
+      .with(
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: reservas.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_request_patch_reserva_exito_con_body(api_url, reserva_id)
+    stub_request(:patch, "#{api_url}/reservas/#{reserva_id}")
+      .with(
+        body: hash_including('estado' => 'cancelada'),
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: { success: true, mensaje: 'Reserva cancelada con éxito' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_request_get_reservas_usuario_exito_por_username(username)
+    stub_request(:get, "#{@api_url}/usuarios/#{username}/reservas")
+      .with(
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: [
+          {
+            id: 1,
+            fecha: '2024-01-15',
+            hora_inicio: '10:00',
+            hora_fin: '11:00',
+            cancha: 'Cancha 1',
+            deporte: 'Fútbol'
+          }
+        ].to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end
