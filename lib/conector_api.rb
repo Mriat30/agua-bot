@@ -3,7 +3,7 @@ require 'json'
 require 'date'
 require 'faraday'
 require_relative 'conector_api/reservas'
-require_relative '../app/dominio/deporte'
+require_relative '../model/deporte'
 require_relative 'conector_api/usuarios'
 require_relative 'conector_api/deportes'
 

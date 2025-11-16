@@ -1,6 +1,6 @@
 require 'json'
 require 'faraday'
-require_relative '../../app/dominio/deporte'
+require_relative '../../model/deporte'
 
 class ConectorApiDeportes
   def initialize(api_url)

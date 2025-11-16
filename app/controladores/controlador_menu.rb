@@ -2,6 +2,7 @@
 # file: app/controladores/controlador_menu.rb
 require_relative 'controlador_base'
 require_relative 'controlador_reservas'
+require_relative 'controlador_registracion'
 require_relative '../vistas/vista_menu'
 
 class ControladorMenu < ControladorBase

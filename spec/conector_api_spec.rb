@@ -1,7 +1,7 @@
 require 'spec_helper'
 require_relative '../lib/conector_api'
 require_relative 'stub_request_helper'
-require_relative '../app/dominio/deporte'
+require_relative '../model/deporte'
 
 describe 'ConectorApi' do
   let(:api_url) { 'http://fake_url.com' }

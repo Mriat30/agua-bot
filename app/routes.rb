@@ -23,7 +23,6 @@ class Routes
         controlador_menu = ControladorMenu.new(bot, mensaje)
         controlador_menu.mostrar
       else
-        # Si no está registrado, mostrar formulario de registro
         controlador.mostrar_formulario_registro
       end
     end
