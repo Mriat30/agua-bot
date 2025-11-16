@@ -1,10 +1,13 @@
 # app/controladores/controlador_base.rb
+require 'semantic_logger'
+
 class ControladorBase
   attr_reader :bot, :message
 
   def initialize(bot, message)
     @bot = bot
     @message = message
+    @logger = SemanticLogger[self.class.name]
   end
 
   def chat_id
@@ -30,7 +33,7 @@ class ControladorBase
   def sistema
     @sistema ||= begin
       api_url = ENV['API_URL']
-      SistemaCancha.new(ConectorApi.new(api_url))
+      SistemaCancha.new(ConectorApi.new(api_url, @logger))
     end
   end
 end

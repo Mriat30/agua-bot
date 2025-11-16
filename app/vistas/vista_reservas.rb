@@ -12,7 +12,8 @@ class VistaReservas < VistaBase
   def mostrar_reservas_cancelables(reservas)
     opciones = Array(reservas).map do |reserva|
       texto_boton = "#{reserva['deporte']} - #{reserva['cancha']} - #{reserva['fecha']} #{reserva['hora']}"
-      [crear_boton(texto_boton, "cancelar_reserva:#{reserva['id']}")]
+      callback_data = "cancelar_reserva:#{reserva['id']}"
+      [crear_boton(texto_boton, callback_data)]
     end
 
     markup = crear_teclado(opciones)

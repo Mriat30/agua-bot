@@ -11,7 +11,6 @@ class ControladorReservas < ControladorBase
 
   def initialize(bot, mensaje)
     super(bot, mensaje)
-    @logger = ENV['LOG_LEVEL']
     @caso_de_uso = ReservasCasoDeUso.new(ConectorApi.new(ENV['API_URL'], @logger))
   end
 
@@ -161,7 +160,7 @@ class ControladorReservas < ControladorBase
     @caso_de_uso.cancelar_reserva(reserva_id, user_id.to_s)
     vista.mostrar_confirmacion_cancelacion
   rescue Reserva::ReservaNoCancelableError
-    vista.mostrar_error_cancelacion('No se puede cancelar la reserva')
+    vista.mostrar_error_cancelacion('Esta reserva no puede ser cancelada. Por favor intente con otra')
   end
 
   private
