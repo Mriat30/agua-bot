@@ -1,6 +1,6 @@
 # app/controladores/controlador_reservas.rb
 require_relative 'controlador_base'
-require_relative '../reservas_caso_de_uso'
+require_relative '../casos_de_uso/reservas_caso_de_uso'
 require_relative '../vistas/vista_reservas'
 require_relative '../../lib/conector_api'
 require 'date'

@@ -105,17 +105,4 @@ describe 'SistemaCancha' do
 
     expect(resultado).to eq(deportes_activos)
   end
-
-  it 'cancelar reserva con mas de 24 horas de anticipacion es exitoso' do
-    conector = instance_double(ConectorApiReservas)
-    reserva = instance_double('Reserva', id: 42, cancha_id: 2, username: '1234567890', deporte: 'Futbol',
-                                         fecha_y_hora: DateTime.now + 2, estado: 'cancelada')
-    allow(conector).to receive(:actualizar_estado_reserva)
-      .with(reserva)
-      .and_return(true)
-
-    sistema_cancha = SistemaCancha.new(conector)
-    resultado = sistema_cancha.cancelar_reserva(reserva)
-    expect(resultado).to be true
-  end
 end

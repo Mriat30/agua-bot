@@ -1,5 +1,3 @@
-require_relative '../lib/conector_api'
-
 class ReservasCasoDeUso
   def initialize(conector_api)
     @api = conector_api
