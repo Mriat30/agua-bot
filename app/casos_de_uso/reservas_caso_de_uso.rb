@@ -1,3 +1,5 @@
+require_relative '../modelos/reserva'
+
 class ReservasCasoDeUso
   def initialize(conector_api)
     @api = conector_api

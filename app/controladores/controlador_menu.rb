@@ -16,6 +16,8 @@ class ControladorMenu < ControladorBase
       controlador.mostrar_deportes
     when 'mis_reservas'
       controlador.mostrar_reservas
+    when 'cancelar_reserva'
+      controlador.mostrar_opciones_cancelacion
     end
   end
 

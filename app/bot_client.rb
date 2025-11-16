@@ -5,10 +5,6 @@ require_relative '../lib/routing'
 require_relative '../app/controladores/controlador_registracion'
 require_relative '../app/controladores/controlador_menu'
 
-class ManejadorRutas
-  include Routing
-end
-
 class BotClient
   def initialize(token = ENV['TELEGRAM_TOKEN'], log_level = ENV['LOG_LEVEL'] || 'error', log_url = ENV['LOG_URL'])
     @token = token
@@ -25,7 +21,7 @@ class BotClient
       )
     end
     @logger = SemanticLogger['BotClient']
-    @manejador = ManejadorRutas.new
+    @manejador = Routes.new
   end
 
   def start

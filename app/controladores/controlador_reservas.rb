@@ -66,15 +66,6 @@ class ControladorReservas < ControladorBase
     controlador.confirmar_reserva(deporte, cancha_id, dia, hora, cancha_id)
   end
 
-  # Cuando el usuario selecciona "cancelar_reserva" del menú
-  on_response_to 'Menú' do |bot, mensaje|
-    controlador = new(bot, mensaje)
-    datos = controlador.callback_data
-    next unless datos == 'cancelar_reserva'
-
-    controlador.mostrar_opciones_cancelacion
-  end
-
   # Cuando selecciona cancelar una reserva única
   on_response_to '¿Qué reserva deseas cancelar?' do |bot, mensaje|
     controlador = new(bot, mensaje)
