@@ -3,21 +3,21 @@ require 'faraday'
 require_relative '../../model/deporte'
 
 class ConectorApiDeportes
-  def initialize(api_url)
+  def initialize(api_url, logger)
     @api_url = api_url
+    @logger = logger
   end
 
   def deportes_disponibles
-    respuesta = Faraday.get("#{@api_url}/deportes") do |req|
-      req.headers['Content-Type'] = 'application/json'
-    end
+    @logger&.debug 'Obteniendo deportes disponibles'
+    respuesta = obtener_deportes_desde_api
     return [] unless respuesta.success?
 
-    parseado = JSON.parse(respuesta.body)
-    Array(parseado['deportes']).map do |deporte_hash|
-      Deporte.new(deporte_hash['nombre'], deporte_hash['activo'])
-    end
-  rescue Faraday::Error, JSON::ParserError
+    deportes = parsear_deportes(respuesta.body)
+    @logger&.info "Se obtuvieron #{deportes.size} deportes"
+    deportes
+  rescue Faraday::Error, JSON::ParserError => e
+    @logger&.error "Error al obtener deportes: #{e.message}"
     []
   end
 
@@ -63,6 +63,19 @@ class ConectorApiDeportes
   end
 
   private
+
+  def obtener_deportes_desde_api
+    Faraday.get("#{@api_url}/deportes") do |req|
+      req.headers['Content-Type'] = 'application/json'
+    end
+  end
+
+  def parsear_deportes(body)
+    parseado = JSON.parse(body)
+    Array(parseado['deportes']).map do |deporte_hash|
+      Deporte.new(deporte_hash['nombre'], deporte_hash['activo'])
+    end
+  end
 
   def format_fecha(fecha)
     fecha.respond_to?(:strftime) ? fecha.strftime('%Y-%m-%d') : fecha.to_s

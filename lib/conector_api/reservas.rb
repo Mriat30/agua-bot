@@ -5,12 +5,13 @@ require 'faraday'
 require_relative '../../app/modelos/reserva'
 
 class ConectorApiReservas
-  def initialize(api_url)
+  def initialize(api_url, logger)
     @api_url = api_url
+    @logger = logger
   end
 
-  # obtener reservas de un usuario
   def reservas_usuario(username)
+    @logger&.debug "Obteniendo reservas para usuario #{username}"
     respuesta = Faraday.get("#{@api_url}/usuarios/#{username}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
     end
@@ -18,8 +19,11 @@ class ConectorApiReservas
     return [] unless respuesta.status == 200
 
     parseado = JSON.parse(respuesta.body)
-    Array(parseado)
-  rescue StandardError
+    reservas = Array(parseado)
+    @logger&.info "Se obtuvieron #{reservas.size} reservas para usuario #{username}"
+    reservas
+  rescue StandardError => e
+    @logger&.error "Error al obtener reservas para usuario #{username}: #{e.message}"
     []
   end
 
@@ -46,42 +50,64 @@ class ConectorApiReservas
   end
 
   def registrar_reserva(username, deporte, fecha, horario, cancha)
+    @logger&.info "Registrando reserva: usuario=#{username}, deporte=#{deporte}, fecha=#{fecha}, hora=#{horario}, cancha=#{cancha}"
+    respuesta = enviar_solicitud_reserva(username, deporte, fecha, horario, cancha)
+    procesar_respuesta_registrar_reserva(respuesta)
+  rescue Faraday::Error => e
+    @logger&.error "Error de conexión al registrar reserva: #{e.message}"
+    raise StandardError
+  end
+
+  def cancelar_reserva(username, reserva_id)
+    @logger&.info "Cancelando reserva #{reserva_id} para usuario #{username}"
+    respuesta = enviar_solicitud_cancelacion(username, reserva_id)
+    procesar_respuesta_cancelacion(respuesta, reserva_id)
+  rescue Faraday::Error => e
+    @logger&.error "Error de conexión al cancelar reserva #{reserva_id}: #{e.message}"
+    false
+  end
+
+  private
+
+  def enviar_solicitud_reserva(username, deporte, fecha, horario, cancha)
     body = { 'username' => username, 'deporte' => deporte, 'fecha' => fecha, 'hora' => horario, 'cancha' => cancha }
-    respuesta = Faraday.post("#{@api_url}/reservas") do |req|
+    Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.body = body.to_json
     end
-    if respuesta.status == 201
-      parseado = JSON.parse(respuesta.body)
-      construir_reserva(parseado)
-    elsif respuesta.status == 409
+  end
+
+  def procesar_respuesta_registrar_reserva(respuesta)
+    case respuesta.status
+    when 201
+      @logger&.info 'Reserva registrada exitosamente'
+      construir_reserva(JSON.parse(respuesta.body))
+    when 409
+      @logger&.warn 'Conflicto al registrar reserva: turno ocupado'
       false
     else
+      @logger&.error "Error al registrar reserva: status #{respuesta.status}"
       raise StandardError
     end
   end
 
-  def actualizar_estado_reserva(reserva)
-    body = { 'estado' => reserva.estado, 'username' => reserva.username }
-    respuesta = Faraday.patch("#{@api_url}/reservas/#{reserva.id}") do |req|
-      req.headers['Content-Type'] = 'application/json'
-      req.body = body.to_json
-    end
-    respuesta.status == 200
-  end
-
-  def cancelar_reserva(username, reserva_id)
-    respuesta = Faraday.patch("#{@api_url}/reservas/#{reserva_id}") do |req|
+  def enviar_solicitud_cancelacion(username, reserva_id)
+    Faraday.patch("#{@api_url}/reservas/#{reserva_id}") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.body = { username:, estado: 'cancelada' }.to_json
     end
+  end
 
+  def procesar_respuesta_cancelacion(respuesta, reserva_id)
     case respuesta.status
     when 200
+      @logger&.info "Reserva #{reserva_id} cancelada exitosamente"
       true
     when 409
+      @logger&.warn "No se puede cancelar la reserva #{reserva_id}: conflicto (409)"
       raise Reserva::ReservaNoCancelableError
     else
+      @logger&.error "Error al cancelar reserva #{reserva_id}: status #{respuesta.status}"
       false
     end
   end
