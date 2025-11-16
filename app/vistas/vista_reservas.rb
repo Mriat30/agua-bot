@@ -22,4 +22,8 @@ class VistaReservas < VistaBase
   def mostrar_confirmacion_cancelacion
     mandar_mensaje('✅ Reserva cancelada con éxito')
   end
+
+  def mostrar_error_cancelacion(mensaje)
+    mandar_mensaje("❌ #{mensaje}")
+  end
 end

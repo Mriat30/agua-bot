@@ -212,7 +212,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   def stub_request_patch_reserva_falla(reserva_id)
     stub_request(:patch, "#{@api_url}/reservas/#{reserva_id}")
       .to_return(
-        status: 400,
+        status: 409,
         body: { error: 'No se puede cancelar con menos de 24 horas de anticipación' }.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
@@ -315,7 +315,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       )
   end
 
-  def stub_request_patch_reserva_falla_con_body(reserva_id)
+  def stub_request_patch_cancelar_reserva_falla_con_body(reserva_id)
     stub_request(:patch, "#{@api_url}/reservas/#{reserva_id}")
       .with(
         body: hash_including('estado' => 'cancelada'),

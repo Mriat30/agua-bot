@@ -688,7 +688,6 @@ describe 'BotClient' do
           'fecha' => (Date.today + 2).strftime('%d-%m-%Y'),
           'hora' => '18:00' }
       ]
-      # Stubs específicos para este test
       stub_helper.stub_request_get_reservas_usuario_exito(api_url, user_id, reservas_lejanas)
       stub_helper.stub_request_patch_reserva_exito(api_url, '1')
 
@@ -711,7 +710,7 @@ describe 'BotClient' do
       ).to have_been_made.at_least_once
     end
 
-    xit 'bCR2 - Querer cancelar reservas unicas con menos de 24 horas de anticipación lanza error' do
+    it 'bCR2 - Querer cancelar reservas unicas con menos de 24 horas de anticipación lanza error' do
       reservas_cercanas = [
         { 'id' => 2,
           'deporte' => 'Futbol',
@@ -719,22 +718,25 @@ describe 'BotClient' do
           'fecha' => (Date.today + 1).strftime('%d-%m-%Y'),
           'hora' => '18:00' }
       ]
-      stub_helper.stub_request_get_reservas_usuario_exito(user_id, reservas_cercanas)
-      stub_helper.stub_request_patch_reserva_falla(1) # Stub para falla
+      stub_helper.stub_request_get_reservas_usuario_exito(api_url, user_id, reservas_cercanas)
+      stub_helper.stub_request_patch_cancelar_reserva_falla_con_body('2')
 
       cuando_envio_texto(token, 'Hola')
-      entonces_obtengo_boton_reservar(token)
+      entonces_obtengo_menu_con_cancelar(token)
       app.run_once
 
-      when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
+      when_i_send_keyboard_updates(token, 'Menú', 'cancelar_reserva')
       app.run_once
 
-      when_i_send_keyboard_updates(token, 'Tus reservas:', 'cancelar_reserva:1')
+      when_i_send_keyboard_updates(token, '¿Qué reserva deseas cancelar?', 'cancelar_reserva_unica')
+      app.run_once
+
+      when_i_send_keyboard_updates(token, 'Tus reservas:', 'cancelar_reserva:2')
       app.run_once
 
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-        .with(body: hash_including('text' => /No se puede cancelar con menos de 24 horas de anticipación/i))
+        .with(body: hash_including('text' => /No se puede cancelar la reserva/i))
       ).to have_been_made.at_least_once
     end
 

@@ -159,6 +159,8 @@ class ControladorReservas < ControladorBase
   def cancelar_reserva(reserva_id)
     @caso_de_uso.cancelar_reserva(reserva_id, user_id.to_s)
     vista.mostrar_confirmacion_cancelacion
+  rescue Reserva::ReservaNoCancelableError
+    vista.mostrar_error_cancelacion('No se puede cancelar la reserva')
   end
 
   private

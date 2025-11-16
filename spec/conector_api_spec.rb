@@ -112,7 +112,7 @@ describe ConectorApi do
   it 'querer cancelar una reserva lanza ReservaNoCancelableError cuando la API responde 409' do
     id = 42
     user = '1234567890'
-    stub_request_helper.stub_request_patch_reserva_falla_con_body(id)
+    stub_request_helper.stub_request_patch_cancelar_reserva_falla_con_body(id)
 
     expect { described_class.new(api_url).cancelar_reserva(id, user) }.to raise_error(Reserva::ReservaNoCancelableError)
   end
