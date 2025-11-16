@@ -1,10 +1,11 @@
 require 'json'
 require 'faraday'
+require 'semantic_logger'
 
 class ConectorApiUsuarios
-  def initialize(api_url, logger = ENV['LOG_LEVEL'])
+  def initialize(api_url, logger = nil)
     @api_url = api_url
-    @logger = logger
+    @logger = logger || SemanticLogger['ConectorApiUsuarios']
   end
 
   def registrar_usuario(mail, nombre, username)
@@ -32,9 +33,10 @@ class ConectorApiUsuarios
       req.headers['Content-Type'] = 'application/json'
     end
     registrado = respuesta.status == 200
-    @logger&.info "Usuario #{username} #{registrado ? 'está' : 'no está'} registrado"
+    @logger&.info "Usuario #{username} #{registrado ? 'está' : 'no está'} registrado (status: #{respuesta.status})"
     registrado
-  rescue StandardError
+  rescue StandardError => e
+    @logger&.error "Error al verificar si usuario #{username} está registrado: #{e.message}"
     false
   end
 end
