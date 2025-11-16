@@ -1,5 +1,5 @@
 require 'spec_helper'
-require_relative '../app/casos_de_uso/registracion_caso_de_uso'
+require_relative '../../../app/casos_de_uso/registracion_caso_de_uso'
 
 describe RegistracionCasoDeUso do
   it 'registrar devulve true si el resgitro es exitoso' do

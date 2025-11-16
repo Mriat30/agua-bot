@@ -1,4 +1,6 @@
 class Reserva
+  class ReservaNoCancelableError < StandardError; end
+
   attr_accessor :id, :username, :deporte, :cancha_id, :fecha_y_hora, :estado
 
   def initialize(id:, username:, deporte:, cancha_id:, fecha_y_hora:)

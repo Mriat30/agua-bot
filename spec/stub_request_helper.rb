@@ -314,4 +314,22 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_request_patch_reserva_falla_con_body(reserva_id)
+    stub_request(:patch, "#{@api_url}/reservas/#{reserva_id}")
+      .with(
+        body: hash_including('estado' => 'cancelada'),
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(
+        status: 409,
+        body: { error: 'No se puede cancelar la reserva' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

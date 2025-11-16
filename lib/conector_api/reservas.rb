@@ -2,6 +2,7 @@ require 'json'
 require 'ostruct'
 require 'date'
 require 'faraday'
+require_relative '../../app/modelos/reserva'
 
 class ConectorApiReservas
   def initialize(api_url)
@@ -75,6 +76,13 @@ class ConectorApiReservas
       req.body = { username:, estado: 'cancelada' }.to_json
     end
 
-    respuesta.status == 200
+    case respuesta.status
+    when 200
+      true
+    when 409
+      raise Reserva::ReservaNoCancelableError
+    else
+      false
+    end
   end
 end
