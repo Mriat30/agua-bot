@@ -19,12 +19,8 @@ class ConectorApi
     @reservas.reservas_usuario(username)
   end
 
-  def registrar_cliente(mail, nombre, username)
-    @usuarios.registrar_cliente(mail, nombre, username)
-  end
-
-  def registrar_usuario(email:, nombre:, username: nil)
-    registrar_cliente(email:, nombre:, username:)
+  def registrar_usuario(mail, nombre, username)
+    @usuarios.registrar_usuario(mail, nombre, username)
   end
 
   def usuario_registrado?(username)
