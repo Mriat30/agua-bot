@@ -1,5 +1,5 @@
-# app/controladores/controlador_registracion.rb
 require_relative 'controlador_base'
+require "#{File.dirname(__FILE__)}/../../app/casos_de_uso/registracion_caso_de_uso"
 
 class ControladorRegistracion < ControladorBase
   include Routing
@@ -25,7 +25,7 @@ class ControladorRegistracion < ControladorBase
     def sistema
       @sistema ||= begin
         api_url = ENV['API_URL']
-        SistemaCancha.new(ConectorApi.new(api_url))
+        RegistracionCasoDeUso.new(ConectorApiUsuarios.new(api_url))
       end
     end
 
