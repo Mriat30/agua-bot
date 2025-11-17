@@ -8,6 +8,8 @@ describe ConectorApi do
   let(:api_url) { 'http://fake_url.com' }
   let(:stub_request_helper) { StubRequestHelper.new(api_url) }
 
+  let(:username) { '0000000000' }
+
   it 'registrar que llama a la api' do
     api_url = 'http://fake_url.com'
     StubRequestHelper.new(api_url).stub_request_post_usuarios_exito
@@ -115,6 +117,27 @@ describe ConectorApi do
     stub_request_helper.stub_request_patch_cancelar_reserva_falla_con_body(id)
 
     expect { described_class.new(api_url).cancelar_reserva(id, user) }.to raise_error(Reserva::ReservaNoCancelableError)
+  end
+
+  describe 'reservas_cancelables_por_usuario' do
+    before(:each) do
+      reservas_response = [
+        { 'id' => 1, 'fecha_hora' => (DateTime.now + 2).strftime('%d-%m-%Y %H:%M'), 'deporte' => 'Futbol', 'usuario' => username, 'cancha_id' => '1' },
+        { 'id' => 2, 'fecha_hora' => (DateTime.now + 0.5).strftime('%d-%m-%Y %H:%M'), 'deporte' => 'Tennis', 'usuario' => username, 'cancha_id' => '2' },
+        { 'id' => 3, 'fecha_hora' => (DateTime.now + 3).strftime('%d-%m-%Y %H:%M'), 'deporte' => 'Basquet', 'usuario' => username, 'cancha_id' => '3' }
+      ].to_json
+      stub_request_helper.stub_request_get_reservas_cancelables_usuario_exito(username, JSON.parse(reservas_response))
+    end
+
+    it 'reservas_cancelables_por_usuario llama a la api y devuelve las reservas cancelables' do
+      resultado = ConectorApiReservas.new(api_url, nil)
+      reservas = resultado.reservas_cancelables_por_usuario(username)
+
+      primera_reserva = reservas.find { |r| r.id == 1 }
+      expect(primera_reserva.deporte).to eq('Futbol')
+      expect(primera_reserva.cancha_id).to eq('1')
+      expect(primera_reserva.fecha_y_hora).to be_a(DateTime)
+    end
   end
 
   private

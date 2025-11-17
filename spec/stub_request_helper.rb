@@ -8,6 +8,18 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
     @fake_token = fake_token
   end
 
+  def stub_horarios_disponibles_cancha(cancha_id, fecha, horarios = ['09:00', '10:00', '11:00'])
+    fecha_param = fecha.respond_to?(:strftime) ? fecha.strftime('%Y-%m-%d') : fecha.to_s
+
+    stub_request(:get, "#{@api_url}/canchas/#{cancha_id}/disponibles")
+      .with(query: { 'fecha' => fecha_param })
+      .to_return(
+        status: 200,
+        body: { horarios_disponibles: horarios }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
   def stub_request_telegram_llamadas_genericas
     stub_request(:any, "https://api.telegram.org/bot#{@fake_token}/getUpdates")
       .to_return(status: 200, body: '{}', headers: {})
@@ -168,18 +180,6 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
     )
   end
 
-  def stub_horarios_disponibles_cancha(cancha_id, fecha, horarios = ['09:00', '10:00', '11:00'])
-    fecha_param = fecha.respond_to?(:strftime) ? fecha.strftime('%Y-%m-%d') : fecha.to_s
-
-    stub_request(:get, "#{@api_url}/canchas/#{cancha_id}/disponibles")
-      .with(query: { 'fecha' => fecha_param })
-      .to_return(
-        status: 200,
-        body: { horarios: }.to_json,
-        headers: { 'Content-Type' => 'application/json' }
-      )
-  end
-
   def stub_canchas_por_deporte(deporte, canchas)
     stub_request(
       :get,
@@ -329,6 +329,15 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       .to_return(
         status: 409,
         body: { error: 'No se puede cancelar la reserva' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_request_get_reservas_cancelables_usuario_exito(username, reservas = [])
+    stub_request(:get, "#{@api_url}/usuarios/#{username}/reservas/cancelables")
+      .to_return(
+        status: 200,
+        body: reservas.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
   end

@@ -4,7 +4,7 @@ require 'date'
 require 'faraday'
 require_relative '../../app/modelos/reserva'
 
-class ConectorApiReservas
+class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   def initialize(api_url, logger)
     @api_url = api_url
     @logger = logger
@@ -27,27 +27,36 @@ class ConectorApiReservas
     []
   end
 
-  def reservas_cancelables_por_usuario(username); end
+  def reservas_cancelables_por_usuario(username)
+    @logger&.debug "Obteniendo reservas cancelables para usuario #{username}"
+    respuesta = Faraday.get("#{@api_url}/usuarios/#{username}/reservas/cancelables") do |req|
+      req.headers['Content-Type'] = 'application/json'
+    end
 
-  def construir_reserva(parseado)
-    fecha_str = parseado['fecha_hora']
+    return [] unless respuesta.status == 200
+
+    parseado = JSON.parse(respuesta.body)
+    reservas = Array(parseado).map do |reserva_data|
+      construir_reserva(reserva_data)
+    end
+    @logger&.info "Se obtuvieron #{reservas.size} reservas cancelables para usuario #{username}"
+    reservas
+  end
+
+  def construir_reserva(reserva_data)
+    fecha_str = reserva_data['fecha_hora'] || reserva_data['fecha_y_hora']
     fecha_y_hora = begin
-      if fecha_str =~ /\A\d{2}-\d{2}-\d{4} \d{2}:\d{2}\z/
-        DateTime.strptime(fecha_str, '%d-%m-%Y %H:%M')
-      else
-        DateTime.parse(fecha_str.to_s)
-      end
+      DateTime.parse(fecha_str.to_s) if fecha_str
     rescue ArgumentError, TypeError
       nil
     end
 
-    OpenStruct.new(
-      id: parseado['id'],
-      cancha_id: parseado['cancha_id'] || parseado['cancha'],
-      usuario: parseado['usuario'],
-      deporte: parseado['deporte'],
-      fecha_y_hora:,
-      mensaje: parseado['mensaje']
+    Reserva.new(
+      id: reserva_data['id'],
+      cancha_id: reserva_data['cancha_id'] || reserva_data['cancha'],
+      username: reserva_data['usuario'] || reserva_data['username'],
+      deporte: reserva_data['deporte'],
+      fecha_y_hora:
     )
   end
 
