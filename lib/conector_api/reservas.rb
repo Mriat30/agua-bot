@@ -27,7 +27,7 @@ class ConectorApiReservas
     []
   end
 
-  def reservas_cancelables(username); end
+  def reservas_cancelables_por_usuario(username); end
 
   def construir_reserva(parseado)
     fecha_str = parseado['fecha_hora']

@@ -14,8 +14,7 @@ class ReservasCasoDeUso
   end
 
   def obtener_reservas_cancelables_por_usuario(username)
-    reservas = @api.reservas_cancelables(username)
-    reservas.nil? ? [] : reservas
+    @api.reservas_cancelables_por_usuario(username)
   end
 
   def registrar_reserva(username, deporte, dia, hora, cancha_id)

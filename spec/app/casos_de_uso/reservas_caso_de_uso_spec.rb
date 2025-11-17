@@ -21,7 +21,7 @@ describe ReservasCasoDeUso do
     username = '1234567890'
     reservas = [instance_double('Reserva', id: 1, fecha_y_hora: DateTime.now + 2),
                 instance_double('Reserva', id: 3, fecha_y_hora: DateTime.now + 3)]
-    allow(conector_api).to receive(:reservas_cancelables)
+    allow(conector_api).to receive(:reservas_cancelables_por_usuario)
       .with(username)
       .and_return(reservas)
 
