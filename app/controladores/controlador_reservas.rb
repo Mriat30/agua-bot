@@ -87,64 +87,38 @@ class ControladorReservas < ControladorBase
 
   def mostrar_deportes
     deportes = sistema.deportes_disponibles
-    opciones = deportes.map do |deporte|
-      [Telegram::Bot::Types::InlineKeyboardButton.new(
-        text: deporte.nombre,
-        callback_data: "deporte:#{deporte.nombre}"
-      )]
-    end
-    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: opciones)
-    send_message('Seleccione el deporte', reply_markup: markup)
+    vista.mostrar_deportes(deportes)
   end
 
   def mostrar_dias(deporte, cancha_id, offset: 0)
     dias = generar_dias(offset)
-    markup = mostrar_dias_opciones(dias, deporte, cancha_id, offset)
-    send_message('Seleccione el día', reply_markup: markup)
+    vista.mostrar_dias(dias, deporte, cancha_id, offset)
   end
 
   def mostrar_horarios_opciones(deporte, cancha_id, dia)
     fecha = Date.strptime(dia, '%d-%m-%Y')
     horarios = sistema.horarios_disponibles_cancha(cancha_id, fecha)
-
-    reply_markup = generar_horarios_botones(horarios, dia, deporte, cancha_id)
-    send_message('Seleccione el horario', reply_markup:)
+    vista.mostrar_horarios(horarios, dia, deporte, cancha_id)
   end
 
   def confirmar_reserva(deporte, _cancha_id, dia, hora, cancha_id)
     reserva_exitosa = @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
 
-    texto = if reserva_exitosa
-              "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora} \nCancha: #{cancha_id}"
-            else
-              '❌ Turno ocupado, intente con otro horario.'
-            end
-    send_message(texto)
+    if reserva_exitosa
+      vista.mostrar_confirmacion_reserva(deporte, dia, hora, cancha_id)
+    else
+      vista.mostrar_error_reserva
+    end
   end
 
   def mostrar_reservas
     reservas = @caso_de_uso.obtener_reservas_usuario(user_id.to_s)
-    texto = @caso_de_uso.formatear_reservas(reservas)
-    send_message("Tus reservas:\n\n#{texto}")
+    vista.mostrar_reservas(reservas)
   end
 
   def mostrar_canchas(deporte)
     canchas = sistema.canchas_por_deporte(deporte)
-    if canchas.nil? || canchas.empty?
-      send_message("❌ No hay canchas disponibles para #{deporte}.")
-      return
-    end
-
-    opciones = canchas.map do |c|
-      [
-        Telegram::Bot::Types::InlineKeyboardButton.new(
-          text: (c['descripcion']).to_s,
-          callback_data: "cancha:#{deporte}:#{c['id']}"
-        )
-      ]
-    end
-    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: opciones)
-    send_message('Seleccione la cancha', reply_markup: markup)
+    vista.mostrar_canchas(canchas, deporte)
   end
 
   def mostrar_opciones_cancelacion
@@ -168,42 +142,6 @@ class ControladorReservas < ControladorBase
   def generar_dias(offset)
     hoy = Date.today
     (0...5).map { |i| hoy + (i + offset) }
-  end
-
-  def generar_horarios_botones(horarios, dia, deporte, cancha_id)
-    if horarios.empty?
-      botones = [[
-        Telegram::Bot::Types::InlineKeyboardButton.new(
-          text: 'No hay horarios disponibles',
-          callback_data: 'no_disponible'
-        )
-      ]]
-      return Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
-    end
-
-    botones = horarios.map do |horario|
-      Telegram::Bot::Types::InlineKeyboardButton.new(
-        text: horario,
-        callback_data: "hora:#{deporte}:#{cancha_id}:#{dia}:#{horario}"
-      )
-    end
-
-    filas = botones.each_slice(3).to_a
-    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: filas)
-  end
-
-  def mostrar_dias_opciones(dias, deporte, cancha_id, offset)
-    botones = dias.map do |dia|
-      [Telegram::Bot::Types::InlineKeyboardButton.new(
-        text: dia.strftime('%d-%m-%Y'),
-        callback_data: "dia:#{deporte}:#{cancha_id}:#{dia.strftime('%d-%m-%Y')}"
-      )]
-    end
-    botones << [Telegram::Bot::Types::InlineKeyboardButton.new(
-      text: 'Mostrar más',
-      callback_data: "dias:#{deporte}:#{cancha_id}:#{offset}"
-    )]
-    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
   end
 end
 # rubocop:enable Metrics/ClassLength
