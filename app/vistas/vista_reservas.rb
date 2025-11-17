@@ -121,11 +121,26 @@ class VistaReservas < VistaBase # rubocop:disable Metrics/ClassLength
     cancha  = content['cancha'] || 'N/A'
     dia     = content['fecha'] || 'sin fecha'
     hora    = content['hora'] || 'sin hora'
+    estado  = content['estado'] || 'desconocido'
 
     "#{index}.\n" \
       "Deporte: #{deporte}\n" \
       "🏟️ Cancha: #{cancha}\n" \
       "📅 Día: #{dia}\n" \
-      "🕒 Hora: #{hora}"
+      "🕒 Hora: #{hora}\n" \
+      "📋 Estado: #{formatear_estado_reserva(estado)}"
+  end
+
+  def formatear_estado_reserva(estado)
+    case estado.downcase
+    when 'confirmada', 'activa'
+      '✅ Confirmada'
+    when 'cancelada'
+      '❌ Cancelada'
+    when 'pendiente'
+      '⏳ Pendiente'
+    else
+      "📋 #{estado.capitalize}"
+    end
   end
 end
