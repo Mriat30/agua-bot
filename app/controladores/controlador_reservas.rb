@@ -115,7 +115,7 @@ class ControladorReservas < ControladorBase
   end
 
   def mostrar_reservas_cancelables
-    reservas = @caso_de_uso.obtener_reservas_usuario(user_id.to_s)
+    reservas = @caso_de_uso.obtener_reservas_cancelables_por_usuario(user_id.to_s)
     vista.mostrar_reservas_cancelables(reservas)
   end
 

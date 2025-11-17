@@ -52,11 +52,11 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     end
 
     Reserva.new(
-      id: reserva_data['id'],
-      cancha_id: reserva_data['cancha_id'] || reserva_data['cancha'],
-      username: reserva_data['usuario'] || reserva_data['username'],
-      deporte: reserva_data['deporte'],
-      fecha_y_hora:
+      reserva_data['id'],
+      reserva_data['usuario'] || reserva_data['username'],
+      reserva_data['deporte'],
+      reserva_data['cancha_id'] || reserva_data['cancha'],
+      fecha_y_hora
     )
   end
 

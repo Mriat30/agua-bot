@@ -9,10 +9,16 @@ class VistaReservas < VistaBase
     mandar_mensaje('¿Qué reserva deseas cancelar?', reply_markup: markup)
   end
 
-  def mostrar_reservas_cancelables(reservas)
+  def mostrar_reservas_cancelables(reservas) # rubocop:disable Metrics/AbcSize
+    if reservas.empty?
+      mandar_mensaje('No tenés reservas 💤')
+      return
+    end
     opciones = Array(reservas).map do |reserva|
-      texto_boton = "#{reserva['deporte']} - #{reserva['cancha']} - #{reserva['fecha']} #{reserva['hora']}"
-      callback_data = "cancelar_reserva:#{reserva['id']}"
+      fecha_formateada = reserva.fecha_y_hora.strftime('%d-%m-%Y') if reserva.fecha_y_hora
+      hora_formateada = reserva.fecha_y_hora.strftime('%H:%M') if reserva.fecha_y_hora
+      texto_boton = "#{reserva.deporte} - #{reserva.cancha_id} - #{fecha_formateada} #{hora_formateada}"
+      callback_data = "cancelar_reserva:#{reserva.id}"
       [crear_boton(texto_boton, callback_data)]
     end
 
@@ -29,6 +35,10 @@ class VistaReservas < VistaBase
   end
 
   def mostrar_reservas(reservas)
+    if reservas.empty?
+      mandar_mensaje('No tenés reservas 💤')
+      return
+    end
     texto = formatear_reservas(reservas)
     mandar_mensaje("Tus reservas:\n\n#{texto}")
   end

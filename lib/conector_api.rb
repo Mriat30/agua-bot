@@ -53,6 +53,10 @@ class ConectorApi
     @reservas.cancelar_reserva(username, reserva_id)
   end
 
+  def reservas_cancelables_por_usuario(username)
+    @reservas.reservas_cancelables_por_usuario(username)
+  end
+
   private
 
   def format_fecha(fecha)

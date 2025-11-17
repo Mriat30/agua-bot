@@ -3,7 +3,7 @@ class Reserva
 
   attr_accessor :id, :username, :deporte, :cancha_id, :fecha_y_hora, :estado
 
-  def initialize(estado = nil, id:, username:, deporte:, cancha_id:, fecha_y_hora:) # rubocop:disable Metrics/ParameterLists
+  def initialize(id, username, deporte, cancha_id, fecha_y_hora, estado = nil) # rubocop:disable Metrics/ParameterLists
     @id = id
     @username = username
     @deporte = deporte

@@ -688,7 +688,7 @@ describe 'BotClient' do
           'fecha' => (Date.today + 2).strftime('%d-%m-%Y'),
           'hora' => '18:00' }
       ]
-      stub_helper.stub_request_get_reservas_usuario_exito(api_url, user_id, reservas_lejanas)
+      stub_helper.stub_request_get_reservas_cancelables_usuario_exito(user_id, reservas_lejanas)
       stub_helper.stub_request_patch_reserva_exito(api_url, '1')
 
       cuando_envio_texto(token, 'Hola')
@@ -711,14 +711,9 @@ describe 'BotClient' do
     end
 
     it 'bCR2 - Querer cancelar reservas unicas con menos de 24 horas de anticipación lanza error' do
-      reservas_cercanas = [
-        { 'id' => 2,
-          'deporte' => 'Futbol',
-          'cancha' => 'Cancha 1',
-          'fecha' => (Date.today + 1).strftime('%d-%m-%Y'),
-          'hora' => '18:00' }
-      ]
-      stub_helper.stub_request_get_reservas_usuario_exito(api_url, user_id, reservas_cercanas)
+      # La API solo devuelve reservas cancelables, así que esta reserva cercana no debería aparecer
+      reservas_cancelables = []
+      stub_helper.stub_request_get_reservas_cancelables_usuario_exito(user_id, reservas_cancelables)
       stub_helper.stub_request_patch_cancelar_reserva_falla_con_body('2')
 
       cuando_envio_texto(token, 'Hola')
@@ -738,6 +733,42 @@ describe 'BotClient' do
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
         .with(body: hash_including('text' => /Esta reserva no puede ser cancelada. Por favor intente con otra/i))
       ).to have_been_made.at_least_once
+    end
+
+    it 'bCR3 - Al ver el menu "¿Qué reserva deseas cancelar?", solo veo las reservas cancelables' do
+      # Solo la reserva de Fútbol es cancelable (más de 24 horas de anticipación)
+      reservas_cancelables = [
+        { 'id' => 1,
+          'deporte' => 'Futbol',
+          'cancha_id' => 'Cancha 1',
+          'fecha_y_hora' => "#{(Date.today + 2).strftime('%d-%m-%Y')} 18:00" }
+      ]
+      stub_helper.stub_request_get_reservas_cancelables_usuario_exito(user_id, reservas_cancelables)
+
+      cuando_envio_texto(token, 'Hola')
+      entonces_obtengo_menu_con_cancelar(token)
+      app.run_once
+
+      when_i_send_keyboard_updates(token, 'Menú', 'cancelar_reserva')
+      app.run_once
+
+      when_i_send_keyboard_updates(token, '¿Qué reserva deseas cancelar?', 'cancelar_reserva_unica')
+      app.run_once
+
+      expect(
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /Tus reservas:/i))
+      ).to have_been_made.at_least_once
+
+      expect(
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: /Futbol/)
+      ).to have_been_made.at_least_once
+
+      expect(
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+        .with(body: hash_including('text' => /Basquet/))
+      ).not_to have_been_made
     end
   end
 
