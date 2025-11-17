@@ -736,7 +736,7 @@ describe 'BotClient' do
 
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-        .with(body: hash_including('text' => /No se puede cancelar la reserva/i))
+        .with(body: hash_including('text' => /Esta reserva no puede ser cancelada. Por favor intente con otra/i))
       ).to have_been_made.at_least_once
     end
 
