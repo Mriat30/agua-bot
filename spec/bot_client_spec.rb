@@ -740,5 +740,38 @@ describe 'BotClient' do
       ).to have_been_made.at_least_once
     end
   end
+
+  xit 'bCRU1 - Al apretar en menu "Ver Reputacion", me muestra mi reputacion con porcetaje con tick verde al no estar restringido' do
+    stub_helper.stub_request_get_reservas_usuario_exito(api_url, user_id, reservas_cercanas)
+
+    cuando_envio_texto(token, 'Hola')
+    entonces_obtengo_menu_con_cancelar(token)
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Menú', 'Ver Reputacion')
+    app.run_once
+
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .with(body: hash_including('text' => /✅ Tu reputación es del 100%/i))
+    ).to have_been_made.at_least_once
+  end
+
+  xit 'bCRU2 - Al apretar en menu "Ver Reputacion", me muestra mi reputacion con porcetaje con advertencia al estar restringido' do
+    stub_helper.stub_request_get_reservas_usuario_exito(api_url, user_id, reservas_cercanas)
+
+    cuando_envio_texto(token, 'Hola')
+    entonces_obtengo_menu_con_cancelar(token)
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Menú', 'Ver Reputacion')
+    app.run_once
+
+    expect(
+      a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .with(body: hash_including('text' => /❌ Tu reputación es del 0%/i))
+    ).to have_been_made.at_least_once
+  end
+
   # rubocop:enable RSpec/ExampleLength
 end
