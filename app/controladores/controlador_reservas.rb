@@ -2,10 +2,10 @@
 require_relative 'controlador_base'
 require_relative '../casos_de_uso/reservas_caso_de_uso'
 require_relative '../vistas/vista_reservas'
+require_relative '../parsers/reservas_callback_parser'
 require_relative '../../lib/conector_api'
 require 'date'
 
-# rubocop:disable Metrics/ClassLength
 class ControladorReservas < ControladorBase
   include Routing
 
@@ -18,59 +18,50 @@ class ControladorReservas < ControladorBase
     @vista ||= VistaReservas.new(@bot, @message)
   end
 
+  def parser
+    @parser ||= ReservasCallbackParser.new(callback_data)
+  end
+
   # Selección de deporte
   on_response_to 'Seleccione el deporte' do |bot, mensaje|
     controlador = new(bot, mensaje)
-    datos = controlador.callback_data
-    next unless datos&.start_with?('deporte:')
+    next unless controlador.parser.empieza_con?('deporte:')
 
-    deporte = datos.split(':', 2).last
-    controlador.mostrar_canchas(deporte)
+    controlador.mostrar_canchas(controlador.parser.deporte)
   end
 
   # Selección de cancha
   on_response_to 'Seleccione la cancha' do |bot, mensaje|
     controlador = new(bot, mensaje)
-    datos = controlador.callback_data
-    next unless datos&.start_with?('cancha:')
+    next unless controlador.parser.empieza_con?('cancha:')
 
-    _, deporte, cancha_id = datos.split(':', 3)
-
-    controlador.mostrar_dias(deporte, cancha_id, offset: 0)
+    controlador.mostrar_dias(controlador.parser.deporte, controlador.parser.cancha_id, offset: 0)
   end
 
   # Selección de día
   on_response_to 'Seleccione el día' do |bot, mensaje|
     controlador = new(bot, mensaje)
-    datos = controlador.callback_data
-    next unless datos
+    next unless controlador.parser.valido?
 
-    if datos.start_with?('dias:')
-      _, deporte, cancha_id, offset_str = datos.split(':', 4)
-      controlador.mostrar_dias(deporte, cancha_id, offset: offset_str.to_i + 5)
-    elsif datos.start_with?('dia:')
-      _, deporte, cancha_id, dia = datos.split(':', 4)
-      controlador.mostrar_horarios_opciones(deporte, cancha_id, dia)
+    if controlador.parser.empieza_con?('dias:')
+      controlador.mostrar_dias(controlador.parser.deporte, controlador.parser.cancha_id, offset: controlador.parser.offset + 5)
+    elsif controlador.parser.empieza_con?('dia:')
+      controlador.mostrar_horarios_opciones(controlador.parser.deporte, controlador.parser.cancha_id, controlador.parser.dia)
     end
   end
 
   # Selección de horario
   on_response_to 'Seleccione el horario' do |bot, mensaje|
     controlador = new(bot, mensaje)
-    datos = controlador.callback_data
-    next unless datos&.start_with?('hora:')
+    next unless controlador.parser.empieza_con?('hora:')
 
-    _, deporte, cancha_id, dia, hora_part, minuto_part = datos.split(':', 6)
-    hora = "#{hora_part}:#{minuto_part}"
-
-    controlador.confirmar_reserva(deporte, cancha_id, dia, hora, cancha_id)
+    controlador.confirmar_reserva(controlador.parser.deporte, controlador.parser.cancha_id, controlador.parser.dia, controlador.parser.hora, controlador.parser.cancha_id)
   end
 
   # Cuando selecciona cancelar una reserva única
   on_response_to '¿Qué reserva deseas cancelar?' do |bot, mensaje|
     controlador = new(bot, mensaje)
-    datos = controlador.callback_data
-    next unless datos == 'cancelar_reserva_unica'
+    next unless controlador.parser.tipo?('cancelar_reserva_unica')
 
     controlador.mostrar_reservas_cancelables
   end
@@ -78,11 +69,9 @@ class ControladorReservas < ControladorBase
   # Cuando selecciona la reserva específica a cancelar
   on_response_to 'Tus reservas:' do |bot, mensaje|
     controlador = new(bot, mensaje)
-    datos = controlador.callback_data
-    next unless datos&.start_with?('cancelar_reserva:')
+    next unless controlador.parser.empieza_con?('cancelar_reserva:')
 
-    reserva_id = datos.split(':', 2).last
-    controlador.cancelar_reserva(reserva_id)
+    controlador.cancelar_reserva(controlador.parser.reserva_id)
   end
 
   def mostrar_deportes
@@ -144,4 +133,3 @@ class ControladorReservas < ControladorBase
     (0...5).map { |i| hoy + (i + offset) }
   end
 end
-# rubocop:enable Metrics/ClassLength
