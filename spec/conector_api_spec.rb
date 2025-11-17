@@ -136,7 +136,7 @@ describe ConectorApi do
       primera_reserva = reservas.find { |r| r.id == 1 }
       expect(primera_reserva.deporte).to eq('Futbol')
       expect(primera_reserva.cancha_id).to eq('1')
-      expect(primera_reserva.fecha_y_hora).to be_a(DateTime)
+      expect(primera_reserva.fecha_y_hora).to be_a(Time)
     end
   end
 

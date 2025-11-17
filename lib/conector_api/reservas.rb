@@ -44,12 +44,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   end
 
   def construir_reserva(reserva_data)
-    fecha_str = reserva_data['fecha_hora'] || reserva_data['fecha_y_hora']
-    fecha_y_hora = begin
-      DateTime.parse(fecha_str.to_s) if fecha_str
-    rescue ArgumentError, TypeError
-      nil
-    end
+    @logger&.debug "Construyendo reserva con datos: #{reserva_data.inspect}"
+    fecha_y_hora = parsear_fecha(extraer_fecha_str(reserva_data), reserva_data)
 
     Reserva.new(
       reserva_data['id'],
@@ -79,6 +75,19 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   end
 
   private
+
+  def extraer_fecha_str(reserva_data)
+    reserva_data['fecha_hora'] || reserva_data['fecha_y_hora'] || (reserva_data['fecha'] && reserva_data['hora'] ? "#{reserva_data['fecha']} #{reserva_data['hora']}" : nil)
+  end
+
+  def parsear_fecha(fecha_str, reserva_data)
+    return nil unless fecha_str
+
+    Time.parse(fecha_str.to_s)
+  rescue ArgumentError, TypeError
+    @logger&.warn "No se pudo parsear fecha '#{fecha_str}' para reserva #{reserva_data['id']}. Datos: #{reserva_data.inspect}"
+    nil
+  end
 
   def enviar_solicitud_reserva(username, deporte, fecha, horario, cancha)
     body = { 'username' => username, 'deporte' => deporte, 'fecha' => fecha, 'hora' => horario, 'cancha' => cancha }
