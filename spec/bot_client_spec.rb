@@ -739,32 +739,6 @@ describe 'BotClient' do
         .with(body: hash_including('text' => /Esta reserva no puede ser cancelada. Por favor intente con otra/i))
       ).to have_been_made.at_least_once
     end
-
-    xit 'bRC3 - Cuando intento cancelar una reserva unica pasada, solo se pueden cancelar reservas futuras' do
-      reservas_pasadas = [
-        { 'id' => 3,
-          'deporte' => 'Futbol',
-          'cancha' => 'Cancha 1',
-          'fecha' => (Date.today - 1).strftime('%d-%m-%Y'),
-          'hora' => '18:00' }
-      ]
-      stub_helper.stub_request_get_reservas_usuario_exito(user_id, reservas_pasadas)
-      stub_helper.stub_request_patch_reserva_falla(3) # Stub para falla
-
-      cuando_envio_texto(token, 'Hola')
-      entonces_obtengo_boton_reservar(token)
-      app.run_once
-
-      when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
-      app.run_once
-
-      when_i_send_keyboard_updates(token, 'Tus reservas:', 'cancelar_reserva:3')
-      app.run_once
-      expect(
-        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-        .with(body: hash_including('text' => /Solo se pueden cancelar reservas futuras/i))
-      ).to have_been_made.at_least_once
-    end
   end
   # rubocop:enable RSpec/ExampleLength
 end
