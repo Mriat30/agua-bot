@@ -26,7 +26,7 @@ describe ConectorApiReservas do
       .with(body: { username:, estado: 'cancelada' }.to_json)
       .to_return(status: 200, body: { estado: 'cancelada' }.to_json)
 
-    resultado = described_class.new(api_url, nil).cancelar_reserva(username, id_reserva)
+    resultado = described_class.new(api_url, nil).cancelar_reserva(id_reserva, username)
 
     expect(resultado).to be true
     expect(a_request(:patch, "#{api_url}/reservas/#{id_reserva}")).to have_been_made.once
@@ -34,9 +34,9 @@ describe ConectorApiReservas do
 
   it 'querer cancelar una reserva lanza ReservaNoCancelableError cuando la API responde 409' do
     id_reserva = 42
-    stub_request_helper.stub_request_patch_cancelar_reserva_falla_con_body(id_reserva)
+    stub_request_helper.stub_request_patch_cancelar_reserva_falla(id_reserva, username)
 
-    expect { described_class.new(api_url, nil).cancelar_reserva(username, id_reserva) }.to raise_error(Reserva::ReservaNoCancelableError)
+    expect { described_class.new(api_url, nil).cancelar_reserva(id_reserva, username) }.to raise_error(Reserva::ReservaNoCancelableError)
   end
 
   describe 'reservas_cancelables_por_usuario' do

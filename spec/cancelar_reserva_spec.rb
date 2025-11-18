@@ -1,3 +1,7 @@
+require 'spec_helper'
+require_relative 'stub_request_helper'
+require_relative 'bot_client_spec'
+
 describe 'Cancelar reserva unica' do
   let(:api_url) { 'http://fake_url.com' }
   let(:stub_helper) { StubRequestHelper.new(api_url) }
@@ -100,7 +104,7 @@ describe 'Cancelar reserva unica' do
   it 'bCR1 - Cancelar una reserva existente con mas de 24 horas de anticipación es exitoso' do
     reserva = crear_reserva_cancelable(id: 1, dias_desde_hoy: 2)
     stub_helper.stub_request_get_reservas_cancelables_usuario_exito(user_id, [reserva])
-    stub_helper.stub_request_patch_reserva_exito(api_url, '1')
+    stub_helper.stub_request_patch_cancelar_reserva_exito(1, user_id)
 
     navegar_hasta_seleccion_reserva_cancelable(token)
     cancelar_reserva_especifica(token, 1)
@@ -110,7 +114,7 @@ describe 'Cancelar reserva unica' do
 
   it 'bCR2 - Querer cancelar reservas unicas con menos de 24 horas de anticipación lanza error' do
     stub_helper.stub_request_get_reservas_cancelables_usuario_exito(user_id, [])
-    stub_helper.stub_request_patch_cancelar_reserva_falla_con_body('2')
+    stub_helper.stub_request_patch_cancelar_reserva_falla(2, user_id)
 
     navegar_hasta_seleccion_reserva_cancelable(token)
     cancelar_reserva_especifica(token, 2)

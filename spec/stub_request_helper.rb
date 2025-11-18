@@ -350,4 +350,22 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_request_patch_cancelar_reserva_exito(reserva_id, username)
+    stub_request(:patch, "#{@api_url}/reservas/#{reserva_id}")
+      .with(
+        body: { username:, estado: 'cancelada' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+      .to_return(status: 200, body: '', headers: {})
+  end
+
+  def stub_request_patch_cancelar_reserva_falla(reserva_id, username)
+    stub_request(:patch, "#{@api_url}/reservas/#{reserva_id}")
+      .with(
+        body: { username:, estado: 'cancelada' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+      .to_return(status: 409, body: { error: 'No se puede cancelar la reserva' }.to_json, headers: { 'Content-Type' => 'application/json' })
+  end
 end

@@ -11,7 +11,7 @@ class ControladorReservas < ControladorBase
 
   def initialize(bot, mensaje)
     super(bot, mensaje)
-    @caso_de_uso = ReservasCasoDeUso.new(ConectorApi.new(@api_url, @logger))
+    @caso_de_uso = ReservasCasoDeUso.new(ConectorApiReservas.new(@api_url, @logger))
   end
 
   def vista

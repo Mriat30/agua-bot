@@ -56,9 +56,9 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     raise StandardError
   end
 
-  def cancelar_reserva(username, reserva_id)
+  def cancelar_reserva(reserva_id, username)
     @logger&.info "Cancelando reserva #{reserva_id} para usuario #{username}"
-    respuesta = enviar_solicitud_cancelacion(username, reserva_id)
+    respuesta = enviar_solicitud_cancelacion(reserva_id, username)
     procesar_respuesta_cancelacion(respuesta, reserva_id)
   rescue Faraday::Error => e
     @logger&.error "Error de conexión al cancelar reserva #{reserva_id}: #{e.message}"
@@ -135,7 +135,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     end
   end
 
-  def enviar_solicitud_cancelacion(username, reserva_id)
+  def enviar_solicitud_cancelacion(reserva_id, username)
     Faraday.patch("#{@api_url}/reservas/#{reserva_id}") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.body = { username:, estado: 'cancelada' }.to_json
