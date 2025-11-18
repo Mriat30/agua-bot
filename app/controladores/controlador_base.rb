@@ -37,4 +37,18 @@ class ControladorBase
       SistemaCancha.new(ConectorApi.new(api_url, @logger))
     end
   end
+
+  protected
+
+  def conector_api_reservas
+    ConectorApiReservas.new(@api_url, @logger)
+  end
+
+  def conector_api_deportes
+    ConectorApiDeportes.new(@api_url, @logger)
+  end
+
+  def conector_api_usuarios
+    ConectorApiUsuarios.new(@api_url, @logger)
+  end
 end

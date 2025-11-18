@@ -10,8 +10,8 @@ class ControladorCrearReserva < ControladorBase
 
   def initialize(bot, mensaje)
     super(bot, mensaje)
-    @caso_de_uso = ReservasCasoDeUso.new(ConectorApiReservas.new(@api_url, @logger))
-    @sistema_deporte = SistemaDeportes.new(ConectorApiDeportes.new(@api_url, @logger))
+    @caso_de_uso = ReservasCasoDeUso.new(conector_api_reservas)
+    @sistema_deporte = SistemaDeportes.new(conector_api_deportes)
     @vista = VistaCrearReserva.new(bot, mensaje)
   end
 

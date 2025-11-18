@@ -1,6 +1,7 @@
 # app/controladores/controlador_menu.rb
 require_relative 'controlador_base'
 require_relative 'controladores_reserva/controlador_crear_reservas'
+require_relative 'controladores_reserva/controlador_mis_reservas'
 require_relative 'controlador_reservas'
 require_relative '../vistas/vista_menu'
 
@@ -18,7 +19,7 @@ class ControladorMenu < ControladorBase
       ControladorReservas.new(bot, mensaje).mostrar_opciones_cancelacion
 
     when 'mis_reservas'
-      ControladorReservas.new(bot, mensaje).mostrar_reservas
+      ControladorMisReservas.new(bot, mensaje).mostrar_reservas
 
     when 'reservar_recurrente'
       ControladorReservas.new(bot, mensaje).mostrar_reservas_recurrentes

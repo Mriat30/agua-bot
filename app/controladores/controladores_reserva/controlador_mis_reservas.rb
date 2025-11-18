@@ -1,0 +1,22 @@
+# app/controladores/controlador_mis_reservas.rb
+require_relative '../controlador_base'
+require_relative '../../vistas/vista_mis_reservas'
+require_relative '../../casos_de_uso/reservas_caso_de_uso'
+
+class ControladorMisReservas < ControladorBase
+  include Routing
+
+  def initialize(bot, mensaje)
+    super(bot, mensaje)
+    @caso_de_uso = ReservasCasoDeUso.new(conector_api_reservas)
+  end
+
+  def vista
+    @vista = VistaMisReservas.new(@bot, @message)
+  end
+
+  def mostrar_reservas
+    reservas = @caso_de_uso.obtener_reservas_usuario(user_id.to_s)
+    vista.mostrar_reservas(reservas)
+  end
+end
