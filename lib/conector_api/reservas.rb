@@ -10,23 +10,23 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     @logger = logger
   end
 
-  def reservas_usuario(username, tipo: nil)
-    url = construir_url_reservas(username, tipo)
-    @logger&.debug log_message_reservas(username, tipo, 'debug')
+  def reservas_usuario(username, cancelable: false)
+    url = construir_url_reservas(username, cancelable)
+    @logger&.debug log_message_reservas(username, cancelable, 'debug')
     respuesta = hacer_request_reservas(url)
     if respuesta.status == 200
-      parsear_respuesta_reservas(respuesta, username, tipo)
+      parsear_respuesta_reservas(respuesta, username, cancelable)
     else
       []
     end
   rescue StandardError => e
-    @logger&.error log_message_reservas(username, tipo, 'error', e.message)
+    @logger&.error log_message_reservas(username, cancelable, 'error', e.message)
     []
   end
 
   def reservas_cancelables_por_usuario(username)
     @logger&.debug "Obteniendo reservas cancelables para usuario #{username}"
-    reservas_data = reservas_usuario(username, tipo: 'cancelables')
+    reservas_data = reservas_usuario(username, cancelable: true)
     reservas = Array(reservas_data).map do |reserva_data|
       construir_reserva(reserva_data)
     end
@@ -67,14 +67,14 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   private
 
-  def construir_url_reservas(username, tipo)
+  def construir_url_reservas(username, cancelable)
     url = "#{@api_url}/usuarios/#{username}/reservas"
-    url += "?tipo=#{tipo}" if tipo
+    url += '?cancelable=true' if cancelable
     url
   end
 
-  def log_message_reservas(username, tipo, level, error_msg = nil)
-    base = "reservas#{tipo ? " de tipo #{tipo}" : ''} para usuario #{username}"
+  def log_message_reservas(username, cancelable, level, error_msg = nil)
+    base = "reservas#{cancelable ? ' cancelables' : ''} para usuario #{username}"
     case level
     when 'debug'
       "Obteniendo #{base}"

@@ -334,7 +334,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   end
 
   def stub_request_get_reservas_cancelables_usuario_exito(username, reservas = [])
-    stub_request(:get, "#{@api_url}/usuarios/#{username}/reservas?tipo=cancelables")
+    stub_request(:get, "#{@api_url}/usuarios/#{username}/reservas?cancelable=true")
       .to_return(
         status: 200,
         body: reservas.to_json,
