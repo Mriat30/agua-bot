@@ -19,6 +19,22 @@ describe ConectorApiReservas do
     expect(reservas.first['deporte']).to eq('Futbol')
   end
 
+  it 'reservar envia username, deporte, fecha y horario a la api y devuelve la reserva' do
+    conector = instance_double(described_class)
+    reserva = instance_double('Reserva', mensaje: 'Reserva registrada con Ã©xito', id: 42, cancha_id: 2,
+                                         username: 'usuario1', deporte: 'Futbol', fecha_y_hora: DateTime.new(2024, 7, 1, 9, 0))
+
+    allow(conector).to receive(:registrar_reserva)
+      .with('usuario1', 'Futbol', '2024-07-01', '09:00', '1')
+      .and_return(reserva)
+
+    reservas_caso_de_uso = ReservasCasoDeUso.new(conector)
+    resultado = reservas_caso_de_uso.registrar_reserva('usuario1', 'Futbol', '2024-07-01', '09:00', '1')
+
+    expect(resultado.id).to eq 42
+    expect(resultado.cancha_id).to eq 2
+  end
+
   it 'cancelar reserva devuelve true cuando la API responde 200' do
     id_reserva = 42
 

@@ -4,6 +4,22 @@ require_relative '../../../app/casos_de_uso/reservas_caso_de_uso'
 describe ReservasCasoDeUso do
   let(:username) { '1234567890' }
 
+  it 'reservar envia username, deporte, fecha y horario a la api y devuelve la reserva' do
+    conector = instance_double(ConectorApiReservas)
+    reserva = instance_double('Reserva', mensaje: 'Reserva registrada con Ã©xito', id: 42, cancha_id: 2,
+                                         username: 'usuario1', deporte: 'Futbol', fecha_y_hora: DateTime.new(2024, 7, 1, 9, 0))
+
+    allow(conector).to receive(:registrar_reserva)
+      .with('usuario1', 'Futbol', '2024-07-01', '09:00', '1')
+      .and_return(reserva)
+
+    reservas_caso_de_uso = described_class.new(conector)
+    resultado = reservas_caso_de_uso.registrar_reserva('usuario1', 'Futbol', '2024-07-01', '09:00', '1')
+
+    expect(resultado.id).to eq 42
+    expect(resultado.cancha_id).to eq 2
+  end
+
   it 'cancelar reserva con mas de 24 horas de anticipacion es exitoso' do
     conector_api = instance_double('ConectorApiReservas')
     reserva_id = 42
