@@ -10,33 +10,24 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     @logger = logger
   end
 
-  def reservas_usuario(username)
-    @logger&.debug "Obteniendo reservas para usuario #{username}"
-    respuesta = Faraday.get("#{@api_url}/usuarios/#{username}/reservas") do |req|
-      req.headers['Content-Type'] = 'application/json'
+  def reservas_usuario(username, tipo: nil)
+    url = construir_url_reservas(username, tipo)
+    @logger&.debug log_message_reservas(username, tipo, 'debug')
+    respuesta = hacer_request_reservas(url)
+    if respuesta.status == 200
+      parsear_respuesta_reservas(respuesta, username, tipo)
+    else
+      []
     end
-
-    return [] unless respuesta.status == 200
-
-    parseado = JSON.parse(respuesta.body)
-    reservas = Array(parseado)
-    @logger&.info "Se obtuvieron #{reservas.size} reservas para usuario #{username}"
-    reservas
   rescue StandardError => e
-    @logger&.error "Error al obtener reservas para usuario #{username}: #{e.message}"
+    @logger&.error log_message_reservas(username, tipo, 'error', e.message)
     []
   end
 
   def reservas_cancelables_por_usuario(username)
     @logger&.debug "Obteniendo reservas cancelables para usuario #{username}"
-    respuesta = Faraday.get("#{@api_url}/usuarios/#{username}/reservas/cancelables") do |req|
-      req.headers['Content-Type'] = 'application/json'
-    end
-
-    return [] unless respuesta.status == 200
-
-    parseado = JSON.parse(respuesta.body)
-    reservas = Array(parseado).map do |reserva_data|
+    reservas_data = reservas_usuario(username, tipo: 'cancelables')
+    reservas = Array(reservas_data).map do |reserva_data|
       construir_reserva(reserva_data)
     end
     @logger&.info "Se obtuvieron #{reservas.size} reservas cancelables para usuario #{username}"
@@ -75,6 +66,37 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   end
 
   private
+
+  def construir_url_reservas(username, tipo)
+    url = "#{@api_url}/usuarios/#{username}/reservas"
+    url += "?tipo=#{tipo}" if tipo
+    url
+  end
+
+  def log_message_reservas(username, tipo, level, error_msg = nil)
+    base = "reservas#{tipo ? " de tipo #{tipo}" : ''} para usuario #{username}"
+    case level
+    when 'debug'
+      "Obteniendo #{base}"
+    when 'info'
+      "Se obtuvieron X #{base}"  # Placeholder, se reemplaza en parsear
+    when 'error'
+      "Error al obtener #{base}: #{error_msg}"
+    end
+  end
+
+  def hacer_request_reservas(url)
+    Faraday.get(url) do |req|
+      req.headers['Content-Type'] = 'application/json'
+    end
+  end
+
+  def parsear_respuesta_reservas(respuesta, username, tipo)
+    parseado = JSON.parse(respuesta.body)
+    reservas = Array(parseado)
+    @logger&.info log_message_reservas(username, tipo, 'info').sub('X', reservas.size.to_s)
+    reservas
+  end
 
   def extraer_fecha_str(reserva_data)
     reserva_data['fecha_hora'] || reserva_data['fecha_y_hora'] || (reserva_data['fecha'] && reserva_data['hora'] ? "#{reserva_data['fecha']} #{reserva_data['hora']}" : nil)
