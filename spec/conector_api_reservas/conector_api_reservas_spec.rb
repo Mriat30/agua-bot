@@ -99,8 +99,8 @@ describe ConectorApiReservas do
     expect(reservas.first.cancha.deporte).to eq('Futbol')
 
     expect(
-      a_request(:get, "#{api_url}/usuarios/#{username}/reservas/recurrentes")
-      .with(query: { 'cancelable' => 'true' })
+      a_request(:get, "#{api_url}/usuarios/#{username}/reservas")
+      .with(query: { 'cancelable' => 'true', 'recurrente' => 'true' })
     ).to have_been_made.once
   end
 end

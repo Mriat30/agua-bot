@@ -419,8 +419,9 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   end
 
   def stub_request_get_reservas_recurrentes_cancelables_exito(api_url, _username)
-    stub_request(:get, %r{#{Regexp.escape(api_url)}/usuarios/\w+/reservas/recurrentes\?cancelable=true})
+    stub_request(:get, %r{#{Regexp.escape(api_url)}/usuarios/\w+/reservas})
       .with(
+        query: { 'cancelable' => 'true', 'recurrente' => 'true' },
         headers: {
           'Accept' => '*/*',
           'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',

@@ -40,15 +40,21 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   def reservas_recurrentes_cancelables_por_usuario(username)
     @logger&.debug "Obteniendo reservas recurrentes cancelables para usuario #{username}"
-    url = "#{@api_url}/usuarios/#{username}/reservas/recurrentes?cancelable=true"
+    url_base = "#{@api_url}/usuarios/#{username}/reservas"
+    params = {
+      'recurrente' => 'true',
+      'cancelable' => 'true'
+    }
+    url = construir_url_con_parametros(url_base, params)
     respuesta = hacer_request_reservas(url)
+
     if respuesta.status == 200
       parseado = JSON.parse(respuesta.body)
       Array(parseado).map do |reserva_data|
         construir_reserva_recurrente(reserva_data)
       end
-
     else
+      @logger&.error "Error al obtener reservas recurrentes cancelables. Status: #{respuesta.status}"
       []
     end
   end
@@ -114,6 +120,13 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   private
 
+  def construir_url_con_parametros(base_url, parametros)
+    return base_url if parametros.empty?
+
+    query_string = parametros.map { |k, v| "#{k}=#{v}" }.join('&')
+    "#{base_url}?#{query_string}"
+  end
+
   def construir_url_reservas(username, cancelable)
     url = "#{@api_url}/usuarios/#{username}/reservas"
     url += '?cancelable=true' if cancelable
@@ -126,7 +139,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     when 'debug'
       "Obteniendo #{base}"
     when 'info'
-      "Se obtuvieron X #{base}"  # Placeholder, se reemplaza en parsear
+      "Se obtuvieron X #{base}" # Placeholder, se reemplaza en parsear
     when 'error'
       "Error al obtener #{base}: #{error_msg}"
     end
