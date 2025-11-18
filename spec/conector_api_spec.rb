@@ -85,4 +85,21 @@ describe ConectorApi do
       conector.horarios_disponibles_cancha('1', Date.new(2023, 9, 1))
     ).to eq(['09:00', '10:00', '11:00'])
   end
+
+  describe 'reservas recurrentes' do
+    it 'registrar_reserva_recurrente llama a la api con username, deporte, dia_semana, hora y cancha_id' do
+      stub_request_helper.stub_request_post_reserva_recurrente_exito(api_url, {
+                                                                       username:,
+                                                                       deporte: 'Futbol',
+                                                                       dia_semana: 'Lunes',
+                                                                       hora: '10:00',
+                                                                       cancha_id: 1
+                                                                     })
+
+      conector_api = described_class.new(api_url)
+      resultado = conector_api.registrar_reserva_recurrente(username, 'Futbol', 'Lunes', '10:00', 1)
+
+      expect(resultado['mensaje']).to eq('Reserva recurrente registrada con éxito')
+    end
+  end
 end

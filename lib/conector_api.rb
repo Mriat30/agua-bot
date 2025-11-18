@@ -57,6 +57,10 @@ class ConectorApi
     @reservas.reservas_cancelables_por_usuario(username)
   end
 
+  def registrar_reserva_recurrente(username, deporte, dia_semana, hora, cancha_id)
+    @reservas.registrar_reserva_recurrente(username, deporte, dia_semana, hora, cancha_id)
+  end
+
   private
 
   def format_fecha(fecha)

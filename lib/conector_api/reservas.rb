@@ -75,6 +75,15 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     procesar_respuesta_cancelacion(respuesta, reserva_recurrente_id)
   end
 
+  def registrar_reserva_recurrente(username, deporte, dia_semana, hora, cancha_id)
+    @logger&.info "Registrando reserva recurrente: usuario=#{username}, deporte=#{deporte}, dia=#{dia_semana}, hora=#{hora}, cancha=#{cancha_id}"
+    respuesta = enviar_solicitud_reserva_recurrente(username, deporte, dia_semana, hora, cancha_id)
+    procesar_respuesta_registrar_reserva_recurrente(respuesta)
+  rescue Faraday::Error => e
+    @logger&.error "Error de conexión al registrar reserva recurrente: #{e.message}"
+    raise StandardError
+  end
+
   private
 
   def construir_url_reservas(username, cancelable)
@@ -162,5 +171,24 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       @logger&.error "Error al cancelar reserva #{reserva_id}: status #{respuesta.status}"
       false
     end
+  end
+
+  def enviar_solicitud_reserva_recurrente(username, deporte, dia_semana, hora, cancha_id)
+    body = {
+      'username' => username,
+      'deporte' => deporte,
+      'dia_semana' => dia_semana,
+      'hora' => hora,
+      'cancha_id' => cancha_id
+    }
+    Faraday.post("#{@api_url}/reservas/recurrentes") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.body = body.to_json
+    end
+  end
+
+  def procesar_respuesta_registrar_reserva_recurrente(respuesta)
+    @logger&.info 'Reserva recurrente registrada exitosamente'
+    JSON.parse(respuesta.body)
   end
 end

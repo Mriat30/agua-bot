@@ -377,4 +377,31 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       )
       .to_return(status: 200, body: { estado: 'cancelada' }.to_json)
   end
+
+  def stub_request_post_reserva_recurrente_exito(api_url, params)
+    stub_request(:post, "#{api_url}/reservas/recurrentes")
+      .with(
+        headers: { 'Content-Type' => 'application/json' },
+        body: hash_including(
+          username: params[:username],
+          deporte: params[:deporte],
+          dia_semana: params[:dia_semana],
+          hora: params[:hora],
+          cancha_id: params[:cancha_id]
+        )
+      )
+      .to_return(
+        status: 201,
+        body: {
+          mensaje: 'Reserva recurrente registrada con éxito',
+          id: 1,
+          cancha_id: params[:cancha_id],
+          usuario: params[:username],
+          deporte: params[:deporte],
+          dia_semana: params[:dia_semana],
+          hora: params[:hora]
+        }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end
