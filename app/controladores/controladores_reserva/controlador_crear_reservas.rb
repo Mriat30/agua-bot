@@ -29,9 +29,10 @@ class ControladorCrearReserva < ControladorBase
 
   on_response_to 'Seleccione la cancha' do |bot, mensaje|
     controlador = new(bot, mensaje)
-    next unless controlador.parser.empieza_con?('cancha:')
-
-    controlador.mostrar_dias(controlador.parser.deporte, controlador.parser.cancha_id)
+    if controlador.parser.empieza_con?('cancha:')
+      controlador.mostrar_dias(controlador.parser.deporte, controlador.parser.cancha_id) unless controlador.parser.tipo?('reservar_recurrente')
+      controlador.mostrar_dias_semana(controlador.parser.deporte, controlador.parser.cancha_id)
+    end
   end
 
   on_response_to 'Seleccione el día' do |bot, mensaje|
@@ -43,6 +44,13 @@ class ControladorCrearReserva < ControladorBase
     elsif controlador.parser.empieza_con?('dia:')
       controlador.mostrar_horarios_opciones(controlador.parser.deporte, controlador.parser.cancha_id, controlador.parser.dia)
     end
+  end
+
+  on_response_to 'Seleccione el día de la semana' do |bot, mensaje|
+    controlador = new(bot, mensaje)
+    next unless controlador.parser.valido?
+
+    controlador.mostrar_horarios_opciones_recurrente(controlador.parser.deporte, controlador.parser.cancha_id, controlador.parser.dia) if controlador.parser.empieza_con?('dia_semana:')
   end
 
   on_response_to 'Seleccione el horario' do |bot, mensaje|
@@ -57,7 +65,12 @@ class ControladorCrearReserva < ControladorBase
     )
   end
 
-  def iniciar_flujo
+  def iniciar_flujo_unica
+    deportes = @sistema_deporte.deportes_disponibles
+    @vista.mostrar_deportes(deportes)
+  end
+
+  def iniciar_flujo_recurrente
     deportes = @sistema_deporte.deportes_disponibles
     @vista.mostrar_deportes(deportes)
   end
@@ -72,9 +85,19 @@ class ControladorCrearReserva < ControladorBase
     @vista.mostrar_dias(dias, deporte, cancha_id, offset)
   end
 
+  def mostrar_dias_semana(deporte, cancha_id)
+    dias_semana = %w[Lunes Martes Miércoles Jueves Viernes Sábado Domingo]
+    @vista.mostrar_dias_semana(dias_semana, deporte, cancha_id)
+  end
+
   def mostrar_horarios_opciones(deporte, cancha_id, dia)
     fecha = Date.strptime(dia, '%d-%m-%Y')
     horarios = sistema.horarios_disponibles_cancha(cancha_id, fecha)
+    @vista.mostrar_horarios(horarios, dia, deporte, cancha_id)
+  end
+
+  def mostrar_horarios_opciones_recurrente(deporte, cancha_id, dia)
+    horarios = sistema.horarios_disponibles_cancha_recurrente(cancha_id, dia)
     @vista.mostrar_horarios(horarios, dia, deporte, cancha_id)
   end
 

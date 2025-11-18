@@ -62,6 +62,19 @@ class ConectorApiDeportes
     []
   end
 
+  def horarios_disponibles_cancha_recurrente(cancha_id, dia)
+    respuesta = Faraday.get("#{@api_url}/canchas/#{cancha_id}/disponibles/recurrente") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.params['dia'] = dia
+    end
+    return [] unless respuesta.status == 200
+
+    parseado = JSON.parse(respuesta.body)
+    extract_horarios_disponibles(parseado)
+  rescue StandardError
+    []
+  end
+
   private
 
   def obtener_deportes_desde_api

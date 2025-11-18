@@ -13,7 +13,7 @@ class ControladorMenu < ControladorBase
 
     case data
     when 'reservar_unica'
-      ControladorCrearReserva.new(bot, mensaje).iniciar_flujo
+      ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_unica
 
     when 'cancelar_reserva'
       ControladorCancelarReserva.new(bot, mensaje).mostrar_opciones_cancelacion
@@ -22,7 +22,7 @@ class ControladorMenu < ControladorBase
       ControladorMisReservas.new(bot, mensaje).mostrar_reservas
 
     when 'reservar_recurrente'
-      ControladorCancelarReserva.new(bot, mensaje).mostrar_reservas_recurrentes
+      ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_recurrente
     end
   end
 

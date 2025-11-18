@@ -48,6 +48,7 @@ class ReservasCallbackParser
   end
 
   def empieza_con?(prefix)
+    puts "Checking if '#{raw_data}' starts with '#{prefix}'"
     raw_data.start_with?(prefix)
   end
 

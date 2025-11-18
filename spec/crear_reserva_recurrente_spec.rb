@@ -101,7 +101,6 @@ describe 'Crear reserva recurrente' do
   # =========================
 
   xit 'RRC1 - Crear una reserva recurrente correctamente' do
-    stub_helper.stub_request_get_reservas_recurrentes_usuario_exito(user_id, [])
     stub_helper.stub_request_post_reserva_recurrente_exito(api_url, {
                                                              username: user_id, deporte: 'Futbol', cancha_id: 1, dia: 'Lunes', hora: '10:00'
                                                            })
