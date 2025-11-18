@@ -14,10 +14,6 @@ class SistemaCancha
     @conector_api.usuario_registrado?(username)
   end
 
-  def deportes_disponibles
-    @conector_api.deportes_disponibles.select(&:activo)
-  end
-
   def canchas_por_deporte(deporte)
     @conector_api.canchas_por_deporte(deporte)
   end

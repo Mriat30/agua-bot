@@ -4,16 +4,6 @@ require_relative '../../../app/casos_de_uso/reservas_caso_de_uso'
 describe ReservasCasoDeUso do
   let(:username) { '1234567890' }
 
-  it 'preguntar_deportes devuelve la lista de deportes disponibles' do
-    conector = instance_double(ConectorApi)
-    deportes_disponibles = [Deporte.new('Futbol', true), Deporte.new('Tenis', true), Deporte.new('Padel', true)]
-    allow(conector).to receive(:deportes_disponibles).and_return(deportes_disponibles)
-
-    sistema_cancha = SistemaCancha.new(conector)
-    resultado = sistema_cancha.deportes_disponibles
-    expect(resultado).to eq(deportes_disponibles)
-  end
-
   it 'cancelar reserva con mas de 24 horas de anticipacion es exitoso' do
     conector_api = instance_double('ConectorApiReservas')
     reserva_id = 42

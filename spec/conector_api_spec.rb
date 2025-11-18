@@ -1,7 +1,7 @@
 require 'spec_helper'
 require_relative '../lib/conector_api'
 require_relative 'stub_request_helper'
-require_relative '../model/deporte'
+require_relative '../app/modelos/deporte'
 require_relative '../app/modelos/reserva'
 
 describe ConectorApi do

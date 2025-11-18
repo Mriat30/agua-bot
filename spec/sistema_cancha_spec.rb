@@ -37,16 +37,6 @@ describe 'SistemaCancha' do
     expect(resultado).to be false
   end
 
-  it 'preguntar_deportes devuelve la lista de deportes disponibles' do
-    conector = instance_double(ConectorApi)
-    deportes_disponibles = [Deporte.new('Futbol', true), Deporte.new('Tenis', true), Deporte.new('Padel', true)]
-    allow(conector).to receive(:deportes_disponibles).and_return(deportes_disponibles)
-
-    sistema_cancha = SistemaCancha.new(conector)
-    resultado = sistema_cancha.deportes_disponibles
-    expect(resultado).to eq(deportes_disponibles)
-  end
-
   it 'reservar envia username, deporte, fecha y horario a la api y devuelve la reserva' do
     conector = instance_double(ConectorApi)
     reserva = instance_double('Reserva', mensaje: 'Reserva registrada con Ã©xito', id: 42, cancha_id: 2,
@@ -92,17 +82,5 @@ describe 'SistemaCancha' do
     resultado = sistema_cancha.canchas_por_deporte(deporte)
 
     expect(resultado).to eq(canchas)
-  end
-
-  it 'deportes disponibles devuelve una lista de deportes activos' do
-    conector = instance_double(ConectorApi)
-    deportes = [Deporte.new('Futbol', true), Deporte.new('Tenis', true), Deporte.new('Padel', false)]
-    deportes_activos = deportes.select(&:activo)
-    allow(conector).to receive(:deportes_disponibles).and_return(deportes)
-
-    sistema_cancha = SistemaCancha.new(conector)
-    resultado = sistema_cancha.deportes_disponibles
-
-    expect(resultado).to eq(deportes_activos)
   end
 end

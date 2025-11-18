@@ -4,7 +4,7 @@ require 'date'
 require 'faraday'
 require 'semantic_logger'
 require_relative 'conector_api/reservas'
-require_relative '../model/deporte'
+require_relative '../app/modelos/deporte'
 require_relative 'conector_api/usuarios'
 require_relative 'conector_api/deportes'
 
