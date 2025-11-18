@@ -27,4 +27,8 @@ class ReservasCasoDeUso
   def cancelar_reserva(reserva_id, username)
     @api.cancelar_reserva(reserva_id, username)
   end
+
+  def cancelar_reserva_recurrente(reserva_recurrente_id, username)
+    @api.cancelar_reserva_recurrente(reserva_recurrente_id, username)
+  end
 end

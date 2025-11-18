@@ -65,6 +65,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     false
   end
 
+  def cancelar_reserva_recurrente(reserva_recurrente_id, username); end
+
   private
 
   def construir_url_reservas(username, cancelable)
