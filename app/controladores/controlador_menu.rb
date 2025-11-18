@@ -12,12 +12,14 @@ class ControladorMenu < ControladorBase
   on_response_to 'Menú' do |bot, mensaje|
     controlador = ControladorReservas.new(bot, mensaje)
     case controlador.callback_data
-    when 'reservar'
+    when 'reservar_unica'
       controlador.mostrar_deportes
     when 'mis_reservas'
       controlador.mostrar_reservas
     when 'cancelar_reserva'
       controlador.mostrar_opciones_cancelacion
+    when 'reservar_recurrente'
+      controlador.mostrar_reservas_recurrentes
     end
   end
 

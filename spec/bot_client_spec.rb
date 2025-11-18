@@ -186,7 +186,7 @@ describe 'BotClient' do
       app.run_once
 
       # 2. Al 'Reservar' → pide seleccionar deporte
-      when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+      when_i_send_keyboard_updates(token, 'Menú', 'reservar_unica')
       app.run_once
 
       # 3. Seleccionar deporte → pide cancha
@@ -244,7 +244,7 @@ describe 'BotClient' do
     app.run_once
 
     # 2. Al 'Reservar' → pide seleccionar deporte
-    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar_unica')
     app.run_once
 
     # 3. Seleccionar deporte → pide cancha
@@ -371,7 +371,7 @@ describe 'BotClient' do
     app.run_once
 
     # 2. Hacer click en 'Reservar'
-    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar_unica')
 
     # 3. Este run_once llama a la API externa (stubbeada) y luego intenta enviar
     app.run_once
@@ -405,7 +405,7 @@ describe 'BotClient' do
     app = BotClient.new(token)
     app.run_once
 
-    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar_unica')
     app.run_once
 
     when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Tennis')
@@ -441,7 +441,7 @@ describe 'BotClient' do
     app = BotClient.new(token)
     app.run_once
 
-    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar_unica')
     app.run_once
 
     when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Tennis')
@@ -570,7 +570,7 @@ describe 'BotClient' do
     app.run_once
 
     # 2. Al 'Reservar' → pide seleccionar deporte
-    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar_unica')
     app.run_once
 
     # 3. Seleccionar deporte → pide cancha
@@ -626,7 +626,7 @@ describe 'BotClient' do
     app.run_once
 
     # 2. Presiono 'Reservar' -> seleccionar deporte
-    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar_unica')
     app.run_once
 
     # 3. Selecciono deporte -> seleccionar cancha
