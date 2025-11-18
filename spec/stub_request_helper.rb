@@ -368,4 +368,13 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       )
       .to_return(status: 409, body: { error: 'No se puede cancelar la reserva' }.to_json, headers: { 'Content-Type' => 'application/json' })
   end
+
+  def stub_request_patch_cancelar_reserva_recurrente_exito(api_url, id_reserva, username)
+    stub_request(:patch, "#{api_url}/reservas/#{id_reserva}")
+      .with(
+        query: { 'recurrente' => 'true' },
+        body: { username:, estado: 'cancelada' }.to_json
+      )
+      .to_return(status: 200, body: { estado: 'cancelada' }.to_json)
+  end
 end

@@ -65,7 +65,15 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     false
   end
 
-  def cancelar_reserva_recurrente(reserva_recurrente_id, username); end
+  def cancelar_reserva_recurrente(reserva_recurrente_id, username)
+    @logger&.info "Cancelando reserva recurrente #{reserva_recurrente_id} para usuario #{username}"
+    respuesta = Faraday.patch("#{@api_url}/reservas/#{reserva_recurrente_id}") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.body = { username:, estado: 'cancelada' }.to_json
+      req.params['recurrente'] = 'true'
+    end
+    procesar_respuesta_cancelacion(respuesta, reserva_recurrente_id)
+  end
 
   private
 

@@ -60,6 +60,17 @@ describe ConectorApiReservas do
     end
   end
 
-  xit 'cancelar_reserva_recurrente llama a la api y devuelve true cuando la cancelacion es exitosa' do
+  it 'cancelar_reserva_recurrente llama a la api y devuelve true cuando la cancelacion es exitosa' do
+    id_reserva = 42
+    stub_request_helper.stub_request_patch_cancelar_reserva_recurrente_exito(api_url, id_reserva, username)
+
+    resultado = described_class.new(api_url, nil).cancelar_reserva_recurrente(id_reserva, username)
+
+    expect(resultado).to be true
+
+    expect(
+      a_request(:patch, "#{api_url}/reservas/#{id_reserva}")
+      .with(query: { 'recurrente' => 'true' })
+    ).to have_been_made.once
   end
 end
