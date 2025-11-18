@@ -3,9 +3,9 @@ require_relative '../../../app/casos_de_uso/reservas_caso_de_uso'
 
 describe ReservasCasoDeUso do
   let(:username) { '1234567890' }
+  let(:conector) { instance_double('ConectorApiReservas') }
 
   it 'reservar envia username, deporte, fecha y horario a la api y devuelve la reserva' do
-    conector = instance_double(ConectorApiReservas)
     reserva = instance_double('Reserva', mensaje: 'Reserva registrada con Ã©xito', id: 42, cancha_id: 2,
                                          username: 'usuario1', deporte: 'Futbol', fecha_y_hora: DateTime.new(2024, 7, 1, 9, 0))
 
@@ -21,27 +21,25 @@ describe ReservasCasoDeUso do
   end
 
   it 'cancelar reserva con mas de 24 horas de anticipacion es exitoso' do
-    conector_api = instance_double('ConectorApiReservas')
     reserva_id = 42
 
-    allow(conector_api).to receive(:cancelar_reserva)
+    allow(conector).to receive(:cancelar_reserva)
       .with(reserva_id, username)
       .and_return(true)
 
-    caso_de_uso = described_class.new(conector_api)
+    caso_de_uso = described_class.new(conector)
     resultado = caso_de_uso.cancelar_reserva(reserva_id, username)
     expect(resultado).to be true
   end
 
   it 'obtener_reservas_cancelables devuelve las reservas que pueden ser canceladas' do
-    conector_api = instance_double('ConectorApiReservas')
     reservas = [instance_double('Reserva', id: 1, fecha_y_hora: DateTime.now + 2),
                 instance_double('Reserva', id: 3, fecha_y_hora: DateTime.now + 3)]
-    allow(conector_api).to receive(:reservas_cancelables_por_usuario)
+    allow(conector).to receive(:reservas_cancelables_por_usuario)
       .with(username)
       .and_return(reservas)
 
-    caso_de_uso = described_class.new(conector_api)
+    caso_de_uso = described_class.new(conector)
     reservas_cancelables = caso_de_uso.obtener_reservas_cancelables_por_usuario(username)
 
     expect(reservas_cancelables.map(&:id)).to contain_exactly(1, 3)
@@ -60,18 +58,21 @@ describe ReservasCasoDeUso do
     expect(resultado).to be true
   end
 
-  it 'obtener_reservas_recurrentes_cancelables_por_usuario devuelve las reservas recurrentes que pueden ser canceladas' do
-    conector_api = instance_double('ConectorApiReservas')
-    reservas_recurrente = instance_double('ReservaRecurrente', id: 10, deporte: 'Futbol', cancha_id: '1',
-                                                               dia_de_semana: 'Martes', hora: '10:00')
+  describe 'Obtener reservas recurrentes cancelables por usuario' do
+    let(:cancha) { instance_double('Cancha', id: '1', descripcion: 'Cancha 1', deporte: 'Futbol') }
+    let(:usuario) { instance_double('Usuario', username:) }
+    let(:turno) { instance_double('Turno', hora: '10:00', dia: 'Lunes') }
 
-    allow(conector_api).to receive(:reservas_recurrentes_cancelables_por_usuario)
-      .with(username)
-      .and_return(reservas_recurrente)
+    it 'obtener_reservas_recurrentes_cancelables_por_usuario devuelve las reservas recurrentes que pueden ser canceladas' do
+      reservas_recurrentes = instance_double('ReservaRecurrente', id: 10, usuario:, cancha:,
+                                                                  turno:)
+      allow(conector).to receive(:reservas_recurrentes_cancelables_por_usuario)
+        .with(username)
+        .and_return(reservas_recurrentes)
+      caso_de_uso = described_class.new(conector)
+      reservas_cancelables = caso_de_uso.obtener_reservas_recurrentes_cancelables_por_usuario(username)
 
-    caso_de_uso = described_class.new(conector_api)
-    reservas_cancelables = caso_de_uso.obtener_reservas_recurrentes_cancelables_por_usuario(username)
-
-    expect(reservas_cancelables.id).to eq 10
+      expect(reservas_cancelables.id).to eq 10
+    end
   end
 end

@@ -3,6 +3,10 @@ require 'ostruct'
 require 'date'
 require 'faraday'
 require_relative '../../app/modelos/reserva'
+require_relative '../../app/modelos/reserva_recurrente'
+require_relative '../../app/modelos/cancha'
+require_relative '../../app/modelos/turno'
+require_relative '../../app/modelos/usuario'
 
 class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   def initialize(api_url, logger)
@@ -34,7 +38,29 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     reservas
   end
 
-  def reservas_recurrentes_cancelables_por_usuario(username); end
+  def reservas_recurrentes_cancelables_por_usuario(username)
+    @logger&.debug "Obteniendo reservas recurrentes cancelables para usuario #{username}"
+    url = "#{@api_url}/usuarios/#{username}/reservas/recurrentes?cancelable=true"
+    respuesta = hacer_request_reservas(url)
+    if respuesta.status == 200
+      parseado = JSON.parse(respuesta.body)
+      Array(parseado).map do |reserva_data|
+        construir_reserva_recurrente(reserva_data)
+      end
+
+    else
+      []
+    end
+  end
+
+  def construir_reserva_recurrente(reserva_data)
+    ReservaRecurrente.new(
+      reserva_data['id'],
+      Usuario.new(reserva_data['usuario'] || reserva_data['username']),
+      Cancha.new(reserva_data['cancha_id'] || reserva_data['cancha'], nil, reserva_data['deporte']),
+      Turno.new(reserva_data['hora'], reserva_data['dia_semana'])
+    )
+  end
 
   def construir_reserva(reserva_data)
     @logger&.debug "Construyendo reserva con datos: #{reserva_data.inspect}"

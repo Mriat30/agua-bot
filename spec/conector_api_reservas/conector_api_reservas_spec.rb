@@ -89,4 +89,18 @@ describe ConectorApiReservas do
       .with(query: { 'recurrente' => 'true' })
     ).to have_been_made.once
   end
+
+  it 'obtener reservas_recurrentes_cancelables_por_usuario llama a la api y devuelve las reservas recurrentes cancelables' do
+    stub_request_helper.stub_request_get_reservas_recurrentes_cancelables_exito(api_url, username)
+    resultado = described_class.new(api_url, nil)
+    reservas = resultado.reservas_recurrentes_cancelables_por_usuario(username)
+
+    expect(reservas.size).to eq(2)
+    expect(reservas.first.cancha.deporte).to eq('Futbol')
+
+    expect(
+      a_request(:get, "#{api_url}/usuarios/#{username}/reservas/recurrentes")
+      .with(query: { 'cancelable' => 'true' })
+    ).to have_been_made.once
+  end
 end

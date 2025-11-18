@@ -417,4 +417,20 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_request_get_reservas_recurrentes_cancelables_exito(api_url, _username)
+    stub_request(:get, %r{#{Regexp.escape(api_url)}/usuarios/\w+/reservas/recurrentes\?cancelable=true})
+      .with(
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(status: 200, body: [
+        { 'id' => 1, 'deporte' => 'Futbol', 'cancha_id' => 1, 'dia_semana' => 'Lunes', 'hora' => '10:00' },
+        { 'id' => 2, 'deporte' => 'Tenis', 'cancha_id' => 2, 'dia_semana' => 'Martes', 'hora' => '11:00' }
+      ].to_json, headers: { 'Content-Type' => 'application/json' })
+  end
 end
