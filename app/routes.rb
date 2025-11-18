@@ -4,7 +4,6 @@ require "#{File.dirname(__FILE__)}/../lib/conector_api"
 require "#{File.dirname(__FILE__)}/../lib/sistema_cancha"
 require_relative 'controladores/controlador_registracion'
 require_relative 'controladores/controlador_menu'
-require_relative 'controladores/controlador_reservas'
 
 class Routes
   include Routing

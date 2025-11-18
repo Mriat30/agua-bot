@@ -1,10 +1,10 @@
 # app/controladores/controlador_reservas.rb (ACTUALIZADO: Solo Cancelación)
-require_relative 'controlador_base'
-require_relative '../vistas/vista_reservas'
-require_relative '../casos_de_uso/reservas_caso_de_uso'
-require_relative '../parsers/reservas_callback_parser'
+require_relative '../controlador_base'
+require_relative '../../vistas/vista_cancelar_reserva'
+require_relative '../../casos_de_uso/reservas_caso_de_uso'
+require_relative '../../parsers/reservas_callback_parser'
 
-class ControladorReservas < ControladorBase
+class ControladorCancelarReserva < ControladorBase
   include Routing
 
   def initialize(bot, mensaje)
