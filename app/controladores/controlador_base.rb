@@ -2,12 +2,13 @@
 require 'semantic_logger'
 
 class ControladorBase
-  attr_reader :bot, :message
+  attr_reader :bot, :message, :api_url
 
   def initialize(bot, message)
     @bot = bot
     @message = message
     @logger = SemanticLogger[self.class.name]
+    @api_url = ENV['API_URL']
   end
 
   def chat_id

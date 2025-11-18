@@ -11,15 +11,15 @@ class ControladorReservas < ControladorBase
 
   def initialize(bot, mensaje)
     super(bot, mensaje)
-    @caso_de_uso = ReservasCasoDeUso.new(ConectorApi.new(ENV['API_URL'], @logger))
+    @caso_de_uso = ReservasCasoDeUso.new(ConectorApi.new(@api_url, @logger))
   end
 
   def vista
-    @vista ||= VistaReservas.new(@bot, @message)
+    @vista = VistaReservas.new(@bot, @message)
   end
 
   def parser
-    @parser ||= ReservasCallbackParser.new(callback_data)
+    @parser = ReservasCallbackParser.new(callback_data)
   end
 
   # Selección de deporte

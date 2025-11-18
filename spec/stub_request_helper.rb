@@ -341,4 +341,13 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_horarios(api_url, cancha_id, fecha, horarios)
+    stub_request(:get, "#{api_url}/canchas/#{cancha_id}/disponibles?fecha=#{fecha}")
+      .to_return(
+        status: 200,
+        body: { horarios_disponibles: horarios }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end
