@@ -1,10 +1,8 @@
 # app/controladores/controlador_reservas.rb
 require_relative 'controlador_base'
-require_relative '../casos_de_uso/reservas_caso_de_uso'
 require_relative '../vistas/vista_reservas'
+require_relative '../casos_de_uso/reservas_caso_de_uso'
 require_relative '../parsers/reservas_callback_parser'
-require_relative '../../lib/conector_api'
-require 'date'
 
 class ControladorReservas < ControladorBase
   include Routing
@@ -12,53 +10,9 @@ class ControladorReservas < ControladorBase
   def initialize(bot, mensaje)
     super(bot, mensaje)
     @caso_de_uso = ReservasCasoDeUso.new(ConectorApiReservas.new(@api_url, @logger))
+    @vista = VistaReservas.new(bot, mensaje)
   end
 
-  def vista
-    @vista = VistaReservas.new(@bot, @message)
-  end
-
-  def parser
-    @parser = ReservasCallbackParser.new(callback_data)
-  end
-
-  # Selección de deporte
-  on_response_to 'Seleccione el deporte' do |bot, mensaje|
-    controlador = new(bot, mensaje)
-    next unless controlador.parser.empieza_con?('deporte:')
-
-    controlador.mostrar_canchas(controlador.parser.deporte)
-  end
-
-  # Selección de cancha
-  on_response_to 'Seleccione la cancha' do |bot, mensaje|
-    controlador = new(bot, mensaje)
-    next unless controlador.parser.empieza_con?('cancha:')
-
-    controlador.mostrar_dias(controlador.parser.deporte, controlador.parser.cancha_id, offset: 0)
-  end
-
-  # Selección de día
-  on_response_to 'Seleccione el día' do |bot, mensaje|
-    controlador = new(bot, mensaje)
-    next unless controlador.parser.valido?
-
-    if controlador.parser.empieza_con?('dias:')
-      controlador.mostrar_dias(controlador.parser.deporte, controlador.parser.cancha_id, offset: controlador.parser.offset + 5)
-    elsif controlador.parser.empieza_con?('dia:')
-      controlador.mostrar_horarios_opciones(controlador.parser.deporte, controlador.parser.cancha_id, controlador.parser.dia)
-    end
-  end
-
-  # Selección de horario
-  on_response_to 'Seleccione el horario' do |bot, mensaje|
-    controlador = new(bot, mensaje)
-    next unless controlador.parser.empieza_con?('hora:')
-
-    controlador.confirmar_reserva(controlador.parser.deporte, controlador.parser.cancha_id, controlador.parser.dia, controlador.parser.hora, controlador.parser.cancha_id)
-  end
-
-  # Cuando selecciona cancelar una reserva única
   on_response_to '¿Qué reserva deseas cancelar?' do |bot, mensaje|
     controlador = new(bot, mensaje)
     next unless controlador.parser.tipo?('cancelar_reserva_unica')
@@ -66,7 +20,6 @@ class ControladorReservas < ControladorBase
     controlador.mostrar_reservas_cancelables
   end
 
-  # Cuando selecciona la reserva específica a cancelar
   on_response_to 'Tus reservas:' do |bot, mensaje|
     controlador = new(bot, mensaje)
     next unless controlador.parser.empieza_con?('cancelar_reserva:')
@@ -74,62 +27,28 @@ class ControladorReservas < ControladorBase
     controlador.cancelar_reserva(controlador.parser.reserva_id)
   end
 
-  def mostrar_deportes
-    deportes = sistema.deportes_disponibles
-    vista.mostrar_deportes(deportes)
-  end
-
-  def mostrar_dias(deporte, cancha_id, offset: 0)
-    dias = generar_dias(offset)
-    vista.mostrar_dias(dias, deporte, cancha_id, offset)
-  end
-
-  def mostrar_horarios_opciones(deporte, cancha_id, dia)
-    fecha = Date.strptime(dia, '%d-%m-%Y')
-    horarios = sistema.horarios_disponibles_cancha(cancha_id, fecha)
-    vista.mostrar_horarios(horarios, dia, deporte, cancha_id)
-  end
-
-  def confirmar_reserva(deporte, _cancha_id, dia, hora, cancha_id)
-    reserva_exitosa = @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
-
-    if reserva_exitosa
-      vista.mostrar_confirmacion_reserva(deporte, dia, hora, cancha_id)
-    else
-      vista.mostrar_error_reserva
-    end
-  end
-
-  def mostrar_reservas
-    reservas = @caso_de_uso.obtener_reservas_usuario(user_id.to_s)
-    vista.mostrar_reservas(reservas)
-  end
-
-  def mostrar_canchas(deporte)
-    canchas = sistema.canchas_por_deporte(deporte)
-    vista.mostrar_canchas(canchas, deporte)
-  end
-
   def mostrar_opciones_cancelacion
-    vista.mostrar_opciones_cancelacion
+    @vista.mostrar_opciones_cancelacion
   end
 
   def mostrar_reservas_cancelables
     reservas = @caso_de_uso.obtener_reservas_cancelables_por_usuario(user_id.to_s)
-    vista.mostrar_reservas_cancelables(reservas)
+    @vista.mostrar_reservas_cancelables(reservas)
   end
 
   def cancelar_reserva(reserva_id)
     @caso_de_uso.cancelar_reserva(reserva_id, user_id.to_s)
-    vista.mostrar_confirmacion_cancelacion
+    @vista.mostrar_confirmacion_cancelacion
   rescue Reserva::ReservaNoCancelableError
-    vista.mostrar_error_cancelacion('Esta reserva no puede ser cancelada. Por favor intente con otra')
+    @vista.mostrar_error_cancelacion('Esta reserva no puede ser cancelada. Por favor intente con otra')
   end
 
-  private
+  def mostrar_reservas
+    reservas = @caso_de_uso.obtener_reservas_usuario(user_id.to_s)
+    @vista.mostrar_reservas(reservas)
+  end
 
-  def generar_dias(offset)
-    hoy = Date.today
-    (0...5).map { |i| hoy + (i + offset) }
+  def parser
+    @parser ||= ReservasCallbackParser.new(callback_data)
   end
 end
