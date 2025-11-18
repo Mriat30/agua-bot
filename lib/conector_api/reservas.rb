@@ -34,6 +34,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     reservas
   end
 
+  def reservas_recurrentes_cancelables_por_usuario(username); end
+
   def construir_reserva(reserva_data)
     @logger&.debug "Construyendo reserva con datos: #{reserva_data.inspect}"
     fecha_y_hora = parsear_fecha(extraer_fecha_str(reserva_data), reserva_data)

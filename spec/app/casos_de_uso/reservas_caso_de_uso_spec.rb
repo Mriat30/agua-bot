@@ -59,4 +59,19 @@ describe ReservasCasoDeUso do
     resultado = caso_de_uso.cancelar_reserva_recurrente(reserva_recurrente_id, username)
     expect(resultado).to be true
   end
+
+  it 'obtener_reservas_recurrentes_cancelables_por_usuario devuelve las reservas recurrentes que pueden ser canceladas' do
+    conector_api = instance_double('ConectorApiReservas')
+    reservas_recurrente = instance_double('ReservaRecurrente', id: 10, deporte: 'Futbol', cancha_id: '1',
+                                                               dia_de_semana: 'Martes', hora: '10:00')
+
+    allow(conector_api).to receive(:reservas_recurrentes_cancelables_por_usuario)
+      .with(username)
+      .and_return(reservas_recurrente)
+
+    caso_de_uso = described_class.new(conector_api)
+    reservas_cancelables = caso_de_uso.obtener_reservas_recurrentes_cancelables_por_usuario(username)
+
+    expect(reservas_cancelables.id).to eq 10
+  end
 end
