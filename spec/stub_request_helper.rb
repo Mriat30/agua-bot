@@ -404,4 +404,17 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_request_post_reserva_recurrente_falla_conflicto(api_url)
+    stub_request(:post, "#{api_url}/reservas/recurrentes")
+      .with(
+        headers: { 'Content-Type' => 'application/json' },
+        body: hash_including(username: String, deporte: String)
+      )
+      .to_return(
+        status: 409,
+        body: { error: 'El slot ya está ocupado' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

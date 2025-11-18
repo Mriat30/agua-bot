@@ -101,5 +101,14 @@ describe ConectorApi do
 
       expect(resultado['mensaje']).to eq('Reserva recurrente registrada con éxito')
     end
+
+    it 'registrar_reserva_recurrente devuelve false cuando el slot está ocupado' do
+      stub_request_helper.stub_request_post_reserva_recurrente_falla_conflicto(api_url)
+
+      conector_api = described_class.new(api_url)
+      resultado = conector_api.registrar_reserva_recurrente(username, 'Futbol', 'Lunes', '10:00', 1)
+
+      expect(resultado).to be_falsey
+    end
   end
 end

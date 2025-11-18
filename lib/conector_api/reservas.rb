@@ -188,7 +188,13 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   end
 
   def procesar_respuesta_registrar_reserva_recurrente(respuesta)
-    @logger&.info 'Reserva recurrente registrada exitosamente'
-    JSON.parse(respuesta.body)
+    case respuesta.status
+    when 201
+      @logger&.info 'Reserva recurrente registrada exitosamente'
+      JSON.parse(respuesta.body)
+    when 409
+      @logger&.warn 'Conflicto al registrar reserva recurrente: slot ocupado'
+      false
+    end
   end
 end
