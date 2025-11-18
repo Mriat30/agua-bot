@@ -33,6 +33,15 @@ class VistaCrearReserva < VistaBase
     mandar_mensaje('Seleccione el día', reply_markup: markup)
   end
 
+  def mostrar_dias_semana(dias_semana, deporte, cancha_id)
+    opciones = dias_semana.map do |dia|
+      [crear_boton(dia, "dia_semana:#{deporte}:#{cancha_id}:#{dia}")]
+    end
+
+    markup = crear_teclado(opciones)
+    mandar_mensaje('Seleccione el día de la semana', reply_markup: markup)
+  end
+
   def mostrar_horarios(horarios, dia, deporte, cancha_id)
     if horarios.empty?
       opciones = [[crear_boton('No hay horarios disponibles', 'no_disponible')]]
