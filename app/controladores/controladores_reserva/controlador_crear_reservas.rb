@@ -2,6 +2,7 @@
 require_relative '../controlador_base'
 require_relative '../../vistas/vista_crear_reserva'
 require_relative '../../casos_de_uso/reservas_caso_de_uso'
+require_relative '../../casos_de_uso/sistema_deportes'
 require_relative '../../parsers/reservas_callback_parser'
 require 'date'
 
