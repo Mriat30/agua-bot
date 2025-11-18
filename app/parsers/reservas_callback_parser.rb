@@ -16,7 +16,7 @@ class ReservasCallbackParser
   end
 
   def cancha_id
-    @parts[2]
+    @parts[2]&.to_i
   end
 
   def dia
@@ -28,13 +28,15 @@ class ReservasCallbackParser
   end
 
   def hora
+    # Para reservas recurrentes: "hora_rec:Futbol:1:Lunes:10:00"
+    # Para reservas únicas: "hora:Futbol:1:01-01-2024:10:00"
     return nil unless @parts[4] && @parts[5]
 
     "#{@parts[4]}:#{@parts[5]}"
   end
 
   def reserva_id
-    @parts[1]
+    @parts[1]&.to_i
   end
 
   def valido?
@@ -49,11 +51,16 @@ class ReservasCallbackParser
     raw_data.start_with?(prefix)
   end
 
+  def recurrente?
+    tipo&.end_with?('_rec')
+  end
+
   def to_h
     {
       raw: raw_data,
       tipo:,
-      parts: @parts
+      parts: @parts,
+      recurrente: recurrente?
     }
   end
 end
