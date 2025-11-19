@@ -2,7 +2,7 @@ require 'spec_helper'
 require 'webmock/rspec'
 require_relative 'bot_client_spec'
 
-describe 'US 1.1.2: Errores en Registración' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+describe 'US 1.1.1: Errores en Registración' do # rubocop:disable RSpec/MultipleMemoizedHelpers
   let(:user_id) { '141733544' }
   let(:token) { 'fake_token' }
   let(:api_url) { ENV['API_URL'] || 'http://fake_url.com' }
