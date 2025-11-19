@@ -118,8 +118,9 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   end
 
   def reservas_recurrentes_usuario(username)
-    url = "#{@api_url}/usuarios/#{username}/reservas?recurrente=true"
+    url = "#{@api_url}/usuarios/#{username}/reservas?recurrente=true&cancelable=false"
     respuesta = hacer_request_reservas(url)
+    puts "Respuesta reservas recurrentes usuario: #{respuesta.status} - #{respuesta.body}"
     @logger&.info "respuesta reservas recurrentes usuario: #{respuesta.status} - #{respuesta.body}"
 
     if respuesta.status == 200

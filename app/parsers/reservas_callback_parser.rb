@@ -57,7 +57,6 @@ class ReservasCallbackParser
   end
 
   def tipo?(expected_type)
-    puts "Comparando tipo '#{tipo}' con esperado '#{expected_type}'"
     tipo == expected_type
   end
 
