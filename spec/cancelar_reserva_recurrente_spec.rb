@@ -22,9 +22,10 @@ describe 'Cancelar reserva recurrente' do
   def entonces_obtengo_menu_principal(token)
     json_keyboard = {
       inline_keyboard: [
-        [{ text: 'Reservar', callback_data: 'reservar' }],
+        [{ text: 'Reservar turno único', callback_data: 'reservar_unica' }],
         [{ text: 'Mis reservas', callback_data: 'mis_reservas' }],
-        [{ text: 'Cancelar reserva', callback_data: 'ir_a_cancelar' }]
+        [{ text: 'Cancelar reserva', callback_data: 'cancelar_reserva' }],
+        [{ text: 'Reservar turno recurrente', callback_data: 'reservar_recurrente' }]
       ]
     }.to_json
 
@@ -45,13 +46,13 @@ describe 'Cancelar reserva recurrente' do
     expect(
       a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
         .with(body: hash_including(
-          'text' => '¿Qué tipo de reserva querés cancelar?',
+          'text' => '¿Qué reserva deseas cancelar?',
           'reply_markup' => json_keyboard
         ))
     ).to have_been_made.at_least_once
   end
 
-  def crear_reserva_cancelable(id, _dia_de_la_semana, deporte = 'Futbol', hora = '18:00', cancha_id = 'Cancha 1')
+  def crear_reserva_cancelable(id, dia_de_la_semana, deporte = 'Futbol', hora = '18:00', cancha_id = 'Cancha 1')
     {
       'id' => id,
       'username' => user_id,
@@ -84,18 +85,19 @@ describe 'Cancelar reserva recurrente' do
     entonces_obtengo_menu_principal(token)
     app.run_once
 
-    when_i_send_keyboard_updates(token, 'Menú', 'ir_a_cancelar')
-    entonces_obtengo_submenu_tipo_cancelacion(token)
+    when_i_send_keyboard_updates(token, 'Menú', 'cancelar_reserva')
     app.run_once
+
+    entonces_obtengo_submenu_tipo_cancelacion(token)
   end
 
   def seleccionar_cancelar_recurrente(token)
-    texto_submenu = '¿Qué tipo de reserva querés cancelar?'
+    texto_submenu = '¿Qué reserva deseas cancelar?'
     when_i_send_keyboard_updates(token, texto_submenu, 'cancelar_reserva_recurrente')
     app.run_once
   end
 
-  def cancelar_reserva_especifica(token, reserva_id)
+  def cancelar_reserva_especifica_recurrente(token, reserva_id)
     when_i_send_keyboard_updates(token, 'Tus reservas:', "cancelar_reserva:#{reserva_id}")
     app.run_once
   end
@@ -113,17 +115,23 @@ describe 'Cancelar reserva recurrente' do
     end
   end
 
+  def verificar_llamado_api_cancelar_recurrente(reserva_id, user_id)
+    expect(
+      a_request(:patch, "#{api_url}/reservas/recurrentes/#{reserva_id}/cancelar")
+      .with(body: hash_including('user_id' => user_id))
+    ).to have_been_made.once
+  end
+
   xit 'bCSRR1 - cancelar una reserva recurrente muestra las reservas recurrentes y confirma la cancelación' do
-    reserva1 = crear_reserva_cancelable(1, 'Lunes', 'Futbol', '18:00')
-    reserva2 = crear_reserva_cancelable(2, 'Miércoles', 'Tennis', '10:00')
-    stub_reservas_recurrentes_usuario([reserva1, reserva2])
-    stub_helper.stub_request_patch_cancelar_reserva_exito(1, user_id)
+    stub_helper.stub_request_get_reservas_recurrentes_cancelables_exito(api_url, user_id)
+    stub_helper.stub_request_patch_cancelar_reserva_recurrente_exito(api_url, 1, user_id)
+
     navegar_hasta_submenu_cancelar(token)
     seleccionar_cancelar_recurrente(token)
-
     verificar_mensaje_telegram(token, /Tus reservas recurrentes:/)
-    cancelar_reserva_especifica(token, 1)
+    cancelar_reserva_especifica_recurrente(token, 1)
 
     verificar_mensaje_telegram(token, /✅ La reserva recurrente ha sido cancelada exitosamente./)
+    verificar_llamado_api_cancelar_recurrente(1, user_id)
   end
 end

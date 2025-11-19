@@ -373,9 +373,10 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
     stub_request(:patch, "#{api_url}/reservas/#{id_reserva}")
       .with(
         query: { 'recurrente' => 'true' },
-        body: { username:, estado: 'cancelada' }.to_json
+        body: { username:, estado: 'cancelada' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
       )
-      .to_return(status: 200, body: { estado: 'cancelada' }.to_json)
+      .to_return(status: 200, body: { estado: 'cancelada' }.to_json, headers: { 'Content-Type' => 'application/json' })
   end
 
   def stub_request_post_reserva_recurrente_exito(api_url, params)
@@ -424,7 +425,6 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         query: { 'cancelable' => 'true', 'recurrente' => 'true' },
         headers: {
           'Accept' => '*/*',
-          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
           'Content-Type' => 'application/json',
           'User-Agent' => 'Faraday v2.7.4'
         }

@@ -20,6 +20,7 @@ class ControladorCancelarReserva < ControladorBase
   on_response_to '¿Qué reserva deseas cancelar?' do |bot, mensaje|
     controlador = new(bot, mensaje)
     controlador.mostrar_reservas_cancelables if controlador.parser.tipo?('cancelar_reserva_unica')
+    controlador.mostrar_reservas_recurrentes_cancelables if controlador.parser.tipo?('cancelar_reserva_recurrente')
   end
 
   on_response_to 'Tus reservas:' do |bot, mensaje|
@@ -27,6 +28,23 @@ class ControladorCancelarReserva < ControladorBase
     next unless controlador.parser.empieza_con?('cancelar_reserva:')
 
     controlador.cancelar_reserva(controlador.parser.reserva_id)
+  end
+
+  on_response_to 'Tus reservas recurrentes:' do |bot, mensaje|
+    controlador = new(bot, mensaje)
+    next unless controlador.parser.empieza_con?('cancelar_recurrente:')
+
+    controlador.cancelar_reserva_recurrente(controlador.parser.reserva_id)
+  end
+
+  def mostrar_reservas_recurrentes_cancelables
+    reservas = @caso_de_uso.obtener_reservas_recurrentes_cancelables_por_usuario(user_id.to_s)
+    @vista.mostrar_reservas_recurrentes_cancelables(reservas)
+  end
+
+  def cancelar_reserva_recurrente(reserva_recurrente_id)
+    @caso_de_uso.cancelar_reserva_recurrente(reserva_recurrente_id, user_id.to_s)
+    @vista.mostrar_confirmacion_cancelacion_recurrente
   end
 
   def mostrar_opciones_cancelacion

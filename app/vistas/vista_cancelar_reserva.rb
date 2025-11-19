@@ -4,10 +4,34 @@ require 'time'
 class VistaReservas < VistaBase
   def mostrar_opciones_cancelacion
     opciones = [
-      [crear_boton('Cancelar reserva única', 'cancelar_reserva_unica')]
+      [crear_boton('Cancelar reserva única', 'cancelar_reserva_unica')],
+      [crear_boton('Cancelar reserva recurrente', 'cancelar_reserva_recurrente')]
     ]
     markup = crear_teclado(opciones)
     mandar_mensaje('¿Qué reserva deseas cancelar?', reply_markup: markup)
+  end
+
+  def mostrar_confirmacion_cancelacion
+    mandar_mensaje('✅ Reserva cancelada con éxito')
+  end
+
+  def mostrar_confirmacion_cancelacion_recurrente
+    mandar_mensaje('✅ La reserva recurrente ha sido cancelada exitosamente.')
+  end
+
+  def mostrar_reservas_recurrentes_cancelables(reservas)
+    return mostrar_reservas_recurrentes_cancelables_vacias if reservas.nil? || reservas.empty?
+
+    opciones = Array(reservas).map do |reserva|
+      [crear_boton(texto_boton_para_reserva_recurrente(reserva), callback_data_para_reserva_recurrente(reserva))]
+    end
+
+    markup = crear_teclado(opciones)
+    mandar_mensaje('Tus reservas recurrentes:', reply_markup: markup)
+  end
+
+  def mostrar_reservas_recurrentes_cancelables_vacias
+    mandar_mensaje('No tenés reservas recurrentes cancelables 💤')
   end
 
   def mostrar_reservas_cancelables(reservas)
@@ -20,10 +44,6 @@ class VistaReservas < VistaBase
 
   def mostrar_reservas_cancelables_vacias
     mandar_mensaje('No tenés reservas cancelables 💤')
-  end
-
-  def mostrar_confirmacion_cancelacion
-    mandar_mensaje('✅ Reserva cancelada con éxito')
   end
 
   def mostrar_error_cancelacion(mensaje)
@@ -40,7 +60,15 @@ class VistaReservas < VistaBase
     "#{reserva.deporte} - #{reserva.cancha_id} - #{fecha_formateada} #{hora_formateada}".strip
   end
 
+  def texto_boton_para_reserva_recurrente(reserva)
+    "#{reserva.deporte} - #{reserva.cancha_id} - #{reserva.dia_semana} #{reserva.hora}".strip
+  end
+
   def callback_data_para_reserva(reserva)
     "cancelar_reserva:#{reserva.id}"
+  end
+
+  def callback_data_para_reserva_recurrente(reserva)
+    "cancelar_recurrente:#{reserva.id}"
   end
 end

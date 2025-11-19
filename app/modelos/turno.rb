@@ -5,4 +5,8 @@ class Turno
     @hora = hora
     @dia = dia
   end
+
+  def dia_semana
+    @dia
+  end
 end
