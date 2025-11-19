@@ -2,7 +2,7 @@ require 'spec_helper'
 require 'webmock/rspec'
 require_relative 'bot_client_spec'
 
-describe 'Aceptación: Errores en Registración' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+describe 'US 1.1.2: Errores en Registración' do # rubocop:disable RSpec/MultipleMemoizedHelpers
   let(:user_id) { '141733544' }
   let(:token) { 'fake_token' }
   let(:api_url) { ENV['API_URL'] || 'http://fake_url.com' }
@@ -108,5 +108,17 @@ describe 'Aceptación: Errores en Registración' do # rubocop:disable RSpec/Mult
     ingresar_nombre(nombre_valido)
 
     verificar_mensaje_bot(/Internal Server Error/i)
+  end
+
+  it 'REG06 - Falta un campo requerido: muestra error y reinicia el registro' do
+    stub_request(:post, "#{api_url}/usuarios")
+      .to_return(status: 400, body: { mensaje: 'Email requerido' }.to_json, headers: { 'Content-Type' => 'application/json' })
+
+    iniciar_flujo_registro
+    ingresar_email(email_valido)
+    ingresar_nombre(nombre_valido)
+
+    verificar_mensaje_bot('❌ Todos los campos son requeridos. Intentemos de nuevo.')
+    verificar_mensaje_bot('Decime tu email:')
   end
 end
