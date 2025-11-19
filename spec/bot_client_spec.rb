@@ -120,14 +120,30 @@ def entonces_obtengo_boton_reservar(token)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def actualizar_callbacks_a_formato_nuevo(callbacks_antiguos)
+  # Mapeo de callbacks antiguos a nuevos
+  mapping = {
+    /^deporte:(.+)$/ => 'deporte:unica:\1',
+    /^cancha:(.+):(\d+)$/ => 'cancha:unica:\1:\2',
+    /^dia:(.+):(\d+):(.+)$/ => 'dia:unica:\1:\2:\3',
+    /^hora:(.+):(\d+):(.+):(.+)$/ => 'hora:unica:\1:\2:\3:\4'
+  }
+
+  callbacks_antiguos.each do |old_pattern, new_pattern|
+    old_pattern.match(mapping.keys.first) do |match|
+      return new_pattern % match.captures
+    end
+  end
+end
+
 def then_i_get_sport_selection_keyboard(token)
   body = { "ok": true, "result": { "message_id": 99 } }
-  # Usamos el body exacto del error de WebMock para asegurar el match
+  # Actualizado al nuevo formato con tipo_reserva
   reply_markup = {
     inline_keyboard: [
-      [{ 'text' => 'Futbol',  'callback_data' => 'deporte:Futbol' }],
-      [{ 'text' => 'Basquet', 'callback_data' => 'deporte:Basquet' }],
-      [{ 'text' => 'Tennis',  'callback_data' => 'deporte:Tennis' }]
+      [{ 'text' => 'Futbol',  'callback_data' => 'deporte:unica:Futbol' }],
+      [{ 'text' => 'Basquet', 'callback_data' => 'deporte:unica:Basquet' }],
+      [{ 'text' => 'Tennis',  'callback_data' => 'deporte:unica:Tennis' }]
     ]
   }.to_json
 
@@ -190,20 +206,20 @@ describe 'BotClient' do
       app.run_once
 
       # 3. Seleccionar deporte → pide cancha
-      when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
+      when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:unica:Futbol')
       app.run_once
 
       # 4. Seleccionar cancha → pide día
-      when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:1')
+      when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:unica:Futbol:1')
       app.run_once
 
       # 5. Seleccionar día → pide horario
       first_day = Date.today.strftime('%d-%m-%Y')
-      when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:1:#{first_day}")
+      when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:unica:Futbol:1:#{first_day}")
       app.run_once
 
       # 6. Seleccionar horario → confirma reserva
-      when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:1:#{first_day}:18:00")
+      when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:unica:Futbol:1:#{first_day}:18:00")
       app.run_once
 
       expect(
@@ -248,20 +264,20 @@ describe 'BotClient' do
     app.run_once
 
     # 3. Seleccionar deporte → pide cancha
-    when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:Futbol')
+    when_i_send_keyboard_updates(token, 'Seleccione el deporte', 'deporte:unica:Futbol')
     app.run_once
 
     # 4. Seleccionar cancha → pide día
-    when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:Futbol:1')
+    when_i_send_keyboard_updates(token, 'Seleccione la cancha', 'cancha:unica:Futbol:1')
     app.run_once
 
     # 5. Seleccionar día → pide horario
     first_day = Date.today.strftime('%d-%m-%Y')
-    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:Futbol:1:#{first_day}")
+    when_i_send_keyboard_updates(token, 'Seleccione el día', "dia:unica:Futbol:1:#{first_day}")
     app.run_once
 
     # 6. Seleccionar horario → confirma reserva (debería fallar y notificar)
-    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:Futbol:1:#{first_day}:18:00")
+    when_i_send_keyboard_updates(token, 'Seleccione el horario', "hora:unica:Futbol:1:#{first_day}:18:00")
     app.run_once
 
     expect(

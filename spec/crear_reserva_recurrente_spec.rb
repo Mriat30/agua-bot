@@ -13,6 +13,7 @@ describe 'Crear reserva recurrente' do
     stub_helper.stub_request_telegram_llamadas_genericas
 
     stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
+    stub_helper.stub_horarios_disponibles_cancha_recurrente('1', 'Lunes', ['09:00', '10:00', '11:00'])
 
     dado_que_estoy_registrado(token)
   end
@@ -52,17 +53,20 @@ describe 'Crear reserva recurrente' do
     entonces_obtengo_menu_con_reserva_recurrente(token)
 
     elegir_menu(token, 'reservar_recurrente')
-    elegir(token, 'Seleccione el deporte', 'Futbol')
-    elegir(token, 'Seleccione la cancha', 'cancha:1')
-    elegir(token, 'Seleccione el día', 'dia:Lunes')
+    # Formato nuevo: deporte:recurrente:Futbol
+    elegir(token, 'Seleccione el deporte', 'deporte:recurrente:Futbol')
+    # Formato nuevo: cancha:recurrente:Futbol:1
+    elegir(token, 'Seleccione la cancha', 'cancha:recurrente:Futbol:1')
+    # Formato nuevo: dia_semana:recurrente:Futbol:1:Lunes
+    elegir(token, 'Seleccione el día de la semana', 'dia_semana:recurrente:Futbol:1:Lunes')
   end
 
   def navegar_hasta_dia_para_recurrente
     iniciar_conversacion(token)
     entonces_obtengo_menu_con_reserva_recurrente(token)
     elegir_menu(token, 'reservar_recurrente')
-    elegir(token, 'Seleccione el deporte', 'Futbol')
-    elegir(token, 'Seleccione la cancha', 'cancha:1')
+    elegir(token, 'Seleccione el deporte', 'deporte:recurrente:Futbol')
+    elegir(token, 'Seleccione la cancha', 'cancha:recurrente:Futbol:1')
   end
 
   def intentar_crear_recurrente(token, dia:, hora:)
@@ -70,10 +74,10 @@ describe 'Crear reserva recurrente' do
     entonces_obtengo_menu_con_reserva_recurrente(token)
 
     elegir_menu(token, 'reservar_recurrente')
-    elegir(token, 'Seleccione el deporte', 'Futbol')
-    elegir(token, 'Seleccione la cancha', 'cancha:1')
-    elegir(token, 'Seleccione el día', "dia:#{dia}")
-    elegir(token, 'Seleccione la hora', "hora:#{hora}")
+    elegir(token, 'Seleccione el deporte', 'deporte:recurrente:Futbol')
+    elegir(token, 'Seleccione la cancha', 'cancha:recurrente:Futbol:1')
+    elegir(token, 'Seleccione el día de la semana', "dia_semana:recurrente:Futbol:1:#{dia}")
+    elegir(token, 'Seleccione el horario', "hora:recurrente:Futbol:1:#{dia}:#{hora}")
   end
 
   def entonces_obtengo_menu_con_reserva_recurrente(token)
@@ -84,7 +88,7 @@ describe 'Crear reserva recurrente' do
         body: hash_including(
           'chat_id' => user_id,
           'text' => 'Menú',
-          'reply_markup' => /Reservar recurrente/
+          'reply_markup' => /Reservar turno recurrente/
         )
       )
       .to_return(status: 200, body: body.to_json)
@@ -100,27 +104,31 @@ describe 'Crear reserva recurrente' do
   # TESTS
   # =========================
 
-  xit 'RRC1 - Crear una reserva recurrente correctamente' do
+  it 'RRC1 - Crear una reserva recurrente correctamente' do
     stub_helper.stub_request_post_reserva_recurrente_exito(api_url, {
-                                                             username: user_id, deporte: 'Futbol', cancha_id: 1, dia: 'Lunes', hora: '10:00'
+                                                             username: user_id,
+                                                             deporte: 'Futbol',
+                                                             cancha_id: 1,
+                                                             dia_semana: 'Lunes',
+                                                             hora: '10:00'
                                                            })
 
     navegar_hasta_crear_recurrente(token)
 
-    # Selecciono la hora final
-    elegir(token, 'Seleccione la hora', 'hora:10:00')
+    # Selecciono la hora final - formato nuevo: hora:recurrente:Futbol:1:Lunes:10:00
+    elegir(token, 'Seleccione el horario', 'hora:recurrente:Futbol:1:Lunes:10:00')
 
-    verificar_mensaje_telegram(token, /Reserva recurrente creada con éxito/i)
+    verificar_mensaje_telegram(token, /Reserva recurrente realizada/i)
   end
 
   xit 'RRC2 - El turno ocupado por una recurrente no debe mostrarse' do
     recurrente = crear_reserva_recurrente(id: 1, dia: 'Lunes', hora: '10:00')
 
     stub_helper.stub_request_get_reservas_recurrentes_usuario_exito(user_id, [recurrente])
-    stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['09:00', '10:00', '11:00'])
+    stub_helper.stub_horarios_disponibles_cancha_recurrente('1', 'Lunes', ['09:00', '11:00'])
 
     navegar_hasta_dia_para_recurrente
-    elegir(token, 'Seleccione el día', 'dia:Lunes')
+    elegir(token, 'Seleccione el día de la semana', 'dia_semana:recurrente:Futbol:1:Lunes')
 
     expect(
       a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
@@ -132,7 +140,7 @@ describe 'Crear reserva recurrente' do
     existente = crear_reserva_recurrente(id: 99, dia: 'Lunes', hora: '10:00')
 
     stub_helper.stub_request_get_reservas_recurrentes_usuario_exito(user_id, [existente])
-    stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['09:00', '10:00', '11:00'])
+    stub_helper.stub_horarios_disponibles_cancha_recurrente('1', 'Lunes', ['09:00', '10:00', '11:00'])
 
     intentar_crear_recurrente(token, dia: 'Lunes', hora: '10:00')
 
@@ -143,7 +151,7 @@ describe 'Crear reserva recurrente' do
     existente = crear_reserva_recurrente(id: 42, dia: 'Lunes', hora: '10:00')
 
     stub_helper.stub_request_get_reservas_recurrentes_usuario_exito(user_id, [existente])
-    stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['10:00'])
+    stub_helper.stub_horarios_disponibles_cancha_recurrente('1', 'Lunes', ['10:00'])
 
     intentar_crear_recurrente(token, dia: 'Lunes', hora: '10:00')
 

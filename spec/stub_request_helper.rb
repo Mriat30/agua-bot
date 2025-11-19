@@ -373,8 +373,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
     stub_request(:patch, "#{api_url}/reservas/#{id_reserva}")
       .with(
         query: { 'recurrente' => 'true' },
-        body: { username:, estado: 'cancelada' }.to_json,
-        headers: { 'Content-Type' => 'application/json' }
+        body: { username:, estado: 'cancelada' }.to_json
       )
       .to_return(status: 200, body: { estado: 'cancelada' }.to_json, headers: { 'Content-Type' => 'application/json' })
   end
@@ -419,12 +418,50 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       )
   end
 
+  # Agregar estos métodos a la clase StubRequestHelper en stub_request_helper.rb
+
+  def stub_horarios_disponibles_cancha_recurrente(cancha_id, dia_semana, horarios = ['09:00', '10:00', '11:00'])
+    stub_request(:get, "#{@api_url}/canchas/#{cancha_id}/disponibles_recurrentes")
+      .with(
+        query: { 'dia_semana' => dia_semana },
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: { horarios_disponibles: horarios }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_request_get_reservas_recurrentes_usuario_exito(username, reservas = [])
+    stub_request(:get, "#{@api_url}/usuarios/#{username}/reservas/recurrentes?cancelable=true")
+      .with(
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: reservas.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
   def stub_request_get_reservas_recurrentes_cancelables_exito(api_url, _username)
     stub_request(:get, %r{#{Regexp.escape(api_url)}/usuarios/\w+/reservas})
       .with(
         query: { 'cancelable' => 'true', 'recurrente' => 'true' },
         headers: {
           'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
           'Content-Type' => 'application/json',
           'User-Agent' => 'Faraday v2.7.4'
         }

@@ -63,9 +63,9 @@ class ConectorApiDeportes
   end
 
   def horarios_disponibles_cancha_recurrente(cancha_id, dia)
-    respuesta = Faraday.get("#{@api_url}/canchas/#{cancha_id}/disponibles/recurrente") do |req|
+    respuesta = Faraday.get("#{@api_url}/canchas/#{cancha_id}/disponibles_recurrentes") do |req|
       req.headers['Content-Type'] = 'application/json'
-      req.params['dia'] = dia
+      req.params['dia_semana'] = dia
     end
     return [] unless respuesta.status == 200
 
