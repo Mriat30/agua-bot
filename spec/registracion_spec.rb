@@ -84,7 +84,6 @@ describe 'Aceptación: Errores en Registración' do # rubocop:disable RSpec/Mult
     ingresar_email(email_invalido)
     ingresar_nombre(nombre_valido)
 
-    # Then
     verificar_mensaje_bot('❌ El formato del email es inválido. Por favor, ingresá un email válido.')
     verificar_mensaje_bot('Decime tu email:')
   end

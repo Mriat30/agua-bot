@@ -40,5 +40,18 @@ describe ConectorApiUsuarios do
         described_class.new(api_url).registrar_usuario('mail_malo', nombre, username)
       end.to raise_error(ErroresUsuarios::EmailFormatoInvalidoError)
     end
+
+    it 'lanza NombreSoloLetrasYEspaciosError cuando el nombre tiene caracteres inválidos' do
+      stub_request(:post, "#{api_url}/usuarios")
+        .to_return(
+          status: 400,
+          body: { mensaje: 'El nombre solo permite letras y espacios' }.to_json,
+          headers:
+        )
+
+      expect do
+        described_class.new(api_url).registrar_usuario(mail, 'Juan123', username)
+      end.to raise_error(ErroresUsuarios::NombreSoloLetrasYEspaciosError)
+    end
   end
 end
