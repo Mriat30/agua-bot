@@ -344,17 +344,14 @@ describe 'BotClient' do
     ENV['API_URL'] = api_url
 
     stub_helper = StubRequestHelper.new(api_url)
-    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
-
     entonces_obtengo_boton_reservar(token)
     dado_que_estoy_registrado(token)
+    stub_helper.stub_request_get_usuario_registrado_exito('141733544')
 
     cuando_envio_texto(token, 'Hola')
     app = BotClient.new(token)
 
-    app.run_once # se intenta enviar el Menú
-
-    # Asegurar que se haya hecho la llamada al menú.
+    app.run_once
     expect(
       a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
         .with(body: hash_including('text' => 'Menú'))

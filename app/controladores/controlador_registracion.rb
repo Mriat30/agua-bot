@@ -14,7 +14,7 @@ class ControladorRegistracion < ControladorBase
 
   on_response_to 'Decime tu email:' do |bot, mensaje|
     new(bot, mensaje).procesar_mail(mensaje.text)
-    controlador.procesar_mail(mensaje.text)
+    # Nota: Eliminé la linea duplicada 'controlador.procesar_mail' que tenías en el original
   end
 
   on_response_to 'Decime tu nombre:' do |bot, mensaje|
@@ -33,22 +33,10 @@ class ControladorRegistracion < ControladorBase
       end
     end
 
-    def usuarios_registrados
-      @usuarios_registrados ||= {}
-    end
-
     def registrado?(user_id)
-      return true if usuarios_registrados[user_id]
-
-      if sistema.usuario_registrado?(user_id.to_s)
-        marcar_registrado(user_id)
-        return true
-      end
+      sistema.usuario_registrado?(user_id.to_s)
+    rescue StandardError
       false
-    end
-
-    def marcar_registrado(user_id)
-      usuarios_registrados[user_id] = true
     end
 
     def pending_for(user_id)
@@ -110,7 +98,6 @@ class ControladorRegistracion < ControladorBase
   def registrar_usuario_y_notificar(nombre, email)
     self.class.sistema.registrar(nombre, email, user_id.to_s)
     vista.mostrar_registro_exitoso
-    self.class.marcar_registrado(user_id)
   rescue StandardError => e
     manejar_error_registro(e, email)
   end
