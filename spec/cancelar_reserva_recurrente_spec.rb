@@ -98,7 +98,7 @@ describe 'Cancelar reserva recurrente' do
   end
 
   def cancelar_reserva_especifica_recurrente(token, reserva_id)
-    when_i_send_keyboard_updates(token, 'Tus reservas:', "cancelar_reserva:#{reserva_id}")
+    when_i_send_keyboard_updates(token, 'Tus reservas recurrentes:', "cancelar_recurrente:#{reserva_id}")
     app.run_once
   end
 
@@ -117,12 +117,15 @@ describe 'Cancelar reserva recurrente' do
 
   def verificar_llamado_api_cancelar_recurrente(reserva_id, user_id)
     expect(
-      a_request(:patch, "#{api_url}/reservas/recurrentes/#{reserva_id}/cancelar")
-      .with(body: hash_including('user_id' => user_id))
+      a_request(:patch, "#{api_url}/reservas/#{reserva_id}")
+      .with(
+        query: { 'recurrente' => 'true' },
+        body: hash_including('username' => user_id, 'estado' => 'cancelada')
+      )
     ).to have_been_made.once
   end
 
-  xit 'bCSRR1 - cancelar una reserva recurrente muestra las reservas recurrentes y confirma la cancelación' do
+  it 'bCSRR1 - cancelar una reserva recurrente muestra las reservas recurrentes y confirma la cancelación' do
     stub_helper.stub_request_get_reservas_recurrentes_cancelables_exito(api_url, user_id)
     stub_helper.stub_request_patch_cancelar_reserva_recurrente_exito(api_url, 1, user_id)
 

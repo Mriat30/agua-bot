@@ -92,7 +92,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   def cancelar_reserva(reserva_id, username)
     @logger&.info "Cancelando reserva #{reserva_id} para usuario #{username}"
-    respuesta = enviar_solicitud_cancelacion(reserva_id, username)
+    respuesta = enviar_solicitud_cancelacion(reserva_id, username, recurrente: false)
     procesar_respuesta_cancelacion(respuesta, reserva_id)
   rescue Faraday::Error => e
     @logger&.error "Error de conexión al cancelar reserva #{reserva_id}: #{e.message}"
@@ -101,12 +101,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   def cancelar_reserva_recurrente(reserva_recurrente_id, username)
     @logger&.info "Cancelando reserva recurrente #{reserva_recurrente_id} para usuario #{username}"
-    respuesta = Faraday.patch("#{@api_url}/reservas/#{reserva_recurrente_id}") do |req|
-      req.headers['Content-Type'] = 'application/json'
-      req.body = { username:, estado: 'cancelada' }.to_json
-      req.params['recurrente'] = 'true'
-    end
-    procesar_respuesta_cancelacion(respuesta, reserva_recurrente_id)
+    respuesta = enviar_solicitud_cancelacion(reserva_recurrente_id, username, recurrente: true)
+    respuesta.status == 200
   end
 
   def registrar_reserva_recurrente(username, deporte, dia_semana, hora, cancha_id)
@@ -193,8 +189,11 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     end
   end
 
-  def enviar_solicitud_cancelacion(reserva_id, username)
-    Faraday.patch("#{@api_url}/reservas/#{reserva_id}") do |req|
+  def enviar_solicitud_cancelacion(reserva_id, username, recurrente: false)
+    url = "#{@api_url}/reservas/#{reserva_id}"
+    url += '?recurrente=true' if recurrente
+
+    Faraday.patch(url) do |req|
       req.headers['Content-Type'] = 'application/json'
       req.body = { username:, estado: 'cancelada' }.to_json
     end

@@ -1,4 +1,3 @@
-# app/controladores/controlador_reservas.rb (ACTUALIZADO: Solo Cancelación)
 require_relative '../controlador_base'
 require_relative '../../vistas/vista_cancelar_reserva'
 require_relative '../../casos_de_uso/reservas_caso_de_uso'
@@ -45,6 +44,8 @@ class ControladorCancelarReserva < ControladorBase
   def cancelar_reserva_recurrente(reserva_recurrente_id)
     @caso_de_uso.cancelar_reserva_recurrente(reserva_recurrente_id, user_id.to_s)
     @vista.mostrar_confirmacion_cancelacion_recurrente
+  rescue Reserva::ReservaNoCancelableError
+    @vista.mostrar_error_cancelacion('Esta reserva recurrente no puede ser cancelada. Por favor intente con otra')
   end
 
   def mostrar_opciones_cancelacion
