@@ -11,6 +11,7 @@ describe 'Aceptación: Errores en Registración' do # rubocop:disable RSpec/Mult
   let(:email_valido) { 'juan@test.com' }
   let(:email_invalido) { 'juan_at_test.com' }
   let(:nombre_valido) { 'Juan Perez' }
+  let(:nombre_invalido) { 'Juan123' }
 
   before(:each) do
     ControladorRegistracion.clear_pending(user_id)
@@ -86,5 +87,16 @@ describe 'Aceptación: Errores en Registración' do # rubocop:disable RSpec/Mult
 
     verificar_mensaje_bot('❌ El formato del email es inválido. Por favor, ingresá un email válido.')
     verificar_mensaje_bot('Decime tu email:')
+  end
+
+  it 'REG04 - El nombre tiene caracteres inválidos: muestra error y vuelve a pedir nombre' do
+    stub_helper.stub_registro_usuario_falla_nombre_invalido(email_valido, nombre_invalido, user_id.to_s)
+
+    iniciar_flujo_registro
+    ingresar_email(email_valido)
+    ingresar_nombre(nombre_invalido)
+
+    verificar_mensaje_bot('❌ El nombre solo puede contener letras y espacios.')
+    verificar_mensaje_bot('Decime tu nombre:')
   end
 end

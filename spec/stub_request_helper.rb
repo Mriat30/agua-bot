@@ -563,4 +563,14 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_registro_usuario_falla_nombre_invalido(_email, nombre, _username)
+    stub_request(:post, "#{@api_url}/usuarios")
+      .with(body: hash_including('nombre' => nombre))
+      .to_return(
+        status: 400,
+        body: { mensaje: 'El nombre solo permite letras y espacios' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end
