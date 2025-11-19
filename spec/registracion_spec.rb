@@ -99,4 +99,14 @@ describe 'Aceptación: Errores en Registración' do # rubocop:disable RSpec/Mult
     verificar_mensaje_bot('❌ El nombre solo puede contener letras y espacios.')
     verificar_mensaje_bot('Decime tu nombre:')
   end
+
+  it 'REG05 - Error del servidor (500): Muestra mensaje de error genérico' do
+    stub_helper.stub_registro_usuario_error_servidor
+
+    iniciar_flujo_registro
+    ingresar_email(email_valido)
+    ingresar_nombre(nombre_valido)
+
+    verificar_mensaje_bot(/Internal Server Error/i)
+  end
 end

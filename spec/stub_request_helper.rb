@@ -573,4 +573,13 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_registro_usuario_error_servidor
+    stub_request(:post, "#{@api_url}/usuarios")
+      .to_return(
+        status: 500,
+        body: { error: 'Internal Server Error' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end
