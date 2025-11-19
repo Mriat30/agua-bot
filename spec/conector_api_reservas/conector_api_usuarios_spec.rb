@@ -53,5 +53,14 @@ describe ConectorApiUsuarios do
         described_class.new(api_url).registrar_usuario(mail, 'Juan123', username)
       end.to raise_error(ErroresUsuarios::NombreSoloLetrasYEspaciosError)
     end
+
+    it 'lanza ErrorRegistroGenerico ante un error 500 del servidor' do
+      stub_request(:post, "#{api_url}/usuarios")
+        .to_return(status: 500, body: { error: 'Internal Server Error' }.to_json, headers:)
+
+      expect do
+        described_class.new(api_url).registrar_usuario(mail, nombre, username)
+      end.to raise_error(ErroresUsuarios::ErrorRegistroGenerico)
+    end
   end
 end
