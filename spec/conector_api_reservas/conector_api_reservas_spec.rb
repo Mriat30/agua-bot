@@ -85,8 +85,8 @@ describe ConectorApiReservas do
     expect(resultado).to be true
 
     expect(
-      a_request(:patch, "#{api_url}/reservas/#{id_reserva}")
-      .with(query: { 'recurrente' => 'true' })
+      a_request(:patch, "#{api_url}/reservas/recurrentes/#{id_reserva}")
+        .with(body: { username: }.to_json)
     ).to have_been_made.once
   end
 
@@ -100,7 +100,7 @@ describe ConectorApiReservas do
 
     expect(
       a_request(:get, "#{api_url}/usuarios/#{username}/reservas")
-      .with(query: { 'cancelable' => 'true', 'recurrente' => 'true' })
+        .with(query: { 'cancelable' => 'false', 'recurrente' => 'true' })  # ✅ false
     ).to have_been_made.once
   end
 end

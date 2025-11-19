@@ -22,6 +22,10 @@ class SistemaCancha
     @conector_api.registrar_reserva(username, deporte, fecha, horario, cancha_id)
   end
 
+  def registrar_reserva_recurrente(user_id, deporte, dia, hora, cancha_id)
+    @conector_api.registrar_reserva_recurrente(user_id, deporte, dia, hora, cancha_id)
+  end
+
   def horarios_disponibles_cancha(cancha_id, fecha)
     @conector_api.horarios_disponibles_cancha(cancha_id, fecha)
   end

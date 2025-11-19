@@ -22,6 +22,8 @@ class VistaReservas < VistaBase
   def mostrar_reservas_recurrentes_cancelables(reservas)
     return mostrar_reservas_recurrentes_cancelables_vacias if reservas.nil? || reservas.empty?
 
+    reservas = reservas.reject { |r| r.estado == 'cancelada' }
+
     opciones = Array(reservas).map do |reserva|
       [crear_boton(texto_boton_para_reserva_recurrente(reserva), callback_data_para_reserva_recurrente(reserva))]
     end

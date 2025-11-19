@@ -6,7 +6,7 @@ require_relative '../../casos_de_uso/sistema_deportes'
 require_relative '../../parsers/reservas_callback_parser'
 require 'date'
 
-class ControladorCrearReserva < ControladorBase
+class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassLength
   include Routing
 
   def initialize(bot, mensaje)
@@ -24,14 +24,22 @@ class ControladorCrearReserva < ControladorBase
     controlador = new(bot, mensaje)
     next unless controlador.parser.empieza_con?('deporte:')
 
-    controlador.mostrar_canchas(controlador.parser.deporte)
+    tipo_reserva = controlador.parser.tipo_reserva
+    controlador.mostrar_canchas(controlador.parser.deporte, tipo_reserva)
   end
 
   on_response_to 'Seleccione la cancha' do |bot, mensaje|
     controlador = new(bot, mensaje)
-    if controlador.parser.empieza_con?('cancha:')
-      controlador.mostrar_dias(controlador.parser.deporte, controlador.parser.cancha_id) unless controlador.parser.tipo?('reservar_recurrente')
-      controlador.mostrar_dias_semana(controlador.parser.deporte, controlador.parser.cancha_id)
+    next unless controlador.parser.empieza_con?('cancha:')
+
+    tipo_reserva = controlador.parser.tipo_reserva
+    deporte = controlador.parser.deporte
+    cancha_id = controlador.parser.cancha_id
+
+    if tipo_reserva == 'recurrente'
+      controlador.mostrar_dias_semana(deporte, cancha_id, tipo_reserva)
+    else
+      controlador.mostrar_dias(deporte, cancha_id, tipo_reserva)
     end
   end
 
@@ -39,25 +47,46 @@ class ControladorCrearReserva < ControladorBase
     controlador = new(bot, mensaje)
     next unless controlador.parser.valido?
 
+    tipo_reserva = controlador.parser.tipo_reserva
+
     if controlador.parser.empieza_con?('dias:')
-      controlador.mostrar_dias(controlador.parser.deporte, controlador.parser.cancha_id, offset: controlador.parser.offset + 5)
+      controlador.mostrar_dias(
+        controlador.parser.deporte,
+        controlador.parser.cancha_id,
+        tipo_reserva,
+        offset: controlador.parser.offset + 5
+      )
     elsif controlador.parser.empieza_con?('dia:')
-      controlador.mostrar_horarios_opciones(controlador.parser.deporte, controlador.parser.cancha_id, controlador.parser.dia)
+      controlador.mostrar_horarios_opciones(
+        controlador.parser.deporte,
+        controlador.parser.cancha_id,
+        controlador.parser.dia,
+        tipo_reserva
+      )
     end
   end
 
   on_response_to 'Seleccione el día de la semana' do |bot, mensaje|
     controlador = new(bot, mensaje)
     next unless controlador.parser.valido?
+    next unless controlador.parser.empieza_con?('dia_semana:')
 
-    controlador.mostrar_horarios_opciones_recurrente(controlador.parser.deporte, controlador.parser.cancha_id, controlador.parser.dia) if controlador.parser.empieza_con?('dia_semana:')
+    tipo_reserva = controlador.parser.tipo_reserva
+    controlador.mostrar_horarios_opciones_recurrente(
+      controlador.parser.deporte,
+      controlador.parser.cancha_id,
+      controlador.parser.dia,
+      tipo_reserva
+    )
   end
 
   on_response_to 'Seleccione el horario' do |bot, mensaje|
     controlador = new(bot, mensaje)
     next unless controlador.parser.empieza_con?('hora:')
 
+    tipo_reserva = controlador.parser.tipo_reserva
     controlador.confirmar_reserva(
+      tipo_reserva,
       controlador.parser.deporte,
       controlador.parser.cancha_id,
       controlador.parser.dia,
@@ -67,47 +96,57 @@ class ControladorCrearReserva < ControladorBase
 
   def iniciar_flujo_unica
     deportes = @sistema_deporte.deportes_disponibles
-    @vista.mostrar_deportes(deportes)
+    @vista.mostrar_deportes(deportes, 'unica')
   end
 
   def iniciar_flujo_recurrente
     deportes = @sistema_deporte.deportes_disponibles
-    @vista.mostrar_deportes(deportes)
+    @vista.mostrar_deportes(deportes, 'recurrente')
   end
 
-  def mostrar_canchas(deporte)
+  def mostrar_canchas(deporte, tipo_reserva = 'unica')
     canchas = sistema.canchas_por_deporte(deporte)
-    @vista.mostrar_canchas(canchas, deporte)
+    @vista.mostrar_canchas(canchas, deporte, tipo_reserva)
   end
 
-  def mostrar_dias(deporte, cancha_id, offset: 0)
+  def mostrar_dias(deporte, cancha_id, tipo_reserva = 'unica', offset: 0)
     dias = generar_dias(offset)
-    @vista.mostrar_dias(dias, deporte, cancha_id, offset)
+    @vista.mostrar_dias(dias, deporte, cancha_id, offset, tipo_reserva)
   end
 
-  def mostrar_dias_semana(deporte, cancha_id)
+  def mostrar_dias_semana(deporte, cancha_id, tipo_reserva = 'recurrente')
     dias_semana = %w[Lunes Martes Miércoles Jueves Viernes Sábado Domingo]
-    @vista.mostrar_dias_semana(dias_semana, deporte, cancha_id)
+    @vista.mostrar_dias_semana(dias_semana, deporte, cancha_id, tipo_reserva)
   end
 
-  def mostrar_horarios_opciones(deporte, cancha_id, dia)
+  def mostrar_horarios_opciones(deporte, cancha_id, dia, tipo_reserva = 'unica')
     fecha = Date.strptime(dia, '%d-%m-%Y')
     horarios = sistema.horarios_disponibles_cancha(cancha_id, fecha)
-    @vista.mostrar_horarios(horarios, dia, deporte, cancha_id)
+    @vista.mostrar_horarios(horarios, dia, deporte, cancha_id, tipo_reserva)
   end
 
-  def mostrar_horarios_opciones_recurrente(deporte, cancha_id, dia)
+  def mostrar_horarios_opciones_recurrente(deporte, cancha_id, dia, tipo_reserva = 'recurrente')
     horarios = sistema.horarios_disponibles_cancha_recurrente(cancha_id, dia)
-    @vista.mostrar_horarios(horarios, dia, deporte, cancha_id)
+    @vista.mostrar_horarios(horarios, dia, deporte, cancha_id, tipo_reserva)
   end
 
-  def confirmar_reserva(deporte, cancha_id, dia, hora)
-    exito = @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
-
-    if exito
-      @vista.mostrar_confirmacion_reserva(deporte, dia, hora, cancha_id)
+  def confirmar_reserva(tipo_reserva, deporte, cancha_id, dia, hora)
+    if tipo_reserva == 'recurrente'
+      puts "Registrando reserva recurrente para #{deporte} el #{dia} a las #{hora} en la cancha #{cancha_id}"
+      exito = @caso_de_uso.registrar_reserva_recurrente(user_id.to_s, deporte, dia, hora, cancha_id)
+      if exito
+        @vista.mostrar_confirmacion_reserva_recurrente(deporte, dia, hora, cancha_id)
+      else
+        @vista.mostrar_error_reserva
+      end
     else
-      @vista.mostrar_error_reserva
+      puts "Registrando reserva única para #{deporte} el #{dia} a las #{hora} en la cancha #{cancha_id}"
+      exito = @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
+      if exito
+        @vista.mostrar_confirmacion_reserva(deporte, dia, hora, cancha_id)
+      else
+        @vista.mostrar_error_reserva
+      end
     end
   end
 

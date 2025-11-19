@@ -40,17 +40,19 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   def reservas_recurrentes_cancelables_por_usuario(username)
     @logger&.debug "Obteniendo reservas recurrentes cancelables para usuario #{username}"
+
     url_base = "#{@api_url}/usuarios/#{username}/reservas"
     params = {
       'recurrente' => 'true',
-      'cancelable' => 'true'
+      'cancelable' => 'false'
     }
+
     url = construir_url_con_parametros(url_base, params)
+
     respuesta = hacer_request_reservas(url)
 
     if respuesta.status == 200
-      parseado = JSON.parse(respuesta.body)
-      Array(parseado).map do |reserva_data|
+      JSON.parse(respuesta.body).map do |reserva_data|
         construir_reserva_recurrente(reserva_data)
       end
     else
@@ -64,7 +66,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       reserva_data['id'],
       Usuario.new(reserva_data['usuario'] || reserva_data['username']),
       Cancha.new(reserva_data['cancha_id'] || reserva_data['cancha'], nil, reserva_data['deporte']),
-      Turno.new(reserva_data['hora'], reserva_data['dia_semana'])
+      Turno.new(reserva_data['hora'], reserva_data['dia_semana']),
+      reserva_data['estado'] || 'activa'
     )
   end
 
@@ -101,7 +104,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   def cancelar_reserva_recurrente(reserva_recurrente_id, username)
     @logger&.info "Cancelando reserva recurrente #{reserva_recurrente_id} para usuario #{username}"
-    respuesta = enviar_solicitud_cancelacion(reserva_recurrente_id, username, recurrente: true)
+    respuesta = enviar_solicitud_cancelacion_recurrente(reserva_recurrente_id, username)
     respuesta.status == 200
   end
 
@@ -112,6 +115,20 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   rescue Faraday::Error => e
     @logger&.error "Error de conexión al registrar reserva recurrente: #{e.message}"
     raise StandardError
+  end
+
+  def reservas_recurrentes_usuario(username)
+    url = "#{@api_url}/usuarios/#{username}/reservas?recurrente=true&cancelable=false"
+    respuesta = hacer_request_reservas(url)
+    puts "Respuesta reservas recurrentes usuario: #{respuesta.status} - #{respuesta.body}"
+    @logger&.info "respuesta reservas recurrentes usuario: #{respuesta.status} - #{respuesta.body}"
+
+    if respuesta.status == 200
+      datos = JSON.parse(respuesta.body)
+      Array(datos).map { |reserva| construir_reserva_recurrente(reserva) }
+    else
+      []
+    end
   end
 
   private
@@ -196,6 +213,15 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     Faraday.patch(url) do |req|
       req.headers['Content-Type'] = 'application/json'
       req.body = { username:, estado: 'cancelada' }.to_json
+    end
+  end
+
+  def enviar_solicitud_cancelacion_recurrente(reserva_id, username)
+    url = "#{@api_url}/reservas/recurrentes/#{reserva_id}"
+
+    Faraday.patch(url) do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.body = { username: }.to_json
     end
   end
 

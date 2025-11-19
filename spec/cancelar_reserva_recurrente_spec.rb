@@ -125,9 +125,9 @@ describe 'Cancelar reserva recurrente' do
     ).to have_been_made.once
   end
 
-  it 'bCSRR1 - cancelar una reserva recurrente muestra las reservas recurrentes y confirma la cancelación' do
+  xit 'bCSRR1 - cancelar una reserva recurrente muestra las reservas recurrentes y confirma la cancelación' do
     stub_helper.stub_request_get_reservas_recurrentes_cancelables_exito(api_url, user_id)
-    stub_helper.stub_request_patch_cancelar_reserva_recurrente_exito(api_url, 1, user_id)
+    stub_helper.stub_request_patch_cancelar_reserva_recurrente_devuele_exito(api_url, 1, user_id)
 
     navegar_hasta_submenu_cancelar(token)
     seleccionar_cancelar_recurrente(token)

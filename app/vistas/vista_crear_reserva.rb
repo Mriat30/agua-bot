@@ -2,47 +2,48 @@
 require_relative 'vista_base'
 
 class VistaCrearReserva < VistaBase
-  def mostrar_deportes(deportes)
+  # Agregar parámetro tipo_reserva ('unica' o 'recurrente')
+  def mostrar_deportes(deportes, tipo_reserva = 'unica')
     opciones = deportes.map do |deporte|
-      [crear_boton(deporte.nombre, "deporte:#{deporte.nombre}")]
+      [crear_boton(deporte.nombre, "deporte:#{tipo_reserva}:#{deporte.nombre}")]
     end
     markup = crear_teclado(opciones)
     mandar_mensaje('Seleccione el deporte', reply_markup: markup)
   end
 
-  def mostrar_canchas(canchas, deporte)
+  def mostrar_canchas(canchas, deporte, tipo_reserva = 'unica')
     if canchas.nil? || canchas.empty?
       mandar_mensaje("❌ No hay canchas disponibles para #{deporte}.")
       return
     end
 
     opciones = canchas.map do |c|
-      [crear_boton(c['descripcion'].to_s, "cancha:#{deporte}:#{c['id']}")]
+      [crear_boton(c['descripcion'].to_s, "cancha:#{tipo_reserva}:#{deporte}:#{c['id']}")]
     end
     markup = crear_teclado(opciones)
     mandar_mensaje('Seleccione la cancha', reply_markup: markup)
   end
 
-  def mostrar_dias(dias, deporte, cancha_id, offset)
+  def mostrar_dias(dias, deporte, cancha_id, offset, tipo_reserva = 'unica')
     opciones = dias.map do |dia|
-      [crear_boton(dia.strftime('%d-%m-%Y'), "dia:#{deporte}:#{cancha_id}:#{dia.strftime('%d-%m-%Y')}")]
+      [crear_boton(dia.strftime('%d-%m-%Y'), "dia:#{tipo_reserva}:#{deporte}:#{cancha_id}:#{dia.strftime('%d-%m-%Y')}")]
     end
-    opciones << [crear_boton('Mostrar más', "dias:#{deporte}:#{cancha_id}:#{offset}")]
+    opciones << [crear_boton('Mostrar más', "dias:#{tipo_reserva}:#{deporte}:#{cancha_id}:#{offset}")]
 
     markup = crear_teclado(opciones)
     mandar_mensaje('Seleccione el día', reply_markup: markup)
   end
 
-  def mostrar_dias_semana(dias_semana, deporte, cancha_id)
+  def mostrar_dias_semana(dias_semana, deporte, cancha_id, tipo_reserva = 'recurrente')
     opciones = dias_semana.map do |dia|
-      [crear_boton(dia, "dia_semana:#{deporte}:#{cancha_id}:#{dia}")]
+      [crear_boton(dia, "dia_semana:#{tipo_reserva}:#{deporte}:#{cancha_id}:#{dia}")]
     end
 
     markup = crear_teclado(opciones)
     mandar_mensaje('Seleccione el día de la semana', reply_markup: markup)
   end
 
-  def mostrar_horarios(horarios, dia, deporte, cancha_id)
+  def mostrar_horarios(horarios, dia, deporte, cancha_id, tipo_reserva = 'unica')
     if horarios.empty?
       opciones = [[crear_boton('No hay horarios disponibles', 'no_disponible')]]
       markup = crear_teclado(opciones)
@@ -51,7 +52,7 @@ class VistaCrearReserva < VistaBase
     end
 
     opciones = horarios.map do |horario|
-      crear_boton(horario, "hora:#{deporte}:#{cancha_id}:#{dia}:#{horario}")
+      crear_boton(horario, "hora:#{tipo_reserva}:#{deporte}:#{cancha_id}:#{dia}:#{horario}")
     end
 
     filas = opciones.each_slice(3).to_a
@@ -61,6 +62,11 @@ class VistaCrearReserva < VistaBase
 
   def mostrar_confirmacion_reserva(deporte, dia, hora, cancha_id)
     texto = "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora} \nCancha: #{cancha_id}"
+    mandar_mensaje(texto)
+  end
+
+  def mostrar_confirmacion_reserva_recurrente(deporte, dia, hora, cancha_id)
+    texto = "✅ ¡Reserva recurrente realizada!\nDeporte: #{deporte}\nDía de la semana: #{dia}\nHora: #{hora} \nCancha: #{cancha_id}"
     mandar_mensaje(texto)
   end
 
