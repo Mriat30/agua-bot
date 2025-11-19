@@ -370,12 +370,38 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   end
 
   def stub_request_patch_cancelar_reserva_recurrente_exito(api_url, id_reserva, username)
+    stub_request(:patch, "#{api_url}/reservas/recurrentes/#{id_reserva}")
+      .with(
+        body: { username: }.to_json,
+        headers: {
+          'Content-Type' => 'application/json'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: { success: true, mensaje: 'Serie reserva recurrente cancelada con éxito', id: id_reserva }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_request_patch_cancelar_reserva_recurrente_devuele_exito(api_url, id_reserva, username)
     stub_request(:patch, "#{api_url}/reservas/#{id_reserva}")
       .with(
         query: { 'recurrente' => 'true' },
-        body: { username:, estado: 'cancelada' }.to_json
+        body: { username:, estado: 'cancelada' }.to_json,
+        headers: {
+          'Content-Type' => 'application/json'
+        }
       )
-      .to_return(status: 200, body: { estado: 'cancelada' }.to_json, headers: { 'Content-Type' => 'application/json' })
+      .to_return(
+        status: 200,
+        body: {
+          success: true,
+          mensaje: 'Serie reserva recurrente cancelada con éxito',
+          id: id_reserva
+        }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
   end
 
   def stub_request_post_reserva_recurrente_exito(api_url, params)
@@ -458,7 +484,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   def stub_request_get_reservas_recurrentes_cancelables_exito(api_url, _username)
     stub_request(:get, %r{#{Regexp.escape(api_url)}/usuarios/\w+/reservas})
       .with(
-        query: { 'cancelable' => 'true', 'recurrente' => 'true' },
+        query: { 'cancelable' => 'false', 'recurrente' => 'true' },
         headers: {
           'Accept' => '*/*',
           'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
@@ -470,5 +496,23 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         { 'id' => 1, 'deporte' => 'Futbol', 'cancha_id' => 1, 'dia_semana' => 'Lunes', 'hora' => '10:00' },
         { 'id' => 2, 'deporte' => 'Tenis', 'cancha_id' => 2, 'dia_semana' => 'Martes', 'hora' => '11:00' }
       ].to_json, headers: { 'Content-Type' => 'application/json' })
+  end
+
+  def stub_request_get_reservas_recurrentes_cancelables(api_url, username, reservas = [])
+    stub_request(:get, "#{api_url}/usuarios/#{username}/reservas")
+      .with(
+        query: { 'cancelable' => 'false', 'recurrente' => 'true' }, # ✅ false es correcto
+        headers: {
+          'Accept' => '*/*',
+          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+          'Content-Type' => 'application/json',
+          'User-Agent' => 'Faraday v2.7.4'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: reservas.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
   end
 end

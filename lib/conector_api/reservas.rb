@@ -40,17 +40,19 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   def reservas_recurrentes_cancelables_por_usuario(username)
     @logger&.debug "Obteniendo reservas recurrentes cancelables para usuario #{username}"
+
     url_base = "#{@api_url}/usuarios/#{username}/reservas"
     params = {
       'recurrente' => 'true',
       'cancelable' => 'false'
     }
+
     url = construir_url_con_parametros(url_base, params)
+
     respuesta = hacer_request_reservas(url)
-    puts "Respuesta reservas recurrentes cancelables: #{respuesta.status} - #{respuesta.body}"
+
     if respuesta.status == 200
-      parseado = JSON.parse(respuesta.body)
-      Array(parseado).map do |reserva_data|
+      JSON.parse(respuesta.body).map do |reserva_data|
         construir_reserva_recurrente(reserva_data)
       end
     else
@@ -209,14 +211,14 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       req.headers['Content-Type'] = 'application/json'
       req.body = { username:, estado: 'cancelada' }.to_json
     end
-    end
+  end
 
   def enviar_solicitud_cancelacion_recurrente(reserva_id, username)
     url = "#{@api_url}/reservas/recurrentes/#{reserva_id}"
 
     Faraday.patch(url) do |req|
       req.headers['Content-Type'] = 'application/json'
-      req.body = { username:}.to_json
+      req.body = { username: }.to_json
     end
   end
 
