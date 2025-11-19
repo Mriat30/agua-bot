@@ -62,5 +62,19 @@ describe ConectorApiUsuarios do
         described_class.new(api_url).registrar_usuario(mail, nombre, username)
       end.to raise_error(ErroresUsuarios::ErrorRegistroGenerico)
     end
+
+    it 'lanza EmailRequeridoError cuando la API indica que falta el email' do
+      stub_request(:post, "#{api_url}/usuarios")
+        .to_return(
+          status: 400,
+          body: { mensaje: 'Email requerido' }.to_json,
+          headers:
+        )
+
+      expect do
+        # Simulamos enviar nil o vacío
+        described_class.new(api_url).registrar_usuario(nil, nombre, username)
+      end.to raise_error(ErroresUsuarios::EmailRequeridoError)
+    end
   end
 end
