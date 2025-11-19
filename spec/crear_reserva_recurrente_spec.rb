@@ -121,7 +121,7 @@ describe 'Crear reserva recurrente' do
     verificar_mensaje_telegram(token, /Reserva recurrente realizada/i)
   end
 
-  xit 'RRC2 - El turno ocupado por una recurrente no debe mostrarse' do
+  it 'RRC2 - El turno ocupado por una recurrente no debe mostrarse' do
     recurrente = crear_reserva_recurrente(id: 1, dia: 'Lunes', hora: '10:00')
 
     stub_helper.stub_request_get_reservas_recurrentes_usuario_exito(user_id, [recurrente])
@@ -136,25 +136,29 @@ describe 'Crear reserva recurrente' do
     ).not_to have_been_made
   end
 
-  xit 'RRC3 - No puedo crear dos recurrentes en el mismo horario' do
+  it 'RRC3 - No puedo crear dos recurrentes en el mismo horario' do
     existente = crear_reserva_recurrente(id: 99, dia: 'Lunes', hora: '10:00')
 
     stub_helper.stub_request_get_reservas_recurrentes_usuario_exito(user_id, [existente])
     stub_helper.stub_horarios_disponibles_cancha_recurrente('1', 'Lunes', ['09:00', '10:00', '11:00'])
 
+    stub_helper.stub_request_post_reserva_recurrente_falla_conflicto(api_url)
+
     intentar_crear_recurrente(token, dia: 'Lunes', hora: '10:00')
 
-    verificar_mensaje_telegram(token, /Ya tenés una reserva recurrente en este horario/i)
+    verificar_mensaje_telegram(token, /Turno ocupado, intente con otro horario/i)
   end
 
-  xit 'RRC4 - Una reserva recurrente ocupa el turno y no puede crearse una reserva única en ese horario' do
+  it 'RRC4 - Una reserva recurrente ocupa el turno y no puede crearse una reserva única en ese horario' do
     existente = crear_reserva_recurrente(id: 42, dia: 'Lunes', hora: '10:00')
 
     stub_helper.stub_request_get_reservas_recurrentes_usuario_exito(user_id, [existente])
     stub_helper.stub_horarios_disponibles_cancha_recurrente('1', 'Lunes', ['10:00'])
 
+    stub_helper.stub_request_post_reserva_recurrente_falla_conflicto(api_url)
+
     intentar_crear_recurrente(token, dia: 'Lunes', hora: '10:00')
 
-    verificar_mensaje_telegram(token, /Ya tenés una reserva recurrente en este horario/i)
+    verificar_mensaje_telegram(token, /Turno ocupado, intente con otro horario/i)
   end
 end
