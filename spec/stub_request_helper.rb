@@ -540,4 +540,17 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_registro_usuario_falla_username_tomado(email, nombre, username)
+    stub_request(:post, "#{@api_url}/usuarios")
+      .with(
+        body: hash_including('mail' => email, 'nombre' => nombre, 'username' => username),
+        headers: { 'Content-Type' => 'application/json' }
+      )
+      .to_return(
+        status: 409,
+        body: { mensaje: 'Username ya tomado' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

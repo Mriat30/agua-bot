@@ -62,4 +62,17 @@ describe 'Aceptación: Errores en Registración' do # rubocop:disable RSpec/Mult
     verificar_mensaje_bot('❌ El email ya está registrado. Por favor, usá otro email.')
     verificar_mensaje_bot('Decime tu email:')
   end
+
+  it 'REG02 - El username ya está tomado: muestra error específico' do
+    stub_helper.stub_registro_usuario_falla_username_tomado(email_valido, nombre_valido, user_id.to_s)
+
+    iniciar_flujo_registro
+    verificar_mensaje_bot('Decime tu email:')
+
+    ingresar_email(email_valido)
+    verificar_mensaje_bot('Decime tu nombre:')
+
+    ingresar_nombre(nombre_valido)
+    verificar_mensaje_bot('❌ Este usuario de Telegram ya está registrado.')
+  end
 end
