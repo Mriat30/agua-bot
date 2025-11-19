@@ -1,8 +1,12 @@
 require_relative 'controlador_base'
 require "#{File.dirname(__FILE__)}/../../app/casos_de_uso/registracion_caso_de_uso"
+require "#{File.dirname(__FILE__)}/../../lib/conector_api/errores_usuarios"
+require_relative '../vistas/vista_registracion'
 
+# rubocop:disable Metrics/ClassLength
 class ControladorRegistracion < ControladorBase
   include Routing
+  include ErroresUsuarios
 
   on_response_to '¿Querés registrarte?' do |bot, mensaje|
     new(bot, mensaje).iniciar_registracion
@@ -61,41 +65,28 @@ class ControladorRegistracion < ControladorBase
   end
 
   def mostrar_formulario_registro
-    kb = [[
-      Telegram::Bot::Types::InlineKeyboardButton.new(
-        text: 'Registrarme',
-        callback_data: 'register'
-      )
-    ]]
-    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: kb)
-    send_message('¿Querés registrarte?', reply_markup: markup)
+    vista.mostrar_formulario_registro
   end
 
   def iniciar_registracion
+    pedir_email
+  end
+
+  def pedir_email
     self.class.set_pending(user_id, { step: :waiting_email })
-    send_message('Decime tu email:')
+    vista.pedir_email
   end
 
   def procesar_mail(email)
     self.class.set_pending(user_id, { step: :waiting_name, email: })
-    send_message('Decime tu nombre:')
+    vista.pedir_nombre
   end
 
   def procesar_nombre(nombre)
     stored = self.class.clear_pending(user_id) || {}
     email = stored[:email] || ''
 
-    success = sistema.registrar(nombre, email, user_id.to_s)
-
-    texto = if success
-              'Registro exitoso!'
-            else
-              'Hubo un error en el registro. Por favor, intentá nuevamente más tarde.'
-            end
-
-    send_message(texto)
-    self.class.marcar_registrado(user_id) if success
-    success
+    registrar_usuario_y_notificar(nombre, email)
   end
 
   def manejar_registraciones_pendientes
@@ -113,4 +104,42 @@ class ControladorRegistracion < ControladorBase
       false
     end
   end
+
+  private
+
+  def registrar_usuario_y_notificar(nombre, email)
+    self.class.sistema.registrar(nombre, email, user_id.to_s)
+    vista.mostrar_registro_exitoso
+    self.class.marcar_registrado(user_id)
+  rescue StandardError => e
+    manejar_error_registro(e, email)
+  end
+
+  def manejar_error_registro(error, email) # rubocop:disable Metrics/AbcSize
+    case error
+    when ErroresUsuarios::EmailYaTomadoError
+      vista.mostrar_email_ya_tomado
+      pedir_email
+    when ErroresUsuarios::UsernameYaTomadoError
+      vista.mostrar_username_ya_tomado
+    when ErroresUsuarios::EmailFormatoInvalidoError
+      vista.mostrar_email_invalido
+      pedir_email
+    when ErroresUsuarios::NombreSoloLetrasYEspaciosError
+      vista.mostrar_nombre_invalido
+      procesar_mail(email)
+    when ErroresUsuarios::EmailRequeridoError, ErroresUsuarios::NombreRequeridoError, ErroresUsuarios::UsernameRequeridoError
+      vista.mostrar_campos_requeridos
+      iniciar_registracion
+    when ErroresUsuarios::ErrorRegistroGenerico
+      vista.mostrar_error_generico(error.message)
+    else
+      vista.mostrar_error_inesperado
+    end
+  end
+
+  def vista
+    @vista ||= VistaRegistracion.new(bot, message)
+  end
 end
+# rubocop:enable Metrics/ClassLength
