@@ -553,4 +553,14 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_registro_usuario_falla_formato_email(email, _nombre, _username)
+    stub_request(:post, "#{@api_url}/usuarios")
+      .with(body: hash_including('mail' => email))
+      .to_return(
+        status: 400,
+        body: { mensaje: 'El email tiene un formato incorrecto' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

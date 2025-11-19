@@ -9,6 +9,7 @@ describe 'Aceptación: Errores en Registración' do # rubocop:disable RSpec/Mult
   let(:stub_helper) { StubRequestHelper.new(api_url) }
   let(:app) { BotClient.new(token) }
   let(:email_valido) { 'juan@test.com' }
+  let(:email_invalido) { 'juan_at_test.com' }
   let(:nombre_valido) { 'Juan Perez' }
 
   before(:each) do
@@ -74,5 +75,17 @@ describe 'Aceptación: Errores en Registración' do # rubocop:disable RSpec/Mult
 
     ingresar_nombre(nombre_valido)
     verificar_mensaje_bot('❌ Este usuario de Telegram ya está registrado.')
+  end
+
+  it 'REG03 - El formato del email es inválido: muestra error y vuelve a pedir email' do
+    stub_helper.stub_registro_usuario_falla_formato_email(email_invalido, nombre_valido, user_id.to_s)
+
+    iniciar_flujo_registro
+    ingresar_email(email_invalido)
+    ingresar_nombre(nombre_valido)
+
+    # Then
+    verificar_mensaje_bot('❌ El formato del email es inválido. Por favor, ingresá un email válido.')
+    verificar_mensaje_bot('Decime tu email:')
   end
 end
