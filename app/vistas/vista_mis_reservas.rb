@@ -100,26 +100,26 @@ class VistaMisReservas < VistaBase
   end
 
   def mostrar_reserva_recurrente(reserva, index)
-    "#{index}. \n" \
+    "#{index}. 🔁\n" \
       "Deporte: #{reserva.cancha.deporte}\n" \
       "🏟️ Cancha: #{reserva.cancha.id}\n" \
       "📅 Día: Todos los #{traducir_dia(reserva.turno.dia_semana)}\n" \
-      "🕒 Hora: #{reserva.turno.hora}"
+      "🕒 Hora: #{reserva.turno.hora}\n" \
+      "📋 Estado: #{formatear_estado_reserva(reserva.estado)}"
   end
 
   def mostrar_reserva_recurrente_realizada(index, content)
     deporte = content['deporte'] || 'desconocido'
     cancha  = content['cancha'] || content['cancha_id'] || 'N/A'
     hora    = content['hora'] || 'sin hora'
-    estado  = content['estado'] || 'activa'
     dia = content[:dia_semana] || 'sin día'
 
-    "#{index}. 🔁\n" \
+    "#{index}. 🔁recu resevas\n" \
       "Deporte: #{deporte}\n" \
       "🏟️ Cancha: #{cancha}\n" \
       "📅 Día: Todos los #{traducir_dia(dia)}\n" \
       "🕒 Hora: #{hora}\n" \
-      "📋 Estado: #{formatear_estado_reserva(estado)}"
+      "📋 Estado: #{formatear_estado_reserva(reserva.estado)}"
   end
 
   def mostrar_reserva_unica_realizada(index, content)

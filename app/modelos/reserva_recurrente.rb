@@ -1,11 +1,12 @@
 class ReservaRecurrente
-  attr_reader :id, :usuario, :cancha, :turno
+  attr_reader :id, :usuario, :cancha, :turno, :estado
 
-  def initialize(id, usuario, cancha, turno)
+  def initialize(id, usuario, cancha, turno, estado = 'activa')
     @id = id
     @usuario = usuario
     @cancha = cancha
     @turno = turno
+    @estado = estado
   end
 
   def deporte

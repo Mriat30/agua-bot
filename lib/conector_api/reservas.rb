@@ -66,7 +66,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       reserva_data['id'],
       Usuario.new(reserva_data['usuario'] || reserva_data['username']),
       Cancha.new(reserva_data['cancha_id'] || reserva_data['cancha'], nil, reserva_data['deporte']),
-      Turno.new(reserva_data['hora'], reserva_data['dia_semana'])
+      Turno.new(reserva_data['hora'], reserva_data['dia_semana']),
+      reserva_data['estado'] || 'activa'
     )
   end
 
@@ -119,6 +120,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   def reservas_recurrentes_usuario(username)
     url = "#{@api_url}/usuarios/#{username}/reservas?recurrente=true"
     respuesta = hacer_request_reservas(url)
+    @logger&.info "respuesta reservas recurrentes usuario: #{respuesta.status} - #{respuesta.body}"
 
     if respuesta.status == 200
       datos = JSON.parse(respuesta.body)
