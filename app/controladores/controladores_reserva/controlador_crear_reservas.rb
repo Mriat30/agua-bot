@@ -131,21 +131,25 @@ class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassL
   end
 
   def confirmar_reserva(tipo_reserva, deporte, cancha_id, dia, hora)
-    if tipo_reserva == 'recurrente'
-      puts "Registrando reserva recurrente para #{deporte} el #{dia} a las #{hora} en la cancha #{cancha_id}"
-      exito = @caso_de_uso.registrar_reserva_recurrente(user_id.to_s, deporte, dia, hora, cancha_id)
-      if exito
+    puts "Registrando reserva para #{deporte} el #{dia} a las #{hora} en la cancha #{cancha_id}"
+
+    resultado =
+      if tipo_reserva == 'recurrente'
+        @caso_de_uso.registrar_reserva_recurrente(user_id.to_s, deporte, dia, hora, cancha_id)
+      else
+        @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
+      end
+
+    case resultado
+    when :restringido
+      @vista.mostrar_error_restriccion
+    when false
+      @vista.mostrar_error_reserva
+    else
+      if tipo_reserva == 'recurrente'
         @vista.mostrar_confirmacion_reserva_recurrente(deporte, dia, hora, cancha_id)
       else
-        @vista.mostrar_error_reserva
-      end
-    else
-      puts "Registrando reserva única para #{deporte} el #{dia} a las #{hora} en la cancha #{cancha_id}"
-      exito = @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
-      if exito
         @vista.mostrar_confirmacion_reserva(deporte, dia, hora, cancha_id)
-      else
-        @vista.mostrar_error_reserva
       end
     end
   end

@@ -193,17 +193,29 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   end
 
   def procesar_respuesta_registrar_reserva(respuesta)
-    case respuesta.status
-    when 201
-      @logger&.info 'Reserva registrada exitosamente'
-      construir_reserva(JSON.parse(respuesta.body))
-    when 409
-      @logger&.warn 'Conflicto al registrar reserva: turno ocupado'
-      false
-    else
-      @logger&.error "Error al registrar reserva: status #{respuesta.status}"
-      raise StandardError
-    end
+    status = respuesta.status
+
+    handlers = {
+      201 => lambda do
+        @logger&.info 'Reserva registrada exitosamente'
+        construir_reserva(JSON.parse(respuesta.body))
+      end,
+
+      403 => lambda do
+        @logger&.warn 'Usuario restringido: no puede reservar'
+        :restringido
+      end,
+
+      409 => lambda do
+        @logger&.warn 'Conflicto al registrar reserva: turno ocupado'
+        false
+      end
+    }
+
+    return handlers[status].call if handlers.key?(status)
+
+    @logger&.error "Error al registrar reserva: status #{status}"
+    raise StandardError
   end
 
   def enviar_solicitud_cancelacion(reserva_id, username, recurrente: false)
@@ -258,6 +270,9 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     when 201
       @logger&.info 'Reserva recurrente registrada exitosamente'
       JSON.parse(respuesta.body)
+    when 403
+      @logger&.warn 'Usuario restringido: no puede reservar'
+      :restringido
     when 409
       @logger&.warn 'Conflicto al registrar reserva recurrente: slot ocupado'
       false

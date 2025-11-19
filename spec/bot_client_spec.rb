@@ -158,6 +158,16 @@ def then_i_get_sport_selection_keyboard(token)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def procesar_respuesta_registrar_reserva(respuesta)
+  status = respuesta.status
+  return construir_reserva(JSON.parse(respuesta.body)) if status == 201
+  return :restringido if status == 403
+  return false if status == 409
+
+  @logger&.error("Error al registrar reserva: status #{status}")
+  raise StandardError
+end
+
 describe 'BotClient' do
   let(:token) { 'fake_token' }
   let(:api_url) { 'http://fake_url.com' }
@@ -711,5 +721,42 @@ describe 'BotClient' do
     ).to have_been_made.at_least_once
   end
 
+  it 'muestra error de restricción al reservar' do
+    hoy = Date.today.strftime('%d-%m-%Y')
+
+    stub_helper = StubRequestHelper.new(api_url)
+    stub_helper.stub_request_get_usuario_registrado_exito(user_id)
+    stub_helper.stub_deportes_disponibles(api_url, %w[Futbol])
+    stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1 }])
+    stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['18:00'])
+
+    stub_request(:post, "#{api_url}/reservas")
+      .to_return(status: 403, body: { error: 'Usuario restringido' }.to_json)
+
+    stub_request(:any, /getUpdates/)
+      .to_return(status: 200, body: '{}')
+    stub_request(:post, /sendMessage/)
+      .to_return(status: 200, body: '{}')
+
+    dado_que_estoy_registrado(token)
+    app = BotClient.new(token)
+
+    [
+      ['Hola'],
+      ['Menú', 'reservar_unica'],
+      ['Seleccione el deporte', 'deporte:unica:Futbol'],
+      ['Seleccione la cancha', 'cancha:unica:Futbol:1'],
+      ['Seleccione el día', "dia:unica:Futbol:1:#{hoy}"],
+      ['Seleccione el horario', "hora:unica:Futbol:1:#{hoy}:18:00"]
+    ].each do |text, cb|
+      cb ? when_i_send_keyboard_updates(token, text, cb) : cuando_envio_texto(token, text)
+      app.run_once
+    end
+
+    expect(
+      a_request(:post, /sendMessage/)
+        .with(body: hash_including('text' => /restringido/i))
+    ).to have_been_made
+  end
   # rubocop:enable RSpec/ExampleLength
 end

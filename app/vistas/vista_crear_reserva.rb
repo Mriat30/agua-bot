@@ -70,6 +70,13 @@ class VistaCrearReserva < VistaBase
     mandar_mensaje(texto)
   end
 
+  def mostrar_error_restriccion
+    mandar_mensaje(
+      "🚫 No podés realizar una reserva porque estás restringido.\n" \
+        '📉 Mejorá tu reputación asistiendo a tus turnos.'
+    )
+  end
+
   def mostrar_error_reserva
     mandar_mensaje('❌ Turno ocupado, intente con otro horario.')
   end
