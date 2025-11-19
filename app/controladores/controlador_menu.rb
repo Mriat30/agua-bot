@@ -26,6 +26,18 @@ class ControladorMenu < ControladorBase
     end
   end
 
+  on_response_to '¿Qué tipo de reservas querés ver?' do |bot, mensaje|
+    data = mensaje.data
+
+    case data
+    when 'mis_reservas_unicas'
+      ControladorMisReservas.new(bot, mensaje).mostrar_reservas_unicas
+
+    when 'mis_reservas_recurrentes'
+      ControladorMisReservas.new(bot, mensaje).mostrar_reservas_recurrentes
+    end
+  end
+
   def mostrar
     vista = VistaMenu.new(bot, message)
     vista.mostrar_menu_usuario_registrado

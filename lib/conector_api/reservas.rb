@@ -114,6 +114,18 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     raise StandardError
   end
 
+  def reservas_recurrentes_usuario(username)
+    url = "#{@api_url}/usuarios/#{username}/reservas?recurrente=true"
+    respuesta = hacer_request_reservas(url)
+
+    if respuesta.status == 200
+      datos = JSON.parse(respuesta.body)
+      Array(datos).map { |reserva| construir_reserva_recurrente(reserva) }
+    else
+      []
+    end
+  end
+
   private
 
   def construir_url_con_parametros(base_url, parametros)

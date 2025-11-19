@@ -30,6 +30,10 @@ class ReservasCasoDeUso
     puts "ERROR en registrar_reserva_recurrente: #{e.message}"
   end
 
+  def obtener_reservas_recurrentes_usuario(username)
+    @api.reservas_recurrentes_usuario(username)
+  end
+
   def cancelar_reserva(reserva_id, username)
     @api.cancelar_reserva(reserva_id, username)
   end

@@ -1,6 +1,7 @@
 require_relative 'vista_base'
 require 'time'
 
+# rubocop: disable Metrics/ClassLength
 class VistaMisReservas < VistaBase
   def mostrar_reservas(reservas)
     if reservas.empty?
@@ -9,6 +10,26 @@ class VistaMisReservas < VistaBase
     end
     texto = formatear_reservas(reservas)
     mandar_mensaje("Tus reservas:\n\n#{texto}")
+  end
+
+  def mostrar_menu_reservas
+    botones = [
+      [
+        Telegram::Bot::Types::InlineKeyboardButton.new(
+          text: '📅 Reservas únicas',
+          callback_data: 'mis_reservas_unicas'
+        )
+      ],
+      [
+        Telegram::Bot::Types::InlineKeyboardButton.new(
+          text: '🔁 Reservas recurrentes',
+          callback_data: 'mis_reservas_recurrentes'
+        )
+      ]
+    ]
+
+    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
+    mandar_mensaje('¿Qué tipo de reservas querés ver?', { reply_markup: markup })
   end
 
   private
@@ -20,22 +41,45 @@ class VistaMisReservas < VistaBase
   end
 
   def formatear_reserva(content, index)
-    deporte = content['deporte'] || 'desconocido'
-    cancha  = content['cancha'] || 'N/A'
-    dia     = content['fecha'] || 'sin fecha'
-    hora    = content['hora'] || 'sin hora'
-    estado  = content['estado'] || 'desconocido'
+    if content.is_a?(Hash)
+      formatear_reserva_hash(content, index)
+    else
+      formatear_reserva_objeto(content, index)
+    end
+  end
 
-    "#{index}.\n" \
-      "Deporte: #{deporte}\n" \
-      "🏟️ Cancha: #{cancha}\n" \
-      "📅 Día: #{dia}\n" \
-      "🕒 Hora: #{hora}\n" \
-      "📋 Estado: #{formatear_estado_reserva(estado)}"
+  def formatear_reserva_hash(content, index)
+    es_recurrente = content.key?('dia_semana')
+    if es_recurrente
+      mostrar_reserva_recurrente_realizada(index, content)
+    else
+      mostrar_reserva_unica_realizada(index, content)
+    end
+  end
+
+  def formatear_reserva_objeto(reserva, index)
+    if reserva.respond_to?(:dia_semana)
+      mostrar_reserva_recurrente(reserva, index)
+    else
+      mostrar_reserva_unica(reserva, index)
+    end
+  end
+
+  def traducir_dia(dia_ingles)
+    dias = {
+      'monday' => 'Lunes',
+      'tuesday' => 'Martes',
+      'wednesday' => 'Miércoles',
+      'thursday' => 'Jueves',
+      'friday' => 'Viernes',
+      'saturday' => 'Sábado',
+      'sunday' => 'Domingo'
+    }
+    dias[dia_ingles.to_s.downcase] || dia_ingles
   end
 
   def formatear_estado_reserva(estado)
-    case estado.downcase
+    case estado.to_s.downcase
     when 'confirmada', 'activa'
       '✅ Confirmada'
     when 'cancelada'
@@ -43,7 +87,53 @@ class VistaMisReservas < VistaBase
     when 'pendiente'
       '⏳ Pendiente'
     else
-      "📋 #{estado.capitalize}"
+      "📋 #{estado.to_s.capitalize}"
     end
   end
+
+  def mostrar_reserva_unica(reserva, index)
+    "#{index}.\n" \
+      "Deporte: #{reserva.deporte}\n" \
+      "🏟️ Cancha: #{reserva.cancha}\n" \
+      "📅 Día: #{reserva.fecha_y_hora&.strftime('%d/%m/%Y') || 'sin fecha'}\n" \
+      "🕒 Hora: #{reserva.fecha_y_hora&.strftime('%H:%M') || 'sin hora'}"
+  end
+
+  def mostrar_reserva_recurrente(reserva, index)
+    "#{index}. \n" \
+      "Deporte: #{reserva.cancha.deporte}\n" \
+      "🏟️ Cancha: #{reserva.cancha.id}\n" \
+      "📅 Día: Todos los #{traducir_dia(reserva.turno.dia_semana)}\n" \
+      "🕒 Hora: #{reserva.turno.hora}"
+  end
+
+  def mostrar_reserva_recurrente_realizada(index, content)
+    deporte = content['deporte'] || 'desconocido'
+    cancha  = content['cancha'] || content['cancha_id'] || 'N/A'
+    hora    = content['hora'] || 'sin hora'
+    estado  = content['estado'] || 'activa'
+    dia = content[:dia_semana] || 'sin día'
+
+    "#{index}. 🔁\n" \
+      "Deporte: #{deporte}\n" \
+      "🏟️ Cancha: #{cancha}\n" \
+      "📅 Día: Todos los #{traducir_dia(dia)}\n" \
+      "🕒 Hora: #{hora}\n" \
+      "📋 Estado: #{formatear_estado_reserva(estado)}"
+  end
+
+  def mostrar_reserva_unica_realizada(index, content)
+    deporte = content['deporte'] || 'desconocido'
+    cancha  = content['cancha'] || content['cancha_id'] || 'N/A'
+    hora    = content['hora'] || 'sin hora'
+    estado  = content['estado'] || 'activa'
+    dia_final = content[:dia] || 'sin fecha'
+    "#{index}.\n" \
+      "Deporte: #{deporte}\n" \
+      "🏟️ Cancha: #{cancha}\n" \
+      "📅 Día: #{dia_final}\n" \
+      "🕒 Hora: #{hora}\n" \
+      "📋 Estado: #{formatear_estado_reserva(estado)}"
+  end
 end
+# rubocop: enable Metrics/ClassLength

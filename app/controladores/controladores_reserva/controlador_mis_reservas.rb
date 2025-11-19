@@ -16,7 +16,18 @@ class ControladorMisReservas < ControladorBase
   end
 
   def mostrar_reservas
+    vista.mostrar_menu_reservas
+  end
+
+  # Reservas únicas
+  def mostrar_reservas_unicas
     reservas = @caso_de_uso.obtener_reservas_usuario(user_id.to_s)
+    vista.mostrar_reservas(reservas)
+  end
+
+  # Reservas recurrentes
+  def mostrar_reservas_recurrentes
+    reservas = @caso_de_uso.obtener_reservas_recurrentes_usuario(user_id.to_s)
     vista.mostrar_reservas(reservas)
   end
 end

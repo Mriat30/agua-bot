@@ -504,16 +504,28 @@ describe 'BotClient' do
       app = BotClient.new(token)
       app.run_once
 
+      # PASO 1: Presionar "Mis reservas" -> ahora muestra menú de selección
       when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
       app.run_once
 
+      # Verificar que se mostró el menú de selección
+      expect(
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+          .with(body: hash_including('text' => /¿Qué tipo de reservas querés ver?/i))
+      ).to have_been_made.at_least_once
+
+      # PASO 2: Seleccionar "Reservas únicas"
+      when_i_send_keyboard_updates(token, '¿Qué tipo de reservas querés ver?', 'mis_reservas_unicas')
+      app.run_once
+
+      # Ahora sí se debe llamar al endpoint
       expect(
         a_request(:get, "#{api_url}/usuarios/141733544/reservas")
       ).to have_been_made.once
 
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-        .with(body: hash_including('text' => /No tenés reservas/i))
+          .with(body: hash_including('text' => /No tenés reservas/i))
       ).to have_been_made.at_least_once
     end
 
@@ -548,21 +560,26 @@ describe 'BotClient' do
       app = BotClient.new(token)
       app.run_once
 
+      # PASO 1: Presionar "Mis reservas" -> muestra menú de selección
       when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
       app.run_once
 
       expect(
-        a_request(:get, "#{api_url}/usuarios/141733544/reservas")
-      ).to have_been_made.once
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+          .with(body: hash_including('text' => /¿Qué tipo de reservas querés ver?/i))
+      ).to have_been_made.at_least_once
+
+      when_i_send_keyboard_updates(token, '¿Qué tipo de reservas querés ver?', 'mis_reservas_unicas')
+      app.run_once
 
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-        .with(body: hash_including('text' => /Tus reservas:/i))
+          .with(body: hash_including('text' => /Tus reservas:/i))
       ).to have_been_made.at_least_once
 
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-        .with(body: hash_including('text' => /Futbol/))
+          .with(body: hash_including('text' => /Futbol/))
       ).to have_been_made.at_least_once
     end
   end
