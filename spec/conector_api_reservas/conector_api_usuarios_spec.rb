@@ -19,5 +19,13 @@ describe ConectorApiUsuarios do
         described_class.new(api_url).registrar_usuario(mail, nombre, username)
       end.to raise_error(ErroresUsuarios::EmailYaTomadoError)
     end
+
+    it 'lanza UsernameYaTomadoError cuando la API responde que el username ya existe' do
+      stub_request(:post, "#{api_url}/usuarios")
+        .to_return(status: 409, body: { mensaje: 'Username ya tomado' }.to_json, headers:)
+      expect do
+        described_class.new(api_url).registrar_usuario(mail, nombre, username)
+      end.to raise_error(ErroresUsuarios::UsernameYaTomadoError)
+    end
   end
 end
