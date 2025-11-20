@@ -62,7 +62,7 @@ describe 'BotClient - Reputación' do
       ).to have_been_made.at_least_once
     end
 
-    xit 'bCRU2 - Muestra advertencia al estar restringido' do
+    it 'bCRU2 - Muestra advertencia al estar restringido' do
       stub_request(:get, "#{api_url}/usuarios/141733544").to_return(
         status: 200,
         body: { reputacion: 0.20, restringido: true }.to_json,
