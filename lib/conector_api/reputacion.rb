@@ -11,7 +11,7 @@ class ConectorApiReputacion
   def obtener_reputacion(username)
     @logger&.debug "Obteniendo reputación para usuario #{username}"
 
-    respuesta = obtener_reputacion(username)
+    respuesta = get_reputacion(username)
     procesar_respuesta_reputacion(username, respuesta)
   rescue Faraday::Error => e
     manejar_error_conexion(e)
@@ -27,7 +27,7 @@ class ConectorApiReputacion
 
   private
 
-  def obtener_reputacion(username)
+  def get_reputacion(username)
     Faraday.get("#{@api_url}/usuarios/#{username}") do |req|
       req.headers['Content-Type'] = 'application/json'
     end
@@ -42,6 +42,9 @@ class ConectorApiReputacion
         'reputacion' => datos['reputacion'],
         'restringido' => datos['restringido']
       }
+    when 404
+      @logger&.error "Usuario #{username} no encontrado"
+      raise UsuarioNoRegistradoError, 'Usuario no está registrado'
     end
   end
 end
