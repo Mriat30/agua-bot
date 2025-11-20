@@ -11,13 +11,23 @@ class ConectorApiReputacion
   def obtener_reputacion(username)
     @logger&.debug "Obteniendo reputación para usuario #{username}"
 
-    respuesta = get_reputacion(username)
+    respuesta = obtener_reputacion(username)
     procesar_respuesta_reputacion(username, respuesta)
+  rescue Faraday::Error => e
+    manejar_error_conexion(e)
+  end
+
+  def usuario_restringido?(username)
+    datos = obtener_reputacion(username)
+    datos['restringido']
+  rescue StandardError => e
+    @logger&.error "Error al verificar si usuario está restringido: #{e.message}"
+    raise
   end
 
   private
 
-  def get_reputacion(username)
+  def obtener_reputacion(username)
     Faraday.get("#{@api_url}/usuarios/#{username}") do |req|
       req.headers['Content-Type'] = 'application/json'
     end

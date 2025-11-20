@@ -25,4 +25,18 @@ describe ConectorApiReputacion do
       expect(respuesta['restringido']).to eq(false)
     end
   end
+
+  describe 'usuario_restringido?' do
+    it 'devuelve true cuando la API indica que el usuario está restringido' do
+      stub_request(:get, "#{api_url}/usuarios/#{username}")
+        .to_return(
+          status: 200,
+          body: { reputacion: 2.0, restringido: true }.to_json,
+          headers:
+        )
+
+      conector = described_class.new(api_url, logger)
+      expect(conector.usuario_restringido?(username)).to eq(true)
+    end
+  end
 end
