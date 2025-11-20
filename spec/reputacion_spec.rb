@@ -76,5 +76,18 @@ describe 'BotClient - Reputación' do
           .with(body: hash_including('text' => /restringida|⚠️/i))
       ).to have_been_made.at_least_once
     end
+
+    it 'bCRU3 - Muestra mensaje de usuario no registrado al fallar la reputación' do
+      stub_request(:get, "#{api_url}/usuarios/141733544")
+        .to_raise(UsuarioNoRegistradoError.new('Usuario no registrado'))
+
+      obtener_menu_con_reputacion
+      app.run_once
+
+      expect(
+        a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+          .with(body: hash_including('text' => /Se debe registrar para poder mostrar su reputación/i))
+      ).to have_been_made.at_least_once
+    end
   end
 end

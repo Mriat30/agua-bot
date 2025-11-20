@@ -13,8 +13,11 @@ class ControladorReputacion < ControladorBase
 
       vista = VistaReputacion.new(bot, message)
       vista.mostrar_reputacion(datos_reputacion)
-    rescue UsuarioNoRegistradoError => e
-      send_message("❌ #{e.message}")
+    rescue UsuarioNoRegistradoError
+      send_message('❌ Se debe registrar para poder mostrar su reputación.')
+    rescue StandardError => e
+      @logger&.error "Error al mostrar reputación: #{e.message}"
+      send_message('❌ Hubo un error al obtener tu reputación. Intentá nuevamente.')
     end
   end
 
