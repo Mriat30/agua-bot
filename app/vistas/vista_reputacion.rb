@@ -13,7 +13,7 @@ class VistaReputacion < VistaBase
       estado = 'Tu cuenta está en buen estado'
     end
 
-    mensaje = "#{icono} Tu reputación es del #{porcentaje}% #{estado}"
+    mensaje = "#{icono} Tu reputación es del #{porcentaje}%\n #{estado}"
 
     mandar_mensaje(mensaje)
   end
