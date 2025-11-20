@@ -6,8 +6,8 @@ require_relative '../../casos_de_uso/reservas_caso_de_uso'
 class ControladorMisReservas < ControladorBase
   include Routing
 
-  def initialize(bot, mensaje)
-    super(bot, mensaje)
+  def initialize(bot, mensaje, correlation_id = nil)
+    super(bot, mensaje, correlation_id)
     @caso_de_uso = ReservasCasoDeUso.new(conector_api_reservas)
   end
 

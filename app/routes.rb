@@ -14,12 +14,12 @@ class Routes
   end
 
   # Manejo de mensajes por defecto
-  default do |bot, mensaje|
-    controlador = ControladorRegistracion.new(bot, mensaje)
+  default do |bot, mensaje, correlation_id| # <--- AGREGAR correlation_id
+    controlador = ControladorRegistracion.new(bot, mensaje, correlation_id) # <--- PASAR CID
     unless controlador.manejar_registraciones_pendientes
       # Si está registrado, mostrar menú
       if ControladorRegistracion.registrado?(mensaje.from.id)
-        controlador_menu = ControladorMenu.new(bot, mensaje)
+        controlador_menu = ControladorMenu.new(bot, mensaje, correlation_id) # <--- PASAR CID
         controlador_menu.mostrar
       else
         controlador.mostrar_formulario_registro

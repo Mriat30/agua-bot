@@ -6,8 +6,8 @@ require_relative '../../parsers/reservas_callback_parser'
 class ControladorCancelarReserva < ControladorBase
   include Routing
 
-  def initialize(bot, mensaje)
-    super(bot, mensaje)
+  def initialize(bot, mensaje, correlation_id = nil)
+    super(bot, mensaje, correlation_id)
     @caso_de_uso = ReservasCasoDeUso.new(conector_api_reservas)
     @vista = VistaReservas.new(bot, mensaje)
   end
