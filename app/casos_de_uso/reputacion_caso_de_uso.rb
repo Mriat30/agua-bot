@@ -5,8 +5,9 @@ class ReputacionCasoDeUso
 
   def obtener_reputacion_usuario(username)
     @api.obtener_reputacion(username)
-  rescue StandardError => e
-    puts "ERROR en obtener_reputacion_usuario: #{e.message}"
-    raise
+  end
+
+  def usuario_restringido?(username)
+    @api.usuario_restringido?(username)
   end
 end
