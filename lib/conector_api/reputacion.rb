@@ -45,7 +45,15 @@ class ConectorApiReputacion
     when 404
       @logger&.error "Usuario #{username} no encontrado"
       raise UsuarioNoRegistradoError, 'Usuario no está registrado'
+    else
+      @logger&.error "Error inesperado al obtener reputación: #{respuesta.status}"
+      raise StandardError, 'Error inesperado en el servidor'
     end
+  end
+
+  def manejar_error_conexion(error)
+    @logger&.error "Error de conexión al obtener reputación: #{error.message}"
+    raise StandardError, 'Error de conexión con el servidor'
   end
 end
 

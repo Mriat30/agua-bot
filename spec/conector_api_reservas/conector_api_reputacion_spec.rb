@@ -24,6 +24,18 @@ describe ConectorApiReputacion do
       expect(respuesta['reputacion']).to eq(4.5)
       expect(respuesta['restringido']).to eq(false)
     end
+
+    it 'lanza StandardError cuando la API devuelve un status 500 ' do
+      stub_request(:get, "#{api_url}/usuarios/#{username}")
+        .to_return(status: 500, body: {}.to_json, headers:)
+
+      conector = described_class.new(api_url, logger)
+
+      expect { conector.obtener_reputacion(username) }
+        .to raise_error(StandardError, 'Error inesperado en el servidor')
+
+      expect(logger).to have_received(:error).with(/Error inesperado al obtener reputación: 500/)
+    end
   end
 
   describe 'usuario_restringido?' do
