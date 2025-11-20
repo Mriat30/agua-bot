@@ -25,6 +25,14 @@ describe 'BotClient - Reputación' do
       .to_return(status: 200, body: body.to_json, headers: {})
   end
 
+  def obtener_menu_con_reputacion
+    cuando_envio_texto(token, 'Hola')
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Menú', 'ver_reputacion')
+    app.run_once
+  end
+
   before(:each) do
     ENV['API_URL'] = api_url
     stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
@@ -39,35 +47,33 @@ describe 'BotClient - Reputación' do
       dado_que_estoy_registrado(token)
     end
 
-    xit 'bCRU1 - Al apretar en menu "Ver Reputacion", me muestra mi reputacion con porcentaje con tick verde al no estar restringido' do
-      stub_helper.stub_request_get_reservas_usuario_exito(api_url, '141733544', reservas_cercanas)
+    it 'bCRU1 - Muestra reputación con estado OK cuando no está restringido' do
+      stub_request(:get, "#{api_url}/usuarios/141733544").to_return(
+        status: 200,
+        body: { reputacion: 0.85, restringido: false }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
 
-      cuando_envio_texto(token, 'Hola')
-      entonces_obtengo_menu_con_cancelar(token)
-      app.run_once
-
-      when_i_send_keyboard_updates(token, 'Menú', 'ver_reputacion')
-      app.run_once
+      obtener_menu_con_reputacion
 
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-          .with(body: hash_including('text' => /Usuario no está registrado/i))
+          .with(body: hash_including('text' => /Tu cuenta está en buen estado/i))
       ).to have_been_made.at_least_once
     end
 
-    xit 'bCRU2 - Muestra mensaje de usuario no registrado al fallar la reputación' do
-      stub_request(:get, "#{api_url}/usuarios/141733544/reputacion")
-        .to_raise(StandardError.new('error'))
+    xit 'bCRU2 - Muestra advertencia al estar restringido' do
+      stub_request(:get, "#{api_url}/usuarios/141733544").to_return(
+        status: 200,
+        body: { reputacion: 0.20, restringido: true }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
 
-      cuando_envio_texto(token, 'Hola')
-      app.run_once
-
-      when_i_send_keyboard_updates(token, 'Menú', 'ver_reputacion')
-      app.run_once
+      obtener_menu_con_reputacion
 
       expect(
         a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-          .with(body: hash_including('text' => /Usuario no está registrado/i))
+          .with(body: hash_including('text' => /restringida|⚠️/i))
       ).to have_been_made.at_least_once
     end
   end

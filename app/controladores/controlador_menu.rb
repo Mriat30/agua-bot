@@ -1,8 +1,8 @@
-# app/controladores/controlador_menu.rb
 require_relative 'controlador_base'
 require_relative 'controladores_reserva/controlador_crear_reservas'
 require_relative 'controladores_reserva/controlador_mis_reservas'
 require_relative 'controladores_reserva/controlador_cancelar_reserva'
+require_relative 'controlador_reputacion'
 require_relative '../vistas/vista_menu'
 
 class ControladorMenu < ControladorBase
@@ -23,6 +23,9 @@ class ControladorMenu < ControladorBase
 
     when 'reservar_recurrente'
       ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_recurrente
+
+    when 'ver_reputacion'
+      ControladorReputacion.new(bot, mensaje).mostrar_reputacion
     end
   end
 
@@ -36,6 +39,10 @@ class ControladorMenu < ControladorBase
     when 'mis_reservas_recurrentes'
       ControladorMisReservas.new(bot, mensaje).mostrar_reservas_recurrentes
     end
+  end
+
+  on_response_to 'ver_reputacion' do |bot, mensaje|
+    ControladorReputacion.new(bot, mensaje).mostrar_reputacion
   end
 
   def mostrar
