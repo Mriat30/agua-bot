@@ -98,6 +98,7 @@ class ControladorRegistracion < ControladorBase
   def registrar_usuario_y_notificar(nombre, email)
     self.class.sistema.registrar(nombre, email, user_id.to_s)
     vista.mostrar_registro_exitoso
+    VistaMenu.new(bot, message).mostrar_menu_usuario_registrado
   rescue StandardError => e
     manejar_error_registro(e, email)
   end
