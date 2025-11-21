@@ -9,8 +9,8 @@ require 'date'
 class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassLength
   include Routing
 
-  def initialize(bot, mensaje, correlation_id = nil)
-    super(bot, mensaje, correlation_id)
+  def initialize(bot, mensaje)
+    super(bot, mensaje)
     @caso_de_uso = ReservasCasoDeUso.new(conector_api_reservas)
     @sistema_deporte = SistemaDeportes.new(conector_api_deportes)
     @vista = VistaCrearReserva.new(bot, mensaje)

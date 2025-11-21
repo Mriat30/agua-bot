@@ -48,47 +48,15 @@ class BotClient
     Telegram::Bot::Client.run(@token, logger: @logger) { |bot| block.call bot }
   end
 
-  # rubocop:disable Metrics/AbcSize
   def escuchar_mensajes(bot)
     bot.listen do |message|
-      chat_id = extract_chat_id(message)
-      message_id = extract_message_id(message)
-
-      correlation_id = "cid:#{chat_id}-#{message_id}"
-      Thread.current[:cid] = correlation_id
-
-      SemanticLogger.tagged(correlation_id) do
-        @logger.debug "From: @#{message.from&.username}, message: #{message.inspect}"
-        @manejador.handle(bot, message)
-      end
+      @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
+      @manejador.handle(bot, message)
     rescue StandardError => e
       @logger.fatal "Error manejando mensaje: #{e.message}"
       @logger.fatal e.backtrace.join("\n")
     end
   rescue StandardError => e
     @logger.fatal e.message
-  end
-  # rubocop:enable Metrics/AbcSize
-
-  def extract_chat_id(message)
-    case message
-    when Telegram::Bot::Types::Message
-      message.chat.id
-    when Telegram::Bot::Types::CallbackQuery
-      message.message.chat.id
-    else
-      'unknown_chat'
-    end
-  end
-
-  def extract_message_id(message)
-    case message
-    when Telegram::Bot::Types::Message
-      message.message_id
-    when Telegram::Bot::Types::CallbackQuery
-      message.message.message_id
-    else
-      'unknown_msg'
-    end
   end
 end
