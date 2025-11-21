@@ -127,11 +127,11 @@ class VistaMisReservas < VistaBase
     cancha  = content['cancha'] || content['cancha_id'] || 'N/A'
     hora    = content['hora'] || 'sin hora'
     estado  = content['estado'] || 'activa'
-    dia_final = content[:dia] || 'sin fecha'
+    fecha = content['fecha'] || 'sin fecha'
     "#{index}.\n" \
       "Deporte: #{deporte}\n" \
       "🏟️ Cancha: #{cancha}\n" \
-      "📅 Día: #{dia_final}\n" \
+      "📅 Día: #{fecha}\n" \
       "🕒 Hora: #{hora}\n" \
       "📋 Estado: #{formatear_estado_reserva(estado)}"
   end
