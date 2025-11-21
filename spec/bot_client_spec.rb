@@ -346,6 +346,10 @@ describe 'BotClient' do
     cuando_envio_texto(token, 'Usuario Nuevo')
     entonces_obtengo_texto(token, 'Registro exitoso!')
     app.run_once
+    # expect(
+    #  a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    #    .with(body: hash_including('text' => 'Menú'))
+    # ).to have_been_made.at_least_once
   end
 
   it 'dado que estoy registrado, cuando envío un texto, obtengo opción reservar en el menú' do
