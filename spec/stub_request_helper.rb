@@ -67,7 +67,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   def stub_request_post_reserva_exito
     stub_request(:post, "#{@api_url}/reservas").with(
       headers: { 'Content-Type' => 'application/json' },
-      body: hash_including(username: String, deporte: String, fecha: String, hora: String, cancha: String)
+      body: hash_including(tipo: 'unica', cancha_id: String, username: String, deporte: String, fecha: String, hora: String)
     ).to_return(
       status: 201,
       body: {
@@ -170,7 +170,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   def stub_request_post_reserva_falla
     stub_request(:post, "#{@api_url}/reservas").with(
       headers: { 'Content-Type' => 'application/json' },
-      body: hash_including(username: String, deporte: String, fecha: String, hora: String, cancha: String)
+      body: hash_including(tipo: 'unica', cancha_id: String, username: String, deporte: String, fecha: String, hora: String)
     ).to_return(
       status: 409,
       body: {
