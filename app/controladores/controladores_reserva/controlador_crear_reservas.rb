@@ -143,7 +143,9 @@ class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassL
     case resultado
     when :restringido
       @vista.mostrar_error_restriccion
-    when false
+    when :conflicto
+      @vista.mostrar_error_conflicto_horario
+    when :pedido_invalido, false
       @vista.mostrar_error_reserva
     else
       if tipo_reserva == 'recurrente'

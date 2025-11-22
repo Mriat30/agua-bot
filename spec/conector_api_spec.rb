@@ -73,7 +73,7 @@ describe ConectorApi do
 
     conector_api = described_class.new(api_url)
     reserva = conector_api.registrar_reserva('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
-    expect(reserva).to be_falsey
+    expect(reserva).to eq(:pedido_invalido)
   end
 
   it 'horarios_disponibles_cancha llama a la api con cancha_id y fecha' do
@@ -108,7 +108,7 @@ describe ConectorApi do
       conector_api = described_class.new(api_url)
       resultado = conector_api.registrar_reserva_recurrente(username, 'Futbol', 'Lunes', '10:00', 1)
 
-      expect(resultado).to be_falsey
+      expect(resultado).to eq(:pedido_invalido)
     end
   end
 end

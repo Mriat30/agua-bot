@@ -77,6 +77,10 @@ class VistaCrearReserva < VistaBase
     )
   end
 
+  def mostrar_error_conflicto_horario
+    mandar_mensaje('❌ No se puede realizar reservas en diferentes canchas al mismo horario.')
+  end
+
   def mostrar_error_reserva
     mandar_mensaje('❌ Turno ocupado, intente con otro horario.')
   end

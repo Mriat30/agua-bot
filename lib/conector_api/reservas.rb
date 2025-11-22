@@ -9,6 +9,11 @@ require_relative '../../app/modelos/turno'
 require_relative '../../app/modelos/usuario'
 
 class ConectorApiReservas # rubocop:disable Metrics/ClassLength
+  SUCCESS = :ok
+  RESTRICTED = :restringido
+  CONFLICT = :conflicto
+  BAD_REQUEST = :pedido_invalido
+
   def initialize(api_url, logger)
     @api_url = api_url
     @logger = logger
@@ -87,7 +92,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   def registrar_reserva(username, deporte, fecha, horario, cancha)
     @logger&.info "Registrando reserva: usuario=#{username}, deporte=#{deporte}, fecha=#{fecha}, hora=#{horario}, cancha=#{cancha}"
     respuesta = enviar_solicitud_reserva(username, deporte, fecha, horario, cancha)
-    procesar_respuesta_registrar_reserva(respuesta)
+    procesar_respuesta_reserva(respuesta, true)
   rescue Faraday::Error => e
     @logger&.error "Error de conexión al registrar reserva: #{e.message}"
     raise StandardError
@@ -111,7 +116,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   def registrar_reserva_recurrente(username, deporte, dia_semana, hora, cancha_id)
     @logger&.info "Registrando reserva recurrente: usuario=#{username}, deporte=#{deporte}, dia=#{dia_semana}, hora=#{hora}, cancha=#{cancha_id}"
     respuesta = enviar_solicitud_reserva_recurrente(username, deporte, dia_semana, hora, cancha_id)
-    procesar_respuesta_registrar_reserva_recurrente(respuesta)
+    procesar_respuesta_reserva(respuesta, false)
   rescue Faraday::Error => e
     @logger&.error "Error de conexión al registrar reserva recurrente: #{e.message}"
     raise StandardError
@@ -192,29 +197,55 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     end
   end
 
-  def procesar_respuesta_registrar_reserva(respuesta)
+  def procesar_respuesta_reserva(respuesta, unica)
     status = respuesta.status
 
-    handlers = {
-      201 => lambda do
-        @logger&.info 'Reserva registrada exitosamente'
-        construir_reserva(JSON.parse(respuesta.body))
-      end,
+    resultado = mapear_resultado_reserva(status)
 
-      403 => lambda do
-        @logger&.warn 'Usuario restringido: no puede reservar'
-        :restringido
-      end,
+    interpretar_resultado_reserva(resultado, respuesta, unica)
+  end
 
-      409 => lambda do
-        @logger&.warn 'Conflicto al registrar reserva: turno ocupado'
-        false
-      end
-    }
+  def mapear_resultado_reserva(status)
+    {
+      201 => :ok,
+      400 => :conflicto,
+      403 => :restringido,
+      409 => :pedido_invalido
+    }[status]
+  end
 
-    return handlers[status].call if handlers.key?(status)
+  def interpretar_resultado_reserva(resultado, respuesta, unica)
+    case resultado
+    when :ok
+      manejar_exito_reserva(respuesta, unica)
+    when :conflicto, :restringido, :pedido_invalido
+      manejar_error_reserva(resultado)
+    else
+      manejar_error_desconocido(resultado)
+    end
+  end
 
-    @logger&.error "Error al registrar reserva: status #{status}"
+  def manejar_exito_reserva(respuesta, unica)
+    @logger&.info 'Reserva registrada exitosamente'
+    data = JSON.parse(respuesta.body)
+    unica ? construir_reserva(data) : data
+  end
+
+  def manejar_error_reserva(resultado)
+    case resultado
+    when :conflicto
+      @logger&.warn 'Solicitud inválida: conflicto con otra reserva del usuario'
+    when :restringido
+      @logger&.warn 'Usuario restringido: no puede reservar'
+    when :pedido_invalido
+      @logger&.warn 'Pedido inválido: turno ocupado'
+    end
+
+    resultado
+  end
+
+  def manejar_error_desconocido(resultado)
+    @logger&.error "Resultado inesperado al registrar reserva: #{resultado}"
     raise StandardError
   end
 
@@ -263,20 +294,6 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.body = body.to_json
-    end
-  end
-
-  def procesar_respuesta_registrar_reserva_recurrente(respuesta)
-    case respuesta.status
-    when 201
-      @logger&.info 'Reserva recurrente registrada exitosamente'
-      JSON.parse(respuesta.body)
-    when 403
-      @logger&.warn 'Usuario restringido: no puede reservar'
-      :restringido
-    when 409
-      @logger&.warn 'Conflicto al registrar reserva recurrente: slot ocupado'
-      false
     end
   end
 end
