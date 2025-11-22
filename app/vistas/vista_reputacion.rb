@@ -7,13 +7,13 @@ class VistaReputacion < VistaBase
 
     if restringido
       icono = '⚠️'
-      estado = 'Estás restringido temporalmente'
+      estado = "Estás restringido: tu reputación es menor o igual al 50% requerido. \n Actualmente no podés realizar reservas recurrentes y solo podés hacer una reserva única a la vez. \n Para poder aumentar tu reputación, tenés que asistir a tus reservas."
     else
       icono = '✅'
       estado = 'Tu cuenta está en buen estado'
     end
 
-    mensaje = "#{icono} Tu reputación es del #{porcentaje}%\n #{estado}"
+    mensaje = "#{icono} Tu reputación es del #{porcentaje}%\n\n #{estado}"
 
     mandar_mensaje(mensaje)
   end
