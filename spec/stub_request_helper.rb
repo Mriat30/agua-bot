@@ -405,10 +405,11 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   end
 
   def stub_request_post_reserva_recurrente_exito(api_url, params)
-    stub_request(:post, "#{api_url}/reservas/recurrentes")
+    stub_request(:post, "#{api_url}/reservas")
       .with(
         headers: { 'Content-Type' => 'application/json' },
         body: hash_including(
+          'tipo' => 'recurrente',
           username: params[:username],
           deporte: params[:deporte],
           dia_semana: params[:dia_semana],
@@ -432,10 +433,10 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   end
 
   def stub_request_post_reserva_recurrente_falla_conflicto(api_url)
-    stub_request(:post, "#{api_url}/reservas/recurrentes")
+    stub_request(:post, "#{api_url}/reservas")
       .with(
         headers: { 'Content-Type' => 'application/json' },
-        body: hash_including(username: String, deporte: String)
+        body: hash_including(tipo: 'recurrente', username: String, deporte: String)
       )
       .to_return(
         status: 409,

@@ -253,13 +253,14 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   def enviar_solicitud_reserva_recurrente(username, deporte, dia_semana, hora, cancha_id)
     body = {
+      'tipo' => 'recurrente',
       'username' => username,
       'deporte' => deporte,
       'dia_semana' => dia_semana,
       'hora' => hora,
       'cancha_id' => cancha_id
     }
-    Faraday.post("#{@api_url}/reservas/recurrentes") do |req|
+    Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.body = body.to_json
     end
