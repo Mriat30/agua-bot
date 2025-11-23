@@ -234,7 +234,7 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
   def stub_canchas_por_deporte(deporte, canchas)
     stub_request(
       :get,
-      "#{@api_url}/canchas?deporte=#{deporte}"
+      "#{@api_url}/canchas?deporte=#{deporte}&activa=true"
     ).to_return(
       status: 200,
       body: { canchas: }.to_json,
