@@ -16,7 +16,8 @@ class VistaMenu < VistaBase
   def mostrar_opciones_reserva
     botones = [
       [crear_boton('Único', 'reservar_unica')],
-      [crear_boton('Recurrente', 'reservar_recurrente')]
+      [crear_boton('Recurrente', 'reservar_recurrente')],
+      [crear_boton('Abierta', 'reservar_abierta')]
     ]
     markup = crear_teclado(botones)
 

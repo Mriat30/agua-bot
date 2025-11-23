@@ -100,6 +100,26 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
     )
   end
 
+  def stub_request_post_reserva_abierta_exito_dos
+    stub_request(:post, "#{@api_url}/reservas").with(
+      headers: { 'Content-Type' => 'application/json' },
+      body: hash_including(tipo: 'abierta', cancha_id: String, username: String, deporte: String, fecha: String, hora: String)
+    ).to_return(
+      status: 201,
+      body: {
+        id: 123,
+        cancha: 5,
+        cancha_id: 5,
+        usuario: '0000000000',
+        deporte: 'Futbol',
+        fecha_y_hora: '2023-09-01T10:00:00Z',
+        descripcion_cancha: 'Cancha de Futbol 1', # ← AGREGAR ESTA LÍNEA
+        mensaje: 'Reserva registrada con éxito'
+      }.to_json,
+      headers: { 'Content-Type' => 'application/json' }
+    )
+  end
+
   def stub_request_get_usuario_registrado_exito(username = nil)
     if username
       stub_request(:get, "#{@api_url}/usuarios/#{username}").with(headers: {
@@ -489,6 +509,18 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
           'User-Agent' => 'Faraday v2.7.4'
         }
       )
+      .to_return(
+        status: 200,
+        body: { horarios_disponibles: horarios }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_horarios_disponibles_cancha_abierta(cancha_id, fecha, horarios = ['09:00', '10:00', '11:00'])
+    fecha_param = fecha.respond_to?(:strftime) ? fecha.strftime('%Y-%m-%d') : fecha.to_s
+
+    stub_request(:get, "#{@api_url}/canchas/#{cancha_id}/disponibles_abiertas")
+      .with(query: { 'fecha' => fecha_param })
       .to_return(
         status: 200,
         body: { horarios_disponibles: horarios }.to_json,

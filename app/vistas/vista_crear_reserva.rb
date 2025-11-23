@@ -70,6 +70,15 @@ class VistaCrearReserva < VistaBase
     mandar_mensaje(texto)
   end
 
+  def mostrar_confirmacion_reserva_abierta(deporte, dia, hora, descripcion)
+    texto = "✅ ¡Reserva abierta realizada!\n" \
+            "Deporte: #{deporte}\n" \
+            "Día: #{dia}\n" \
+            "Hora: #{hora}\n" \
+            "Descripción: #{descripcion}\n"
+    mandar_mensaje(texto)
+  end
+
   def mostrar_error_restriccion
     mandar_mensaje(
       "🚫 No podés realizar una reserva porque estás restringido.\n" \

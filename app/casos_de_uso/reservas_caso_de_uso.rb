@@ -30,6 +30,13 @@ class ReservasCasoDeUso
     puts "ERROR en registrar_reserva_recurrente: #{e.message}"
   end
 
+  def registrar_reserva_abierta(username, deporte, dia, hora, cancha_id)
+    @api.registrar_reserva_abierta(username, deporte, dia, hora, cancha_id)
+  rescue StandardError => e
+    puts "ERROR en registrar_reserva_abierta: #{e.message}"
+    false
+  end
+
   def obtener_reservas_recurrentes_usuario(username)
     @api.reservas_recurrentes_usuario(username)
   end

@@ -104,6 +104,11 @@ class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassL
     @vista.mostrar_deportes(deportes, 'recurrente')
   end
 
+  def iniciar_flujo_abierta
+    deportes = @sistema_deporte.deportes_disponibles
+    @vista.mostrar_deportes(deportes, 'abierta')
+  end
+
   def mostrar_canchas(deporte, tipo_reserva = 'unica')
     canchas = sistema.canchas_por_deporte(deporte)
     @vista.mostrar_canchas(canchas, deporte, tipo_reserva)
@@ -120,8 +125,12 @@ class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassL
   end
 
   def mostrar_horarios_opciones(deporte, cancha_id, dia, tipo_reserva = 'unica')
-    fecha = Date.strptime(dia, '%d-%m-%Y')
-    horarios = sistema.horarios_disponibles_cancha(cancha_id, fecha)
+    if tipo_reserva == 'abierta'
+      horarios = sistema.horarios_disponibles_cancha_abierta(cancha_id, dia)
+    else
+      fecha = Date.strptime(dia, '%d-%m-%Y')
+      horarios = sistema.horarios_disponibles_cancha(cancha_id, fecha)
+    end
     @vista.mostrar_horarios(horarios, dia, deporte, cancha_id, tipo_reserva)
   end
 
@@ -143,8 +152,11 @@ class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassL
     when :ok
       descripcion = resultado.data['descripcion_cancha']
 
-      if tipo_reserva == 'recurrente'
+      case tipo_reserva
+      when 'recurrente'
         @vista.mostrar_confirmacion_reserva_recurrente(deporte, dia, hora, descripcion)
+      when 'abierta'
+        @vista.mostrar_confirmacion_reserva_abierta(deporte, dia, hora, descripcion)
       else
         @vista.mostrar_confirmacion_reserva(deporte, dia, hora, descripcion)
       end
@@ -154,8 +166,11 @@ class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassL
   end
 
   def registrar_segun_tipo(tipo_reserva, deporte, cancha_id, dia, hora)
-    if tipo_reserva == 'recurrente'
+    case tipo_reserva
+    when 'recurrente'
       @caso_de_uso.registrar_reserva_recurrente(user_id.to_s, deporte, dia, hora, cancha_id)
+    when 'abierta'
+      @caso_de_uso.registrar_reserva_abierta(user_id.to_s, deporte, dia, hora, cancha_id)
     else
       @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
     end

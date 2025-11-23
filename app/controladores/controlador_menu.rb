@@ -35,6 +35,8 @@ class ControladorMenu < ControladorBase
 
     when 'reservar_recurrente'
       ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_recurrente
+    when 'reservar_abierta'
+      ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_abierta
     end
   end
 

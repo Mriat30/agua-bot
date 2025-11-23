@@ -163,7 +163,8 @@ def then_i_get_reservation_type_keyboard(token)
   reply_markup = {
     inline_keyboard: [
       [{ 'text' => 'Único', 'callback_data' => 'reservar_unica' }],
-      [{ 'text' => 'Recurrente', 'callback_data' => 'reservar_recurrente' }]
+      [{ 'text' => 'Recurrente', 'callback_data' => 'reservar_recurrente' }],
+      [{ 'text' => 'Abierta', 'callback_data' => 'reservar_abierta' }]
     ]
   }.to_json
 
