@@ -22,10 +22,10 @@ describe 'Cancelar reserva recurrente' do
   def entonces_obtengo_menu_principal(token)
     json_keyboard = {
       inline_keyboard: [
-        [{ text: 'Reservar turno único', callback_data: 'reservar_unica' }],
+        [{ text: 'Único', callback_data: 'reservar_unica' }],
         [{ text: 'Mis reservas', callback_data: 'mis_reservas' }],
         [{ text: 'Cancelar reserva', callback_data: 'cancelar_reserva' }],
-        [{ text: 'Reservar turno recurrente', callback_data: 'reservar_recurrente' }]
+        [{ text: 'Recurrente', callback_data: 'reservar_recurrente' }]
       ]
     }.to_json
 

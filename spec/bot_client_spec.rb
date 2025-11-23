@@ -162,8 +162,8 @@ def then_i_get_reservation_type_keyboard(token)
   body = { "ok": true, "result": { "message_id": 99 } }
   reply_markup = {
     inline_keyboard: [
-      [{ 'text' => 'Reservar turno único', 'callback_data' => 'reservar_unica' }],
-      [{ 'text' => 'Reservar turno recurrente', 'callback_data' => 'reservar_recurrente' }]
+      [{ 'text' => 'Único', 'callback_data' => 'reservar_unica' }],
+      [{ 'text' => 'Recurrente', 'callback_data' => 'reservar_recurrente' }]
     ]
   }.to_json
 
