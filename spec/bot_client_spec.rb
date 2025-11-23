@@ -158,6 +158,26 @@ def then_i_get_sport_selection_keyboard(token)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def then_i_get_reservation_type_keyboard(token)
+  body = { "ok": true, "result": { "message_id": 99 } }
+  reply_markup = {
+    inline_keyboard: [
+      [{ 'text' => 'Reservar turno único', 'callback_data' => 'reservar_unica' }],
+      [{ 'text' => 'Reservar turno recurrente', 'callback_data' => 'reservar_recurrente' }]
+    ]
+  }.to_json
+
+  exact_body = {
+    'chat_id' => '141733544',
+    'reply_markup' => reply_markup,
+    'text' => '¿Qué tipo de reserva querés hacer?'
+  }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(body: exact_body)
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
 def procesar_respuesta_registrar_reserva(respuesta)
   status = respuesta.status
   return construir_reserva(JSON.parse(respuesta.body)) if status == 201
@@ -388,6 +408,7 @@ describe 'BotClient' do
     # Stubs de Telegram
     entonces_obtengo_boton_reservar(token)
     then_i_get_sport_selection_keyboard(token)
+    then_i_get_reservation_type_keyboard(token)
 
     # Registrar usuario
     dado_que_estoy_registrado(token)
@@ -398,7 +419,11 @@ describe 'BotClient' do
     app.run_once
 
     # 2. Hacer click en 'Reservar'
-    when_i_send_keyboard_updates(token, 'Menú', 'reservar_unica')
+    when_i_send_keyboard_updates(token, 'Menú', 'reservar')
+    app.run_once
+
+    # 2. Hacer click en 'Reservar'
+    when_i_send_keyboard_updates(token, '¿Qué tipo de reserva querés hacer?', 'reservar_unica')
 
     # 3. Este run_once llama a la API externa (stubbeada) y luego intenta enviar
     app.run_once

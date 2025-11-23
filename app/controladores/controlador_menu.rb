@@ -12,8 +12,8 @@ class ControladorMenu < ControladorBase
     data = mensaje.data
 
     case data
-    when 'reservar_unica'
-      ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_unica
+    when 'reservar'
+      VistaMenu.new(bot, mensaje).mostrar_opciones_reserva
 
     when 'cancelar_reserva'
       ControladorCancelarReserva.new(bot, mensaje).mostrar_opciones_cancelacion
@@ -21,11 +21,20 @@ class ControladorMenu < ControladorBase
     when 'mis_reservas'
       ControladorMisReservas.new(bot, mensaje).mostrar_reservas
 
-    when 'reservar_recurrente'
-      ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_recurrente
-
     when 'ver_reputacion'
       ControladorReputacion.new(bot, mensaje).mostrar_reputacion
+    end
+  end
+
+  on_response_to '¿Qué tipo de reserva querés hacer?' do |bot, mensaje|
+    data = mensaje.data
+
+    case data
+    when 'reservar_unica'
+      ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_unica
+
+    when 'reservar_recurrente'
+      ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_recurrente
     end
   end
 
