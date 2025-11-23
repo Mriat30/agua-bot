@@ -94,7 +94,7 @@ class VistaMisReservas < VistaBase
   def mostrar_reserva_unica(reserva, index)
     "#{index}.\n" \
       "Deporte: #{reserva.deporte}\n" \
-      "🏟️ Cancha: #{reserva.cancha}\n" \
+      "️🏟️ Descripción: #{reserva.descripcion}\n" \
       "📅 Día: #{reserva.fecha_y_hora&.strftime('%d/%m/%Y') || 'sin fecha'}\n" \
       "🕒 Hora: #{reserva.fecha_y_hora&.strftime('%H:%M') || 'sin hora'}"
   end
@@ -102,7 +102,7 @@ class VistaMisReservas < VistaBase
   def mostrar_reserva_recurrente(reserva, index)
     "#{index}. 🔁\n" \
       "Deporte: #{reserva.cancha.deporte}\n" \
-      "🏟️ Cancha: #{reserva.cancha.id}\n" \
+      "️🏟️ Descripción: #{reserva.cancha.descripcion}\n" \
       "📅 Día: Todos los #{traducir_dia(reserva.turno.dia_semana)}\n" \
       "🕒 Hora: #{reserva.turno.hora}\n" \
       "📋 Estado: #{formatear_estado_reserva(reserva.estado)}"
@@ -110,13 +110,13 @@ class VistaMisReservas < VistaBase
 
   def mostrar_reserva_recurrente_realizada(index, content)
     deporte = content['deporte'] || 'desconocido'
-    cancha  = content['cancha'] || content['cancha_id'] || 'N/A'
     hora    = content['hora'] || 'sin hora'
     dia = content[:dia_semana] || 'sin día'
+    descripcion = content['descripcion_cancha']
 
     "#{index}. 🔁recu resevas\n" \
       "Deporte: #{deporte}\n" \
-      "🏟️ Cancha: #{cancha}\n" \
+      "️🏟️ Descripción: #{descripcion}\n" \
       "📅 Día: Todos los #{traducir_dia(dia)}\n" \
       "🕒 Hora: #{hora}\n" \
       "📋 Estado: #{formatear_estado_reserva(reserva.estado)}"
@@ -124,13 +124,15 @@ class VistaMisReservas < VistaBase
 
   def mostrar_reserva_unica_realizada(index, content)
     deporte = content['deporte'] || 'desconocido'
-    cancha  = content['cancha'] || content['cancha_id'] || 'N/A'
     hora    = content['hora'] || 'sin hora'
     estado  = content['estado'] || 'activa'
     fecha = content['fecha'] || 'sin fecha'
+    descripcion = content['descripcion_cancha']
+
+    puts "Content: #{content.inspect}"
     "#{index}.\n" \
       "Deporte: #{deporte}\n" \
-      "🏟️ Cancha: #{cancha}\n" \
+      "️🏟️ Descripción: #{descripcion}\n" \
       "📅 Día: #{fecha}\n" \
       "🕒 Hora: #{hora}\n" \
       "📋 Estado: #{formatear_estado_reserva(estado)}"

@@ -77,4 +77,17 @@ describe ConectorApiUsuarios do
       end.to raise_error(ErroresUsuarios::EmailRequeridoError)
     end
   end
+
+  it 'incluye la descripción de la cancha al obtener reservas_usuario' do
+    response_body = [{ 'estado' => 'pendiente', 'descripcion_cancha' => 'Cancha principal césped sintético' }].to_json
+
+    stub_request(:get, "#{api_url}/usuarios/#{username}/reservas")
+      .to_return(status: 200, body: response_body)
+
+    conector_api = ConectorApiReservas.new(api_url, nil)
+    reservas = conector_api.reservas_usuario(username)
+
+    expect(reservas.first['descripcion_cancha'])
+      .to eq('Cancha principal césped sintético')
+  end
 end

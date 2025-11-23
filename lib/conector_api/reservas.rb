@@ -72,7 +72,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     ReservaRecurrente.new(
       reserva_data['id'],
       Usuario.new(reserva_data['usuario'] || reserva_data['username']),
-      Cancha.new(reserva_data['cancha_id'] || reserva_data['cancha'], nil, reserva_data['deporte']),
+      Cancha.new(reserva_data['cancha_id'] || reserva_data['cancha'], reserva_data['descripcion_cancha'], reserva_data['deporte']),
       Turno.new(reserva_data['hora'], reserva_data['dia_semana']),
       reserva_data['estado'] || 'activa'
     )
@@ -87,7 +87,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       reserva_data['usuario'] || reserva_data['username'],
       reserva_data['deporte'],
       reserva_data['cancha_id'] || reserva_data['cancha'],
-      fecha_y_hora
+      fecha_y_hora,
+      reserva_data['descripcion_cancha']
     )
   end
 
