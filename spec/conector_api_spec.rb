@@ -73,7 +73,7 @@ describe ConectorApi do
 
     conector_api = described_class.new(api_url)
     reserva = conector_api.registrar_reserva('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
-    expect(reserva).to eq(:pedido_invalido)
+    expect(reserva.status).to eq(:pedido_invalido)
   end
 
   it 'horarios_disponibles_cancha llama a la api con cancha_id y fecha' do
@@ -88,18 +88,13 @@ describe ConectorApi do
 
   describe 'reservas recurrentes' do
     it 'registrar_reserva_recurrente llama a la api con username, deporte, dia_semana, hora y cancha_id' do
-      stub_request_helper.stub_request_post_reserva_recurrente_exito(api_url, {
-                                                                       username:,
-                                                                       deporte: 'Futbol',
-                                                                       dia_semana: 'Lunes',
-                                                                       hora: '10:00',
-                                                                       cancha_id: 1
-                                                                     })
+      stub_request_helper.stub_request_post_reserva_recurrente_exito(api_url, { username:, deporte: 'Futbol', dia_semana: 'Lunes', hora: '10:00', cancha_id: 1 })
 
       conector_api = described_class.new(api_url)
       resultado = conector_api.registrar_reserva_recurrente(username, 'Futbol', 'Lunes', '10:00', 1)
 
-      expect(resultado['mensaje']).to eq('Reserva recurrente registrada con éxito')
+      expect(resultado.status).to eq(:ok)
+      expect(resultado.data['mensaje']).to eq('Reserva recurrente registrada con éxito')
     end
 
     it 'registrar_reserva_recurrente devuelve false cuando el slot está ocupado' do
@@ -108,7 +103,8 @@ describe ConectorApi do
       conector_api = described_class.new(api_url)
       resultado = conector_api.registrar_reserva_recurrente(username, 'Futbol', 'Lunes', '10:00', 1)
 
-      expect(resultado).to eq(:pedido_invalido)
+      expect(resultado).to be_a(ConectorApiReservas::RespuestaReserva)
+      expect(resultado.status).to eq(:pedido_invalido)
     end
   end
 end

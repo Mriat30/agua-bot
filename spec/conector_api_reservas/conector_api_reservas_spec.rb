@@ -103,4 +103,19 @@ describe ConectorApiReservas do
         .with(query: { 'cancelable' => 'false', 'recurrente' => 'true' })  # ✅ false
     ).to have_been_made.once
   end
+
+  it 'se incluye la descripción de la cancha al registrar la reserva' do
+    conector_api = described_class.new(api_url, nil)
+
+    stub_request(:post, "#{api_url}/reservas").to_return(status: 201,
+                                                         body: {
+                                                           'fecha_hora' => '25-11-2025 14:00',
+                                                           'descripcion' => 'Cancha de césped sintético'
+                                                         }.to_json)
+
+    resultado = conector_api.registrar_reserva(username, 'Fútbol', '25-11-2025', '14:00', 1)
+
+    expect(resultado.status).to eq(:ok)
+    expect(resultado.data['descripcion']).to eq('Cancha de césped sintético')
+  end
 end

@@ -14,6 +14,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   CONFLICT = :conflicto
   BAD_REQUEST = :pedido_invalido
 
+  RespuestaReserva = Struct.new(:status, :data)
+
   def initialize(api_url, logger)
     @api_url = api_url
     @logger = logger
@@ -227,21 +229,23 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   def manejar_exito_reserva(respuesta, unica)
     @logger&.info 'Reserva registrada exitosamente'
+    puts "Respuesta reserva exitosa: #{respuesta.body}"
     data = JSON.parse(respuesta.body)
     unica ? construir_reserva(data) : data
+    RespuestaReserva.new(status: :ok, data:)
   end
 
   def manejar_error_reserva(resultado)
     case resultado
     when :conflicto
-      @logger&.warn 'Solicitud inválida: conflicto con otra reserva del usuario'
+      @logger&.warn 'Solicitud inválida: conflicto'
     when :restringido
-      @logger&.warn 'Usuario restringido: no puede reservar'
+      @logger&.warn 'Usuario restringido'
     when :pedido_invalido
       @logger&.warn 'Pedido inválido: turno ocupado'
     end
 
-    resultado
+    RespuestaReserva.new(status: resultado)
   end
 
   def manejar_error_desconocido(resultado)

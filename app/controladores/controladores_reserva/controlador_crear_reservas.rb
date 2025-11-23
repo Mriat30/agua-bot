@@ -131,28 +131,33 @@ class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassL
   end
 
   def confirmar_reserva(tipo_reserva, deporte, cancha_id, dia, hora)
-    puts "Registrando reserva para #{deporte} el #{dia} a las #{hora} en la cancha #{cancha_id}"
+    resultado = registrar_segun_tipo(tipo_reserva, deporte, cancha_id, dia, hora)
 
-    resultado =
-      if tipo_reserva == 'recurrente'
-        @caso_de_uso.registrar_reserva_recurrente(user_id.to_s, deporte, dia, hora, cancha_id)
-      else
-        @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
-      end
-
-    case resultado
+    case resultado.status
     when :restringido
       @vista.mostrar_error_restriccion
     when :conflicto
       @vista.mostrar_error_conflicto_horario
-    when :pedido_invalido, false
+    when :pedido_invalido
       @vista.mostrar_error_reserva
-    else
+    when :ok
+      descripcion = resultado.data['descripcion_cancha']
+
       if tipo_reserva == 'recurrente'
-        @vista.mostrar_confirmacion_reserva_recurrente(deporte, dia, hora, cancha_id)
+        @vista.mostrar_confirmacion_reserva_recurrente(deporte, dia, hora, descripcion)
       else
-        @vista.mostrar_confirmacion_reserva(deporte, dia, hora, cancha_id)
+        @vista.mostrar_confirmacion_reserva(deporte, dia, hora, descripcion)
       end
+    else
+      @vista.mostrar_error_reserva
+    end
+  end
+
+  def registrar_segun_tipo(tipo_reserva, deporte, cancha_id, dia, hora)
+    if tipo_reserva == 'recurrente'
+      @caso_de_uso.registrar_reserva_recurrente(user_id.to_s, deporte, dia, hora, cancha_id)
+    else
+      @caso_de_uso.registrar_reserva(user_id.to_s, deporte, dia, hora, cancha_id)
     end
   end
 

@@ -60,8 +60,8 @@ class VistaCrearReserva < VistaBase
     mandar_mensaje('Seleccione el horario', reply_markup: markup)
   end
 
-  def mostrar_confirmacion_reserva(deporte, dia, hora, cancha_id)
-    texto = "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora} \nCancha: #{cancha_id}"
+  def mostrar_confirmacion_reserva(deporte, dia, hora, descripcion)
+    texto = "✅ ¡Reserva realizada!\nDeporte: #{deporte}\nDía: #{dia}\nHora: #{hora} \nDescripción: #{descripcion}"
     mandar_mensaje(texto)
   end
 
