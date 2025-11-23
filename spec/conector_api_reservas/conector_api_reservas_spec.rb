@@ -103,4 +103,38 @@ describe ConectorApiReservas do
         .with(query: { 'cancelable' => 'false', 'recurrente' => 'true' })  # ✅ false
     ).to have_been_made.once
   end
+
+  describe 'reservas abiertas' do
+    it 'registrar_reserva_abierta llama a la api y devuelve la reserva cuando es exitosa' do
+      stub_request_helper.stub_request_post_reserva_abierta_exito
+
+      conector_api = described_class.new(api_url, nil)
+      resultado = conector_api.registrar_reserva_abierta('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
+
+      expect(resultado).to be_truthy
+      expect(resultado.status).to eq(:ok)
+      expect(resultado.data['mensaje']).to eq('Reserva registrada con éxito')
+    end
+
+    it 'registrar_reserva_abierta devuelve error cuando el slot está ocupado' do
+      stub_request_helper.stub_request_post_reserva_abierta_falla
+
+      conector_api = described_class.new(api_url, nil)
+      resultado = conector_api.registrar_reserva_abierta('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
+
+      expect(resultado.status).to eq(:pedido_invalido)
+    end
+
+    it 'registrar_reserva_abierta envía el tipo correcto a la API' do
+      stub_request_helper.stub_request_post_reserva_abierta_exito
+
+      conector_api = described_class.new(api_url, nil)
+      conector_api.registrar_reserva_abierta('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
+
+      expect(
+        a_request(:post, "#{api_url}/reservas")
+          .with(body: hash_including('tipo' => 'abierta'))
+      ).to have_been_made.once
+    end
+  end
 end

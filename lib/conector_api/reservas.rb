@@ -139,6 +139,15 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     end
   end
 
+  def registrar_reserva_abierta(username, deporte, fecha, horario, cancha)
+    @logger&.info "Registrando reserva abierta: usuario=#{username}, deporte=#{deporte}, fecha=#{fecha}, hora=#{horario}, cancha=#{cancha}"
+    respuesta = enviar_solicitud_reserva_abierta(username, deporte, fecha, horario, cancha)
+    procesar_respuesta_reserva(respuesta, true)
+  rescue Faraday::Error => e
+    @logger&.error "Error de conexión al registrar reserva abierta: #{e.message}"
+    raise StandardError
+  end
+
   private
 
   def construir_url_con_parametros(base_url, parametros)
@@ -295,6 +304,21 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       'dia_semana' => dia_semana,
       'hora' => hora,
       'cancha_id' => cancha_id
+    }
+    Faraday.post("#{@api_url}/reservas") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.body = body.to_json
+    end
+  end
+
+  def enviar_solicitud_reserva_abierta(username, deporte, fecha, horario, cancha)
+    body = {
+      'tipo' => 'abierta',
+      'cancha_id' => cancha,
+      'username' => username,
+      'deporte' => deporte,
+      'fecha' => fecha,
+      'hora' => horario
     }
     Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'

@@ -73,13 +73,17 @@ class ReservasCallbackParser
     tipo_reserva == 'unica'
   end
 
+  def abierta?
+    tipo_reserva == 'abierta'
+  end
+
   private
 
   def tiene_tipo_reserva?
     # Verificar si el callback tiene formato con tipo_reserva
     # Los tipos válidos son: deporte, cancha, dia, dia_semana, hora, dias
     tipos_con_reserva = %w[deporte cancha dia dia_semana hora dias]
-    tipos_con_reserva.include?(tipo) && %w[unica recurrente].include?(@parts[1])
+    tipos_con_reserva.include?(tipo) && %w[unica recurrente abierta].include?(@parts[1])
   end
 
   def to_h

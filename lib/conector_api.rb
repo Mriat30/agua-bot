@@ -49,6 +49,10 @@ class ConectorApi
     @deportes.horarios_disponibles_cancha_recurrente(cancha_id, dia)
   end
 
+  def horarios_disponibles_cancha_abierta(cancha_id, fecha)
+    @deportes.horarios_disponibles_cancha_abierta(cancha_id, fecha)
+  end
+
   def registrar_reserva(username, deporte, fecha, horario, cancha)
     @reservas.registrar_reserva(username, deporte, fecha, horario, cancha)
   end
