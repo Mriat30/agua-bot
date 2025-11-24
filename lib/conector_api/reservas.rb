@@ -179,6 +179,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     Faraday.get(url) do |req|
       req.headers['Content-Type'] = 'application/json'
       req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
+      req.headers['cid'] = Thread.current[:cid] if Thread.current[:cid]
     end
   end
 

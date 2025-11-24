@@ -9,8 +9,21 @@ class Routes
   include Routing
 
   # Comando de versión
-  on_message '/version' do |bot, mensaje|
-    bot.api.send_message(chat_id: mensaje.chat.id, text: Version.current)
+  on_message '/version' do |bot, message|
+    respuesta = Version.current
+    bot.api.send_message(chat_id: message.chat.id, text: respuesta)
+    bot.logger.info("mensaje de respuesta #{respuesta} ")
+  end
+
+  on_message '/toapi' do |bot, message|
+    require 'faraday'
+    correlation_id = Thread.current[:cid]
+    Faraday.get("#{@api_url}/version", {}, { 'cid' => correlation_id })
+    respuesta = Version.current
+    bot.api.send_message(chat_id: message.chat.id, text: respuesta)
+    bot.logger.info("mensaje de respuesta #{respuesta} ")
+  rescue StandardError => e
+    bot.logger.error(e.message)
   end
 
   # Manejo de mensajes por defecto

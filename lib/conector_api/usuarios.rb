@@ -23,11 +23,12 @@ class ConectorApiUsuarios
     raise ErrorRegistroGenerico, 'Error de conexión con el servidor'
   end
 
-  def usuario_registrado?(username)
+  def usuario_registrado?(username) # rubocop:disable Metrics/AbcSize
     @logger&.debug "Verificando si usuario #{username} está registrado"
     respuesta = Faraday.get("#{@api_url}/usuarios/#{username}") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
+      req.headers['cid'] = Thread.current[:cid] if Thread.current[:cid]
     end
     registrado = respuesta.status == 200
     @logger&.info "Usuario #{username} #{registrado ? 'está' : 'no está'} registrado (status: #{respuesta.status})"
@@ -44,6 +45,7 @@ class ConectorApiUsuarios
     Faraday.post("#{@api_url}/usuarios") do |req|
       req.headers['Content-Type'] = 'application/json'
       req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
+      req.headers['cid'] = Thread.current[:cid] if Thread.current[:cid]
       req.body = body.to_json
     end
   end

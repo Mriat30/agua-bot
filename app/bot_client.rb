@@ -25,7 +25,7 @@ class BotClient
   end
 
   def start
-    @logger.info "Iniciando bot version:#{Version.current}"
+    @logger.info "Starting bot at version:#{Version.current}"
     @logger.info "username is #{@username}"
     @logger.info "token is #{@token}"
     run_client do |bot|
@@ -48,10 +48,18 @@ class BotClient
     Telegram::Bot::Client.run(@token, logger: @logger) { |bot| block.call bot }
   end
 
-  def escuchar_mensajes(bot)
+  def escuchar_mensajes(bot) # rubocop:disable Metrics/AbcSize
     bot.listen do |message|
-      @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
-      @manejador.handle(bot, message)
+      correlation_id = if message.is_a?(Telegram::Bot::Types::CallbackQuery)
+                         "cid:#{message.message.chat.id}-#{message.id}"
+                       else
+                         "cid:#{message.chat.id}-#{message.message_id}"
+                       end
+      Thread.current[:cid] = correlation_id
+      SemanticLogger.tagged(correlation_id) do
+        @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
+        @manejador.handle(bot, message)
+      end
     rescue StandardError => e
       @logger.fatal "Error manejando mensaje: #{e.message}"
       @logger.fatal e.backtrace.join("\n")
