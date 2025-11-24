@@ -139,6 +139,20 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     end
   end
 
+  def reservas_abiertas_usuario(username)
+    url = "#{@api_url}/usuarios/#{username}/reservas?abierta=true"
+    respuesta = hacer_request_reservas(url)
+    puts "Respuesta reservas abiertas usuario: #{respuesta.status} - #{respuesta.body}"
+    @logger&.info "respuesta reservas abiertas usuario: #{respuesta.status} - #{respuesta.body}"
+
+    if respuesta.status == 200
+      datos = JSON.parse(respuesta.body)
+      Array(datos).map { |reserva| construir_reserva(reserva) }
+    else
+      []
+    end
+  end
+
   def registrar_reserva_abierta(username, deporte, fecha, horario, cancha)
     @logger&.info "Registrando reserva abierta: usuario=#{username}, deporte=#{deporte}, fecha=#{fecha}, hora=#{horario}, cancha=#{cancha}"
     respuesta = enviar_solicitud_reserva_abierta(username, deporte, fecha, horario, cancha)
