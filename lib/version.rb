@@ -1,7 +1,7 @@
 class Version
-  MAYOR = 0
+  MAYOR = 1
   MINOR = 0
-  PATCH = 30
+  PATCH = 0
 
   def self.current
     "#{MAYOR}.#{MINOR}.#{PATCH}"
