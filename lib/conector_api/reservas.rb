@@ -178,6 +178,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   def hacer_request_reservas(url)
     Faraday.get(url) do |req|
       req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
     end
   end
 
@@ -205,6 +206,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     body = { 'tipo' => 'unica', 'cancha_id' => cancha, 'username' => username, 'deporte' => deporte, 'fecha' => fecha, 'hora' => horario }
     Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
       req.body = body.to_json
     end
   end
@@ -269,6 +271,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
     Faraday.patch(url) do |req|
       req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
       req.body = { username:, estado: 'cancelada' }.to_json
     end
   end
@@ -278,6 +281,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
     Faraday.patch(url) do |req|
       req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
       req.body = { username: }.to_json
     end
   end
@@ -307,6 +311,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     }
     Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
       req.body = body.to_json
     end
   end
@@ -322,6 +327,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     }
     Faraday.post("#{@api_url}/reservas") do |req|
       req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
       req.body = body.to_json
     end
   end

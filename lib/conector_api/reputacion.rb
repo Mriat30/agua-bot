@@ -30,6 +30,7 @@ class ConectorApiReputacion
   def get_reputacion(username)
     Faraday.get("#{@api_url}/usuarios/#{username}") do |req|
       req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
     end
   end
 

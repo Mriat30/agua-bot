@@ -27,6 +27,7 @@ class ConectorApiUsuarios
     @logger&.debug "Verificando si usuario #{username} está registrado"
     respuesta = Faraday.get("#{@api_url}/usuarios/#{username}") do |req|
       req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
     end
     registrado = respuesta.status == 200
     @logger&.info "Usuario #{username} #{registrado ? 'está' : 'no está'} registrado (status: #{respuesta.status})"
@@ -42,6 +43,7 @@ class ConectorApiUsuarios
     body = { 'mail' => mail, 'nombre' => nombre, 'username' => username }
     Faraday.post("#{@api_url}/usuarios") do |req|
       req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
       req.body = body.to_json
     end
   end
