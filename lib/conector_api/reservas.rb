@@ -88,7 +88,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       reserva_data['deporte'],
       reserva_data['cancha_id'] || reserva_data['cancha'],
       fecha_y_hora,
-      reserva_data['descripcion_cancha']
+      reserva_data['descripcion_cancha'],
+      reserva_data['estado']
     )
   end
 

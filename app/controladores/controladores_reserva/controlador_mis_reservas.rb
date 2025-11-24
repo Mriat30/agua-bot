@@ -33,6 +33,6 @@ class ControladorMisReservas < ControladorBase
 
   def mostrar_reservas_abiertas
     reservas = @caso_de_uso.obtener_reservas_abiertas_usuario(user_id.to_s)
-    vista.mostrar_reservas(reservas)
+    vista.mostrar_reservas_abiertas(reservas)
   end
 end

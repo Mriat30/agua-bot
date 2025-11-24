@@ -12,6 +12,15 @@ class VistaMisReservas < VistaBase
     mandar_mensaje("Tus reservas:\n\n#{texto}")
   end
 
+  def mostrar_reservas_abiertas(reservas)
+    if reservas.empty?
+      mandar_mensaje('No tenés reservas 💤')
+      return
+    end
+    texto = formatear_reservas_abiertas(reservas)
+    mandar_mensaje("Tus reservas:\n\n#{texto}")
+  end
+
   def mostrar_menu_reservas
     botones = [
       [
@@ -46,12 +55,27 @@ class VistaMisReservas < VistaBase
     reservas.map.with_index(1) { |r, i| formatear_reserva(r, i) }.join("\n\n")
   end
 
+  def formatear_reservas_abiertas(reservas)
+    return 'No tenés reservas 💤' if reservas.empty?
+
+    reservas.map.with_index(1) { |r, i| formatear_reserva_abierta(r, i) }.join("\n\n")
+  end
+
   def formatear_reserva(content, index)
     if content.is_a?(Hash)
       formatear_reserva_hash(content, index)
     else
       formatear_reserva_objeto(content, index)
     end
+  end
+
+  def formatear_reserva_abierta(reserva, index)
+    "#{index}.\n" \
+      "Deporte: #{reserva.deporte}\n" \
+      "️🏟️ Descripción: #{reserva.descripcion}\n" \
+      "📅 Día: #{reserva.fecha_y_hora&.strftime('%d/%m/%Y') || 'sin fecha'}\n" \
+      "🕒 Hora: #{reserva.fecha_y_hora&.strftime('%H:%M') || 'sin hora'}\n" \
+      "📋 Estado: #{formatear_estado_reserva(reserva.estado)}"
   end
 
   def formatear_reserva_hash(content, index)

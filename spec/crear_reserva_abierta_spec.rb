@@ -232,4 +232,26 @@ describe 'Crear reserva abierta' do
     verificar_mensaje_telegram(token, /Futbol/)
     verificar_mensaje_telegram(token, /Tennis/)
   end
+
+  it 'bRA4 - Ver reservas abiertas con estado' do # rubocop:disable RSpec/ExampleLength
+    reserva_abierta = crear_reserva_abierta(id: 1, dias_desde_hoy: 2, deporte: 'Futbol')
+    reserva_abierta['estado'] = 'activa'
+
+    stub_request(:get, "#{api_url}/usuarios/#{user_id}/reservas?abierta=true")
+      .to_return(status: 200, body: [reserva_abierta].to_json, headers: { 'Content-Type' => 'application/json' })
+
+    cuando_envio_texto(token, 'Hola')
+    entonces_obtengo_menu_principal(token)
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
+    app.run_once
+
+    when_i_send_keyboard_updates(token, '¿Qué tipo de reservas querés ver?', 'mis_reservas_abiertas')
+    app.run_once
+
+    verificar_mensaje_telegram(token, /Tus reservas:/i)
+    verificar_mensaje_telegram(token, /Futbol/)
+    verificar_mensaje_telegram(token, /Estado/)
+  end
 end
