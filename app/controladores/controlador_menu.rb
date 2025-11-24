@@ -49,6 +49,8 @@ class ControladorMenu < ControladorBase
 
     when 'mis_reservas_recurrentes'
       ControladorMisReservas.new(bot, mensaje).mostrar_reservas_recurrentes
+    when 'mis_reservas_abiertas'
+      ControladorMisReservas.new(bot, mensaje).mostrar_reservas_abiertas
     end
   end
 

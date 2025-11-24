@@ -41,6 +41,13 @@ class ReservasCasoDeUso
     @api.reservas_recurrentes_usuario(username)
   end
 
+  def obtener_reservas_abiertas_usuario(username)
+    @api.reservas_abiertas_usuario(username)
+  rescue StandardError => e
+    puts "ERROR en obtener_reservas_abiertas_usuario: #{e.message}"
+    []
+  end
+
   def cancelar_reserva(reserva_id, username)
     @api.cancelar_reserva(reserva_id, username)
   end

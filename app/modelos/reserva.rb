@@ -1,7 +1,7 @@
 class Reserva
   class ReservaNoCancelableError < StandardError; end
 
-  attr_accessor :id, :username, :deporte, :cancha_id, :fecha_y_hora, :estado
+  attr_accessor :id, :username, :deporte, :cancha_id, :fecha_y_hora, :estado, :descripcion
 
   def initialize(id, username, deporte, cancha_id, fecha_y_hora, descripcion, estado = nil) # rubocop:disable Metrics/ParameterLists
     @id = id

@@ -30,4 +30,9 @@ class ControladorMisReservas < ControladorBase
     reservas = @caso_de_uso.obtener_reservas_recurrentes_usuario(user_id.to_s)
     vista.mostrar_reservas(reservas)
   end
+
+  def mostrar_reservas_abiertas
+    reservas = @caso_de_uso.obtener_reservas_abiertas_usuario(user_id.to_s)
+    vista.mostrar_reservas(reservas)
+  end
 end

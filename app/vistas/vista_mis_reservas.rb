@@ -25,6 +25,12 @@ class VistaMisReservas < VistaBase
           text: '🔁 Reservas recurrentes',
           callback_data: 'mis_reservas_recurrentes'
         )
+      ],
+      [
+        Telegram::Bot::Types::InlineKeyboardButton.new(
+          text: '👥 Reservas abiertas',
+          callback_data: 'mis_reservas_abiertas'
+        )
       ]
     ]
 
