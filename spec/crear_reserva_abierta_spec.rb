@@ -210,4 +210,26 @@ describe 'Crear reserva abierta' do
     verificar_mensaje_telegram(token, /Deporte: Futbol/)
     verificar_mensaje_telegram(token, /18:00/)
   end
+
+  it 'bRA3 - Ver múltiples reservas abiertas en "Mis reservas"' do # rubocop:disable RSpec/ExampleLength
+    reserva_abierta1 = crear_reserva_abierta(id: 1, dias_desde_hoy: 2, deporte: 'Futbol', hora: '18:00')
+    reserva_abierta2 = crear_reserva_abierta(id: 2, dias_desde_hoy: 3, deporte: 'Tennis', hora: '10:00', cancha: 'Cancha 2')
+
+    stub_request(:get, "#{api_url}/usuarios/#{user_id}/reservas?abierta=true")
+      .to_return(status: 200, body: [reserva_abierta1, reserva_abierta2].to_json, headers: { 'Content-Type' => 'application/json' })
+
+    cuando_envio_texto(token, 'Hola')
+    entonces_obtengo_menu_principal(token)
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Menú', 'mis_reservas')
+    app.run_once
+
+    when_i_send_keyboard_updates(token, '¿Qué tipo de reservas querés ver?', 'mis_reservas_abiertas')
+    app.run_once
+
+    verificar_mensaje_telegram(token, /Tus reservas:/i)
+    verificar_mensaje_telegram(token, /Futbol/)
+    verificar_mensaje_telegram(token, /Tennis/)
+  end
 end
