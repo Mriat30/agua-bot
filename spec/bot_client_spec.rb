@@ -221,6 +221,7 @@ describe 'BotClient' do
       dado_que_estoy_registrado(token)
     end
 
+    # TODO: separar los tests en archivos más pequeños
     # rubocop:disable RSpec/ExampleLength
     it 'bRC1 - Cuando intento reservar una cancha estando registrado y hay disponibilidad, es exitoso' do
       stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])

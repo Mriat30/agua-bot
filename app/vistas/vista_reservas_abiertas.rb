@@ -53,9 +53,19 @@ class VistaReservasAbiertas < VistaBase
   end
 
   def mostrar_inscripcion_exitosa(fecha, hora)
+    hora_formateada =
+      case hora
+      when Time, DateTime
+        hora.strftime('%H:%M')
+      when String
+        hora.include?(':') ? hora : "#{hora}:00"
+      else
+        hora.to_s
+      end
+
     texto = "✅ ¡Te inscribiste exitosamente!\n" \
       "📅 Fecha: #{fecha}\n" \
-      "🕒 Hora: #{hora}"
+      "🕒 Hora: #{hora_formateada}"
     mandar_mensaje(texto)
   end
 

@@ -222,7 +222,6 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   # TODO: refactorizar este método para mejorar su complejidad
   def inscribirse_en_reserva_abierta(username, reserva_id, cancha_id, fecha, hora) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     respuesta = enviar_solicitud_inscripcion_reserva_abierta(username, reserva_id, fecha, hora, cancha_id)
-
     case respuesta.status
     when 200, 201
       data = JSON.parse(respuesta.body)
