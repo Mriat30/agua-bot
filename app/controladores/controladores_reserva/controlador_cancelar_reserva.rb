@@ -20,13 +20,16 @@ class ControladorCancelarReserva < ControladorBase
     controlador = new(bot, mensaje)
     controlador.mostrar_reservas_cancelables if controlador.parser.tipo?('cancelar_reserva_unica')
     controlador.mostrar_reservas_recurrentes_cancelables if controlador.parser.tipo?('cancelar_reserva_recurrente')
+    controlador.mostrar_reservas_abiertas_cancelables if controlador.parser.tipo?('cancelar_reserva_abierta')
   end
 
   on_response_to 'Tus reservas:' do |bot, mensaje|
     controlador = new(bot, mensaje)
-    next unless controlador.parser.empieza_con?('cancelar_reserva:')
-
-    controlador.cancelar_reserva(controlador.parser.reserva_id)
+    if controlador.parser.empieza_con?('cancelar_reserva:')
+      controlador.cancelar_reserva(controlador.parser.reserva_id)
+    elsif controlador.parser.empieza_con?('cancelar_reserva_abierta:')
+      controlador.cancelar_reserva_abierta(controlador.parser.reserva_id)
+    end
   end
 
   on_response_to 'Tus reservas recurrentes:' do |bot, mensaje|
@@ -62,6 +65,18 @@ class ControladorCancelarReserva < ControladorBase
     vista.mostrar_confirmacion_cancelacion
   rescue Reserva::ReservaNoCancelableError
     @vista.mostrar_error_cancelacion('Esta reserva no puede ser cancelada. Por favor intente con otra')
+  end
+
+  def mostrar_reservas_abiertas_cancelables
+    reservas = @caso_de_uso.obtener_reservas_abiertas_cancelables_por_usuario(user_id.to_s)
+    @vista.mostrar_reservas_abiertas_cancelables(reservas)
+  end
+
+  def cancelar_reserva_abierta(reserva_id)
+    @caso_de_uso.cancelar_reserva_abierta(reserva_id, user_id.to_s)
+    @vista.mostrar_confirmacion_cancelacion_abierta
+  rescue Reserva::ReservaNoCancelableError
+    @vista.mostrar_error_cancelacion('Esta reserva abierta no puede ser cancelada. Por favor intente con otra')
   end
 
   def parser
