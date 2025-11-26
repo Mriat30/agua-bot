@@ -210,4 +210,17 @@ describe ConectorApiReservas do
       expect(reservas).to be_empty
     end
   end
+
+  describe 'Notificar usuarios' do
+    it 'registrar_reserva_abierta devuelve la reserva creada con los usuarios inscriptos' do
+      stub_request_helper.stub_request_post_reserva_abierta_con_usuarios_inscriptos_exito
+
+      conector_api = described_class.new(api_url, nil)
+      resultado = conector_api.registrar_reserva_abierta('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
+
+      expect(resultado).to be_truthy
+      expect(resultado.status).to eq(:ok)
+      expect(resultado.data['usuarios_inscriptos']).to eq(%w[user1 user2])
+    end
+  end
 end

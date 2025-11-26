@@ -120,6 +120,25 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
     )
   end
 
+  def stub_request_post_reserva_abierta_con_usuarios_inscriptos_exito
+    stub_request(:post, "#{@api_url}/reservas").with(
+      headers: { 'Content-Type' => 'application/json' },
+      body: hash_including(tipo: 'abierta', cancha_id: String, username: String, deporte: String, fecha: String, hora: String)
+    ).to_return(
+      status: 201,
+      body: {
+        id: 123,
+        cancha: 5,
+        usuario: '0000000000',
+        deporte: 'Futbol',
+        fecha_y_hora: '2023-09-01T10:00:00Z',
+        mensaje: 'Reserva registrada con éxito',
+        usuarios_inscriptos: %w[user1 user2]
+      }.to_json,
+      headers: { 'Content-Type' => 'application/json' }
+    )
+  end
+
   def stub_request_get_usuario_registrado_exito(username = nil)
     if username
       stub_request(:get, "#{@api_url}/usuarios/#{username}").with(headers: {
