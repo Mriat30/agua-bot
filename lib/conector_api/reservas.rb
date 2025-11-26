@@ -199,8 +199,13 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     url = construir_url_con_parametros(url_base, params)
     respuesta = hacer_request_reservas(url)
 
-    datos = JSON.parse(respuesta.body)
-    Array(datos).map { |reserva_data| construir_reserva(reserva_data) }
+    if respuesta.status == 200
+      datos = JSON.parse(respuesta.body)
+      Array(datos).map { |reserva_data| construir_reserva(reserva_data) }
+    else
+      @logger&.error "Error al obtener reservas abiertas cancelables. Status: #{respuesta.status}"
+      []
+    end
   end
 
   private

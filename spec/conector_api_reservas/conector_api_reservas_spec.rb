@@ -198,5 +198,16 @@ describe ConectorApiReservas do
           .with(query: { 'cancelable' => 'true', 'abierta' => 'true' })
       ).to have_been_made.once
     end
+
+    it 'consultar reservas abiertas cancelables devuelve lista vacía cuando la API responde con error' do
+      stub_request(:get, "#{api_url}/usuarios/#{username}/reservas")
+        .with(query: { 'cancelable' => 'true', 'abierta' => 'true' })
+        .to_return(status: 500, body: '')
+
+      resultado = described_class.new(api_url, nil)
+      reservas = resultado.reservas_abiertas_cancelables_por_usuario(username)
+
+      expect(reservas).to be_empty
+    end
   end
 end
