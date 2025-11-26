@@ -163,6 +163,19 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     raise StandardError
   end
 
+  def obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)
+    url = "#{@api_url}/reservas/abiertas?cancha_id=#{cancha_id}&fecha=#{fecha}"
+    @logger&.debug "Obteniendo reservas abiertas en cancha #{cancha_id} para fecha #{fecha}"
+    respuesta = hacer_request_reservas(url)
+    if respuesta.status == 200
+      datos = JSON.parse(respuesta.body)
+      Array(datos).map { |reserva_data| construir_reserva(reserva_data) }
+    else
+      @logger&.error "Error al obtener reservas abiertas: status #{respuesta.status}"
+      []
+    end
+  end
+
   private
 
   def construir_url_con_parametros(base_url, parametros)

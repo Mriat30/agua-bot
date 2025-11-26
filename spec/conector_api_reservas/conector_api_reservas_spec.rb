@@ -136,5 +136,38 @@ describe ConectorApiReservas do
           .with(body: hash_including('tipo' => 'abierta'))
       ).to have_been_made.once
     end
+
+    describe 'obtener_reservas_abiertas_en_cancha_y_fecha' do
+      it 'llama a la API y devuelve las reservas abiertas en esa cancha y fecha' do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+        cancha_id = 1
+        fecha = '2025-11-10'
+
+        respuesta_api = [
+          {
+            'id' => 10,
+            'deporte' => 'Futbol',
+            'fecha_hora' => '10-11-2025 18:00',
+            'cancha_id' => cancha_id.to_s
+          }
+        ]
+
+        stub_request(:get, "#{api_url}/reservas/abiertas?cancha_id=#{cancha_id}&fecha=#{fecha}").to_return(status: 200, body: respuesta_api.to_json)
+
+        conector_api = described_class.new(api_url, nil)
+
+        reservas = conector_api.obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)
+
+        expect(reservas.size).to eq(1)
+        reserva = reservas.first
+
+        expect(reserva.id).to eq(10)
+        expect(reserva.cancha_id).to eq('1')
+        expect(reserva.deporte).to eq('Futbol')
+
+        expect(
+          a_request(:get, "#{api_url}/reservas/abiertas?cancha_id=#{cancha_id}&fecha=#{fecha}")
+        ).to have_been_made.once
+      end
+    end
   end
 end
