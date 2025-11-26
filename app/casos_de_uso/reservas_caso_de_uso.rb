@@ -37,7 +37,9 @@ class ReservasCasoDeUso
 
   def registrar_reserva_abierta(username, deporte, dia, hora, cancha_id)
     reserva_abierta = @api.registrar_reserva_abierta(username, deporte, dia, hora, cancha_id)
-    @servicio_notificaciones&.notificar_reserva_abierta_completa(reserva_abierta)
+
+    @servicio_notificaciones.notificar_reserva_abierta_completa(reserva_abierta) if reserva_abierta.completa
+
     reserva_abierta
   rescue StandardError => e
     puts "ERROR en registrar_reserva_abierta: #{e.message}"

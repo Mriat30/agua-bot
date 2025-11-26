@@ -110,18 +110,18 @@ describe ConectorApiReservas do
       conector_api = described_class.new(api_url, nil)
       resultado = conector_api.registrar_reserva_abierta('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
 
-      expect(resultado).to be_truthy
-      expect(resultado.status).to eq(:ok)
-      expect(resultado.data['mensaje']).to eq('Reserva registrada con éxito')
+      expect(resultado.id).to eq(123)
+      expect(resultado.deporte).to eq('Futbol')
+      expect(resultado.cancha_id).to eq(5)
     end
 
-    it 'registrar_reserva_abierta devuelve error cuando el slot está ocupado' do
+    it 'registrar_reserva_abierta devuelve nil cuando el slot está ocupado' do
       stub_request_helper.stub_request_post_reserva_abierta_falla
 
       conector_api = described_class.new(api_url, nil)
       resultado = conector_api.registrar_reserva_abierta('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
 
-      expect(resultado.status).to eq(:pedido_invalido)
+      expect(resultado).to be_nil
     end
 
     it 'registrar_reserva_abierta envía el tipo correcto a la API' do
@@ -218,9 +218,8 @@ describe ConectorApiReservas do
       conector_api = described_class.new(api_url, nil)
       resultado = conector_api.registrar_reserva_abierta('0000000000', 'Futbol', '2023-09-01', '10:00', '1')
 
-      expect(resultado).to be_truthy
-      expect(resultado.status).to eq(:ok)
-      expect(resultado.data['usuarios_inscriptos']).to eq(%w[user1 user2])
+      expect(resultado).to be_a(ReservaAbierta)
+      expect(resultado.usuarios_inscriptos).to eq(%w[user1 user2])
     end
   end
 end

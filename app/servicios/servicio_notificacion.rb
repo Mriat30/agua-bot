@@ -5,22 +5,22 @@ class ServicioNotificacion
     @bot = bot
   end
 
-  def notificar_reserva_abierta_completa(usuarios_inscriptos, reserva_info)
-    mensaje = construir_mensaje_reserva_completa(reserva_info)
+  def notificar_reserva_abierta_completa(reserva_abierta)
+    mensaje = construir_mensaje_reserva_completa(reserva_abierta)
 
-    usuarios_inscriptos.each do |username|
+    reserva_abierta.usuarios_inscriptos.each do |username|
       enviar_notificacion(username, mensaje)
     end
   end
 
   private
 
-  def construir_mensaje_reserva_completa(reserva_info)
+  def construir_mensaje_reserva_completa(reserva_abierta)
     "🎉 ¡La reserva abierta está completa!\n\n" \
-    "⚽ Deporte: #{reserva_info[:deporte]}\n" \
-    "🏟️ Cancha: #{reserva_info[:cancha_id]}\n" \
-    "📅 Fecha: #{reserva_info[:fecha]}\n" \
-    "🕒 Hora: #{reserva_info[:hora]}\n\n" \
+    "⚽ Deporte: #{reserva_abierta.deporte}\n" \
+    "🏟️ Cancha: #{reserva_abierta.cancha_id}\n" \
+    "📅 Fecha: #{reserva_abierta.dia}\n" \
+    "🕒 Hora: #{reserva_abierta.hora}\n\n" \
     '¡Nos vemos en la cancha!'
   end
 

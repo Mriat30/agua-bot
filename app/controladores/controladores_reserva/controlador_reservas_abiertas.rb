@@ -3,6 +3,7 @@ require_relative '../../vistas/vista_reservas_abiertas'
 require_relative '../../casos_de_uso/reservas_caso_de_uso'
 require_relative '../../casos_de_uso/sistema_deportes'
 require_relative '../../parsers/reservas_abiertas_callback_parser'
+require_relative '../../servicios/servicio_notificacion'
 require 'date'
 
 class ControladorReservasAbiertas < ControladorBase
@@ -10,7 +11,8 @@ class ControladorReservasAbiertas < ControladorBase
 
   def initialize(bot, mensaje)
     super(bot, mensaje)
-    @caso_de_uso = ReservasCasoDeUso.new(conector_api_reservas)
+    servicio_notificacion = ServicioNotificacion.new(bot)
+    @caso_de_uso = ReservasCasoDeUso.new(conector_api_reservas, servicio_notificacion)
     @sistema_deporte = SistemaDeportes.new(conector_api_deportes)
     @vista = VistaReservasAbiertas.new(bot, mensaje)
   end

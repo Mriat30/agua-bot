@@ -4,6 +4,7 @@ require 'date'
 require 'faraday'
 require_relative '../../app/modelos/reserva'
 require_relative '../../app/modelos/reserva_recurrente'
+require_relative '../../app/modelos/reserva_abierta'
 require_relative '../../app/modelos/cancha'
 require_relative '../../app/modelos/turno'
 require_relative '../../app/modelos/usuario'
@@ -158,10 +159,37 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   def registrar_reserva_abierta(username, deporte, fecha, horario, cancha)
     @logger&.info "Registrando reserva abierta: usuario=#{username}, deporte=#{deporte}, fecha=#{fecha}, hora=#{horario}, cancha=#{cancha}"
     respuesta = enviar_solicitud_reserva_abierta(username, deporte, fecha, horario, cancha)
-    procesar_respuesta_reserva(respuesta, true)
+
+    if respuesta.status == 201
+      data = JSON.parse(respuesta.body)
+      puts "Respuesta reserva exitosa: #{respuesta.body}"
+      construir_reserva_abierta(data)
+    end
   rescue Faraday::Error => e
     @logger&.error "Error de conexión al registrar reserva abierta: #{e.message}"
     raise StandardError
+  end
+
+  def construir_reserva_abierta(data)
+    fecha, hora = extraer_fecha_hora(data)
+    ReservaAbierta.new(
+      id: data['id'],
+      cancha: data['cancha_id'] || data['cancha'],
+      dia: fecha,
+      hora:,
+      deporte: data['deporte'],
+      usuarios_inscriptos: data['usuarios_inscriptos'] || [],
+      completa: data['completa'] || false
+    )
+  end
+
+  def extraer_fecha_hora(data)
+    if data['fecha_y_hora']
+      partes = data['fecha_y_hora'].split(' ')
+      [partes.first, partes.last]
+    else
+      [data['fecha'], data['hora']]
+    end
   end
 
   def obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)

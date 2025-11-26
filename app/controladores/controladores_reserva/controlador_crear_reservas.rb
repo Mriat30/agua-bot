@@ -142,6 +142,23 @@ class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassL
   def confirmar_reserva(tipo_reserva, deporte, cancha_id, dia, hora)
     resultado = registrar_segun_tipo(tipo_reserva, deporte, cancha_id, dia, hora)
 
+    if tipo_reserva == 'abierta'
+      manejar_resultado_reserva_abierta(resultado, deporte, dia, hora)
+    else
+      manejar_resultado_respuesta_reserva(resultado, tipo_reserva, deporte, dia, hora)
+    end
+  end
+
+  def manejar_resultado_reserva_abierta(reserva_abierta, deporte, dia, hora)
+    if reserva_abierta.is_a?(ReservaAbierta)
+      descripcion = 'Cancha'
+      @vista.mostrar_confirmacion_reserva_abierta(deporte, dia, hora, descripcion)
+    else
+      @vista.mostrar_error_reserva
+    end
+  end
+
+  def manejar_resultado_respuesta_reserva(resultado, tipo_reserva, deporte, dia, hora)
     case resultado.status
     when :restringido
       @vista.mostrar_error_restriccion
@@ -152,11 +169,8 @@ class ControladorCrearReserva < ControladorBase # rubocop:disable Metrics/ClassL
     when :ok
       descripcion = resultado.data['descripcion_cancha']
 
-      case tipo_reserva
-      when 'recurrente'
+      if tipo_reserva == 'recurrente'
         @vista.mostrar_confirmacion_reserva_recurrente(deporte, dia, hora, descripcion)
-      when 'abierta'
-        @vista.mostrar_confirmacion_reserva_abierta(deporte, dia, hora, descripcion)
       else
         @vista.mostrar_confirmacion_reserva(deporte, dia, hora, descripcion)
       end

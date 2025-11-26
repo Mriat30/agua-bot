@@ -8,20 +8,24 @@ describe ServicioNotificacion do
 
   describe '#notificar_reserva_abierta_completa' do
     it 'envía notificaciones a todos los usuarios inscriptos' do # rubocop:disable RSpec/ExampleLength
-      usuarios = %w[user1]
-      reserva_info = {
-        deporte: 'Futbol',
-        cancha_id: '5',
-        fecha: '2024-12-01',
-        hora: '10:00'
-      }
+      reserva_abierta = double('ReservaAbierta', # rubocop:disable RSpec/VerifiedDoubles
+                               deporte: 'Futbol',
+                               cancha_id: '5',
+                               dia: '2024-12-01',
+                               hora: '10:00',
+                               usuarios_inscriptos: %w[user1 user2])
 
       expect(api).to receive(:send_message).with(
         chat_id: 'user1',
         text: include('¡La reserva abierta está completa!')
       ).once
 
-      servicio.notificar_reserva_abierta_completa(usuarios, reserva_info)
+      expect(api).to receive(:send_message).with(
+        chat_id: 'user2',
+        text: include('¡La reserva abierta está completa!')
+      ).once
+
+      servicio.notificar_reserva_abierta_completa(reserva_abierta)
     end
   end
 end

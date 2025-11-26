@@ -15,6 +15,8 @@ describe 'Inscripción en reserva abierta' do # rubocop:disable RSpec/MultipleMe
     stub_helper.stub_request_get_usuario_registrado_exito(user_id)
     stub_helper.stub_request_get_usuario_registrado_exito(user_id_2)
     stub_helper.stub_request_get_usuario_registrado_exito_por_username(user_id)
+    stub_request(:get, %r{#{api_url}/usuarios/\d+})
+      .to_return(status: 200, body: { id: 1, username: '123', mail: 'test@test.com', nombre: 'Test' }.to_json)
     stub_helper.stub_request_telegram_llamadas_genericas
     stub_helper.stub_canchas_por_deporte('Futbol', [{ 'id' => 1, 'nombre' => 'Cancha 1' }])
     stub_helper.stub_horarios_disponibles_cancha('1', Date.today, ['09:00', '10:00', '18:00'])
@@ -34,55 +36,40 @@ describe 'Inscripción en reserva abierta' do # rubocop:disable RSpec/MultipleMe
     end
   end
 
-  xit 'bIRA1 - Cuando se completa una reserva abierta, notifica a todos los usuarios inscritos' do # rubocop:disable RSpec/ExampleLength
-    # Stub para inscripción que completa la reserva
-    stub_request(:post, "#{api_url}/reservas/abiertas/1/inscribirse")
-      .with(body: { username: user_id }.to_json)
-      .to_return(
-        status: 200,
-        body: {
-          mensaje: 'Inscripción en reserva abierta exitosa',
-          reserva_id: 1,
-          cancha_id: 1,
-          fecha: (Date.today + 2).strftime('%d-%m-%Y'),
-          hora: '18:00',
-          completa: true,
-          usuarios_inscriptos: [user_id, user_id_2]
-        }.to_json,
-        headers: { 'Content-Type' => 'application/json' }
-      )
+  def navegar_hasta_inscripcion_reserva_abierta(token)
+    cuando_envio_texto(token, 'Hola')
+    app.run_once
 
-    # TODO: Implementar flujo de inscripción
-    # inscribirse_en_reserva_abierta(token, 1)
-
-    # Verificar que se envió notificación de reserva completa
-    verificar_mensaje_telegram(token, /La reserva abierta está completa/i)
-    verificar_mensaje_telegram(token, /Futbol/i)
-    verificar_mensaje_telegram(token, /18:00/i)
+    when_i_send_keyboard_updates(token, 'Menú', 'inscribirse_reserva_abierta')
+    app.run_once
   end
 
-  xit 'bIRA2 - Cuando me inscribo pero NO se completa la reserva, NO notifica' do # rubocop:disable RSpec/ExampleLength
-    # Stub para inscripción que NO completa la reserva
-    stub_request(:post, "#{api_url}/reservas/abiertas/1/inscribirse")
-      .with(body: { username: user_id }.to_json)
-      .to_return(
-        status: 200,
-        body: {
-          mensaje: 'Inscripción en reserva abierta exitosa',
-          reserva_id: 1,
-          cancha_id: 1,
-          fecha: (Date.today + 2).strftime('%d-%m-%Y'),
-          hora: '18:00',
-          completa: false,
-          usuarios_inscriptos: [user_id]
-        }.to_json,
-        headers: { 'Content-Type' => 'application/json' }
-      )
+  def inscribirse_en_reserva(token, reserva_id)
+    when_i_send_keyboard_updates(token, 'Reservas abiertas disponibles:', "inscribirse:#{reserva_id}")
+    app.run_once
+  end
 
-    # TODO: Implementar flujo de inscripción
-    # inscribirse_en_reserva_abierta(token, 1)
+  xit 'bIRA1 - Cuando se completa una reserva abierta, notifica a todos los usuarios inscriptos' do # rubocop:disable RSpec/ExampleLength
+    fecha_reserva = (Date.today + 2).strftime('%d-%m-%Y')
+    stub_helper.stub_reserva_abierta_disponible(1, '1', fecha_reserva, '18:00')
+    stub_helper.stub_inscripcion_reserva_abierta_exitosa(user_id, 1, "#{fecha_reserva} 18:00", [user_id, user_id_2],
+                                                         completa: true)
+    stub_helper.stub_notificacion_telegram([user_id, user_id_2])
 
-    # Verificar que NO se envió notificación de reserva completa
-    verificar_mensaje_telegram(token, /La reserva abierta está completa/i, debe_existir: false)
+    navegar_hasta_inscripcion_reserva_abierta(token)
+    when_i_send_keyboard_updates(token, 'Seleccione el deporte para inscribirse', 'inscripcion_deporte:Futbol')
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Seleccione la cancha para inscribirse', 'inscripcion_cancha:Futbol:1')
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Seleccione el día para inscribirse', "inscripcion_dia:Futbol:1:#{(Date.today + 2).strftime('%d-%m-%Y')}")
+    app.run_once
+
+    when_i_send_keyboard_updates(token, 'Seleccione la reserva abierta', 'inscribir_reserva:1:1:28-11-2025:18:00')
+    app.run_once
+
+    verificar_mensaje_telegram(token, /La reserva abierta está completa/i)
+    verificar_mensaje_telegram(token, /Futbol/i)
   end
 end

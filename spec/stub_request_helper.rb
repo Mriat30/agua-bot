@@ -27,6 +27,46 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       .to_return(status: 200, body: '{}', headers: {})
   end
 
+  def stub_notificacion_telegram(user_ids)
+    Array(user_ids).each do |user_id|
+      stub_request(:post, "https://api.telegram.org/bot#{@fake_token}/sendMessage")
+        .with(body: hash_including('chat_id' => user_id, 'text' => /La reserva abierta está completa/i))
+        .to_return(status: 200, body: { ok: true }.to_json, headers: { 'Content-Type' => 'application/json' })
+    end
+  end
+
+  def stub_reserva_abierta_disponible(reserva_id, cancha_id, fecha, hora = '18:00')
+    stub_request(:get, "#{@api_url}/reservas/abiertas?cancha_id=#{cancha_id}&fecha=#{fecha}")
+      .to_return(
+        status: 200,
+        body: {
+          'horarios_disponibles' => [{
+            'reserva_id' => reserva_id,
+            'hora' => hora
+          }]
+        }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_inscripcion_reserva_abierta_exitosa(user_id, reserva_id, fecha_hora, usuarios_inscriptos, completa: true)
+    stub_request(:post, "#{@api_url}/reservas")
+      .with(body: hash_including('tipo' => 'abierta', 'username' => user_id))
+      .to_return(
+        status: 201,
+        body: {
+          id: reserva_id,
+          mensaje: 'Inscripción en reserva abierta exitosa',
+          cancha_id: '1',
+          deporte: 'Futbol',
+          fecha_y_hora: fecha_hora,
+          completa:,
+          usuarios_inscriptos:
+        }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
   def stub_request_post_usuarios_exito
     stub_request(:post, "#{@api_url}/usuarios").with(
       headers: { 'Content-Type' => 'application/json' },
