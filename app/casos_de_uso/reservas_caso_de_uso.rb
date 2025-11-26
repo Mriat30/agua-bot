@@ -18,6 +18,10 @@ class ReservasCasoDeUso
     @api.reservas_cancelables_por_usuario(username)
   end
 
+  def inscribirse_en_reserva_abierta(username, reserva_id, cancha_id, fecha, hora)
+    @api.inscribirse_en_reserva_abierta(username, reserva_id, cancha_id, fecha, hora)
+  end
+
   def registrar_reserva(username, deporte, dia, hora, cancha_id)
     @api.registrar_reserva(username, deporte, dia, hora, cancha_id)
   rescue StandardError => e
@@ -54,7 +58,7 @@ class ReservasCasoDeUso
   def obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)
     @api.obtener_reservas_abiertas_en_cancha_y_fecha(
       cancha_id,
-      fecha.strftime('%d-%m-%Y')
+      fecha
     )
   end
 

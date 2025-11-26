@@ -38,26 +38,9 @@ class VistaReservasAbiertas < VistaBase
       hora = reserva['hora'] || reserva[:hora]
       reserva_id = reserva['id'] || reserva[:id]
 
-      # Manejar diferentes tipos de dato para hora
-      hora_formateada = case hora
-                        when Time, DateTime
-                          hora.strftime('%H:%M')
-                        when String
-                          # Si ya es un string, intentar parsearlo para formatear
-                          begin
-                            DateTime.parse(hora).strftime('%H:%M')
-                          rescue StandardError
-                            hora # Si falla el parseo, usar el string tal cual
-                          end
-                        else
-                          hora.to_s
-                        end
-
-      texto = hora_formateada.to_s
-
       [crear_boton(
-        texto,
-        "inscribir_reserva:#{reserva_id}:#{cancha_id}:#{dia}:#{hora_formateada}"
+        hora.to_s,
+        "inscribir_reserva:#{reserva_id}:#{cancha_id}:#{dia}:#{hora}"
       )]
     end
 

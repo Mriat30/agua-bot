@@ -36,7 +36,7 @@ class ControladorReservasAbiertas < ControladorBase
     controlador.mostrar_dias_para_inscripcion(deporte, cancha_id)
   end
 
-  on_response_to 'Seleccione el dÃ­a para inscribirse' do |bot, mensaje|
+  on_response_to 'Seleccione el día para inscribirse' do |bot, mensaje|
     controlador = new(bot, mensaje)
     next unless controlador.parser.valido?
 
@@ -84,8 +84,7 @@ class ControladorReservasAbiertas < ControladorBase
   end
 
   def mostrar_reservas_abiertas_disponibles(deporte, cancha_id, dia)
-    fecha = Date.strptime(dia, '%d-%m-%Y')
-    reservas_abiertas = @caso_de_uso.obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)
+    reservas_abiertas = @caso_de_uso.obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, dia)
 
     if reservas_abiertas.empty?
       @vista.mostrar_sin_reservas_abiertas

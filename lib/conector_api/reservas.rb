@@ -11,6 +11,7 @@ require_relative '../../app/modelos/usuario'
 class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   SUCCESS = :ok
   RESTRICTED = :restringido
+  ALREADY_REGISTERED = :ya_inscripto
   CONFLICT = :conflicto
   BAD_REQUEST = :pedido_invalido
 
@@ -170,21 +171,19 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
     datos = JSON.parse(respuesta.body)
 
-    # Caso Swagger: { "horarios_disponibles": ["16:00"] }
+    # devuelve: { "horarios_disponibles": [{ "hora": "16:00", "reserva_id": 123 }] }
     if datos.is_a?(Hash) && datos.key?('horarios_disponibles')
-      # Convertir los horarios a la estructura esperada
-      return datos['horarios_disponibles'].map do |hora|
+      return datos['horarios_disponibles'].map do |item|
         {
-          id: nil, # No tenemos ID de reserva aún
-          hora: Time.parse("#{fecha} #{hora}"),
-          lugares_disponibles: 10, # Valor por defecto o consultar a la API
-          deporte: nil,
-          cancha_id:
+          'id' => item['reserva_id'],
+          'hora' => item['hora'],
+          'cancha_id' => cancha_id,
+          'fecha' => fecha
         }
       end
     end
 
-    # Si es un array, asumimos que el backend sí envió reservas completas
+    # Si es un array, asumimos que el backend envió reservas completas
     return datos.map { |reserva_data| construir_reserva(reserva_data) } if datos.is_a?(Array)
 
     []
@@ -218,6 +217,41 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       @logger&.error "Error al obtener reservas abiertas cancelables. Status: #{respuesta.status}"
       []
     end
+  end
+
+  # TODO: refactorizar este método para mejorar su complejidad
+  def inscribirse_en_reserva_abierta(username, reserva_id, cancha_id, fecha, hora) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+    respuesta = enviar_solicitud_inscripcion_reserva_abierta(username, reserva_id, fecha, hora, cancha_id)
+
+    case respuesta.status
+    when 200, 201
+      data = JSON.parse(respuesta.body)
+      RespuestaReserva.new(:ok, data)
+    when 409
+      body = begin
+        JSON.parse(respuesta.body)
+      rescue StandardError
+        {}
+      end
+      if body['error']&.include?('Ya estás inscrito')
+        RespuestaReserva.new(:ya_inscripto, nil)
+      elsif body['error']&.include?('llena') || body['error']&.include?('completa')
+        RespuestaReserva.new(:turno_lleno, nil)
+      else
+        RespuestaReserva.new(:conflicto, nil)
+      end
+    when 404
+      RespuestaReserva.new(:reserva_inexistente, nil)
+    when 400
+      RespuestaReserva.new(:pedido_invalido, nil)
+    when 403
+      RespuestaReserva.new(:restringido, nil)
+    else
+      @logger&.error("Error inscribiendo en reserva abierta: #{respuesta.status} - #{respuesta.body}")
+      RespuestaReserva.new(:error, nil)
+    end
+  rescue StandardError
+    RespuestaReserva.new(:error, nil)
   end
 
   private
@@ -412,5 +446,23 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   def obtener_hora(reserva_data)
     hora_str = reserva_data['fecha_y_hora'] || reserva_data['fecha_hora'] || reserva_data['hora']
     Time.parse(hora_str)
+  end
+
+  def enviar_solicitud_inscripcion_reserva_abierta(username, reserva_id, fecha, hora, cancha_id)
+    puts "Parametros: username=#{username}, reserva_id=#{reserva_id}, fecha=#{fecha}, hora=#{hora}, cancha_id=#{cancha_id}"
+    body = {
+      'tipo' => 'inscribir_abierta',
+      'reserva_id' => reserva_id,
+      'username' => username,
+      'cancha_id' => cancha_id,
+      'fecha' => fecha,
+      'hora' => hora
+    }
+
+    Faraday.post("#{@api_url}/reservas") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
+      req.body = body.to_json
+    end
   end
 end
