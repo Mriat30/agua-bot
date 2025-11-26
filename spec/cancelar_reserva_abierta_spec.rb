@@ -98,4 +98,16 @@ describe 'Cancelar reserva abierta' do
 
     verificar_mensaje_telegram(token, /La reserva abierta ha sido cancelada exitosamente/i)
   end
+
+  it 'bCRA4 - Ver solo reservas abiertas cancelables' do
+    reserva_cancelable = crear_reserva_abierta_cancelable(id: 4, dias_desde_hoy: 2, deporte: 'Futbol')
+    stub_helper.stub_request_get_reservas_abiertas_cancelables_exito(api_url, user_id, [reserva_cancelable])
+
+    navegar_hasta_menu_cancelar(token)
+    seleccionar_cancelar_reserva_abierta(token)
+
+    verificar_mensaje_telegram(token, /Tus reservas:/i)
+    verificar_mensaje_contiene(token, /Futbol/)
+    verificar_mensaje_contiene(token, /Tennis/, debe_existir: false)
+  end
 end
