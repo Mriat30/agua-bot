@@ -646,4 +646,19 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
         headers: { 'Content-Type' => 'application/json' }
       )
   end
+
+  def stub_request_patch_cancelar_reserva_abierta_exito(api_url, reserva_id, username)
+    stub_request(:patch, "#{api_url}/reservas/abiertas/#{reserva_id}")
+      .with(
+        body: { username: }.to_json,
+        headers: {
+          'Content-Type' => 'application/json'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: { success: true, mensaje: 'Reserva abierta cancelada con éxito', id: reserva_id }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
 end

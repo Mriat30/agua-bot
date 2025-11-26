@@ -176,7 +176,15 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     end
   end
 
-  def cancelar_reserva_abierta(reserva_id, username); end
+  def cancelar_reserva_abierta(reserva_id, username)
+    body = { username: }
+    respuesta = Faraday.patch("#{@api_url}/reservas/abiertas/#{reserva_id}") do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
+      req.body = body.to_json
+    end
+    respuesta.status == 200
+  end
 
   private
 

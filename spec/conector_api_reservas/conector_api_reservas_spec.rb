@@ -169,5 +169,21 @@ describe ConectorApiReservas do
         ).to have_been_made.once
       end
     end
+
+    describe 'cancelar_reserva_abierta' do
+      it 'llama a la API y devuelve true cuando la cancelación es exitosa' do
+        reserva_id = 42
+        stub_request_helper.stub_request_patch_cancelar_reserva_abierta_exito(api_url, reserva_id, username)
+
+        resultado = described_class.new(api_url, nil).cancelar_reserva_abierta(reserva_id, username)
+
+        expect(resultado).to be true
+
+        expect(
+          a_request(:patch, "#{api_url}/reservas/abiertas/#{reserva_id}")
+            .with(body: { username: }.to_json)
+        ).to have_been_made.once
+      end
+    end
   end
 end
