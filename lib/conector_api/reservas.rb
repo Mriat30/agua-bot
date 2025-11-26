@@ -176,6 +176,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     end
   end
 
+  def cancelar_reserva_abierta(reserva_id, username); end
+
   private
 
   def construir_url_con_parametros(base_url, parametros)

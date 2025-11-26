@@ -75,4 +75,19 @@ describe ReservasCasoDeUso do
       expect(reservas_cancelables.id).to eq 10
     end
   end
+
+  describe 'Cancelar reserva abierta' do
+    it 'cancelar_reserva_abierta llama al conector de reservas y cancela exitosamente' do
+      conector_api = instance_double('ConectorApiReservas')
+      reserva_id = 7
+
+      allow(conector_api).to receive(:cancelar_reserva_abierta)
+        .with(reserva_id, username)
+        .and_return(true)
+
+      caso_de_uso = described_class.new(conector_api)
+      resultado = caso_de_uso.cancelar_reserva_abierta(reserva_id, username)
+      expect(resultado).to be true
+    end
+  end
 end

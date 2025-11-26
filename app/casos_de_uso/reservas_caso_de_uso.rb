@@ -59,4 +59,8 @@ class ReservasCasoDeUso
   def obtener_reservas_recurrentes_cancelables_por_usuario(username)
     @api.reservas_recurrentes_cancelables_por_usuario(username)
   end
+
+  def cancelar_reserva_abierta(reserva_id, username)
+    @api.cancelar_reserva_abierta(reserva_id, username)
+  end
 end
