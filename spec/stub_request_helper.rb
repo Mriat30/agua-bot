@@ -51,15 +51,17 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
 
   def stub_inscripcion_reserva_abierta_exitosa(user_id, reserva_id, fecha_hora, usuarios_inscriptos, completa: true)
     stub_request(:post, "#{@api_url}/reservas")
-      .with(body: hash_including('tipo' => 'abierta', 'username' => user_id))
+      .with(body: hash_including('tipo' => 'inscribir_abierta', 'username' => user_id))
       .to_return(
         status: 201,
         body: {
-          id: reserva_id,
+          reserva_id:,
           mensaje: 'Inscripción en reserva abierta exitosa',
           cancha_id: '1',
           deporte: 'Futbol',
-          fecha_y_hora: fecha_hora,
+          fecha: fecha_hora.split(' ').first,
+          hora: fecha_hora.split(' ').last,
+          descripcion_cancha: 'Cancha Principal',
           completa:,
           usuarios_inscriptos:
         }.to_json,

@@ -163,33 +163,13 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     if respuesta.status == 201
       data = JSON.parse(respuesta.body)
       puts "Respuesta reserva exitosa: #{respuesta.body}"
-      construir_reserva_abierta(data)
+      reserva = construir_reserva_abierta(data)
+      puts "Reserva abierta construida: #{reserva.inspect}"
+      reserva
     end
   rescue Faraday::Error => e
     @logger&.error "Error de conexión al registrar reserva abierta: #{e.message}"
     raise StandardError
-  end
-
-  def construir_reserva_abierta(data)
-    fecha, hora = extraer_fecha_hora(data)
-    ReservaAbierta.new(
-      id: data['id'],
-      cancha: data['cancha_id'] || data['cancha'],
-      dia: fecha,
-      hora:,
-      deporte: data['deporte'],
-      usuarios_inscriptos: data['usuarios_inscriptos'] || [],
-      completa: data['completa'] || false
-    )
-  end
-
-  def extraer_fecha_hora(data)
-    if data['fecha_y_hora']
-      partes = data['fecha_y_hora'].split(' ')
-      [partes.first, partes.last]
-    else
-      [data['fecha'], data['hora']]
-    end
   end
 
   def obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)
@@ -253,7 +233,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     case respuesta.status
     when 200, 201
       data = JSON.parse(respuesta.body)
-      RespuestaReserva.new(:ok, data)
+      construir_reserva_abierta(data)
     when 409
       body = begin
         JSON.parse(respuesta.body)
@@ -282,6 +262,30 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   end
 
   private
+
+  def construir_reserva_abierta(data)
+    fecha, hora = extraer_fecha_hora(data)
+    ReservaAbierta.new(
+      id: data['id'] || data['reserva_id'],
+      cancha: data['cancha_id'] || data['cancha'],
+      dia: fecha,
+      hora:,
+      deporte: data['deporte'],
+      usuarios_inscriptos: data['usuarios_inscriptos'] || [],
+      descripcion_cancha: data['descripcion_cancha'],
+      completa: data['completa'] || false
+    )
+  end
+
+  def extraer_fecha_hora(data)
+    fecha_hora_str = data['fecha_hora'] || data['fecha_y_hora']
+    if fecha_hora_str
+      partes = fecha_hora_str.split(' ')
+      [partes.first, partes.last]
+    else
+      [data['fecha'], data['hora']]
+    end
+  end
 
   def construir_url_con_parametros(base_url, parametros)
     return base_url if parametros.empty?

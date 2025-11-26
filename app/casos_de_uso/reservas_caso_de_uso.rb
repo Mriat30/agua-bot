@@ -19,7 +19,11 @@ class ReservasCasoDeUso
   end
 
   def inscribirse_en_reserva_abierta(username, reserva_id, cancha_id, fecha, hora)
-    @api.inscribirse_en_reserva_abierta(username, reserva_id, cancha_id, fecha, hora)
+    reserva = @api.inscribirse_en_reserva_abierta(username, reserva_id, cancha_id, fecha, hora)
+
+    @servicio_notificaciones.notificar_reserva_abierta_completa(reserva) if reserva.is_a?(ReservaAbierta) && reserva.completa
+
+    reserva
   end
 
   def registrar_reserva(username, deporte, dia, hora, cancha_id)
@@ -37,7 +41,7 @@ class ReservasCasoDeUso
 
   def registrar_reserva_abierta(username, deporte, dia, hora, cancha_id)
     reserva_abierta = @api.registrar_reserva_abierta(username, deporte, dia, hora, cancha_id)
-
+    puts "Reserva abierta registrada: #{reserva_abierta.completa}"
     @servicio_notificaciones.notificar_reserva_abierta_completa(reserva_abierta) if reserva_abierta.completa
 
     reserva_abierta

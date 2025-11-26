@@ -49,8 +49,8 @@ describe 'Inscripción en reserva abierta' do # rubocop:disable RSpec/MultipleMe
     app.run_once
   end
 
-  xit 'bIRA1 - Cuando se completa una reserva abierta, notifica a todos los usuarios inscriptos' do # rubocop:disable RSpec/ExampleLength
-    fecha_reserva = (Date.today + 2).strftime('%d-%m-%Y')
+  it 'bIRA1 - Cuando se completa una reserva abierta, notifica a todos los usuarios inscriptos' do # rubocop:disable RSpec/ExampleLength
+    fecha_reserva = '28-11-2025'
     stub_helper.stub_reserva_abierta_disponible(1, '1', fecha_reserva, '18:00')
     stub_helper.stub_inscripcion_reserva_abierta_exitosa(user_id, 1, "#{fecha_reserva} 18:00", [user_id, user_id_2],
                                                          completa: true)
@@ -63,7 +63,7 @@ describe 'Inscripción en reserva abierta' do # rubocop:disable RSpec/MultipleMe
     when_i_send_keyboard_updates(token, 'Seleccione la cancha para inscribirse', 'inscripcion_cancha:Futbol:1')
     app.run_once
 
-    when_i_send_keyboard_updates(token, 'Seleccione el día para inscribirse', "inscripcion_dia:Futbol:1:#{(Date.today + 2).strftime('%d-%m-%Y')}")
+    when_i_send_keyboard_updates(token, 'Seleccione el día para inscribirse', 'inscripcion_dia:Futbol:1:28-11-2025')
     app.run_once
 
     when_i_send_keyboard_updates(token, 'Seleccione la reserva abierta', 'inscribir_reserva:1:1:28-11-2025:18:00')

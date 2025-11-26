@@ -11,6 +11,7 @@ describe ServicioNotificacion do
       reserva_abierta = double('ReservaAbierta', # rubocop:disable RSpec/VerifiedDoubles
                                deporte: 'Futbol',
                                cancha_id: '5',
+                               descripcion_cancha: 'Cancha Principal',
                                dia: '2024-12-01',
                                hora: '10:00',
                                usuarios_inscriptos: %w[user1 user2])

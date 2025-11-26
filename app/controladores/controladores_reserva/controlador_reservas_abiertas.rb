@@ -104,6 +104,11 @@ class ControladorReservasAbiertas < ControladorBase
       hora
     )
 
+    if resultado.is_a?(ReservaAbierta)
+      @vista.mostrar_inscripcion_exitosa(resultado.dia, resultado.hora)
+      return
+    end
+
     case resultado.status
     when :ok
       @vista.mostrar_inscripcion_exitosa(fecha, hora)
