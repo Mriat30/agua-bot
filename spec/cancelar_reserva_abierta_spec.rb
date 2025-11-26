@@ -89,12 +89,8 @@ describe 'Cancelar reserva abierta' do
 
   it 'bCRA1 - Cancelar una reserva abierta con más de 24 horas de anticipación es exitoso' do
     reserva = crear_reserva_abierta_cancelable(id: 1, dias_desde_hoy: 2)
-    stub_request(:get, "#{api_url}/usuarios/#{user_id}/reservas")
-      .with(query: { 'abierta' => 'true', 'cancelable' => 'true' })
-      .to_return(status: 200, body: [reserva].to_json, headers: { 'Content-Type' => 'application/json' })
-    stub_request(:patch, "#{api_url}/reservas/abiertas/1")
-      .with(body: { username: user_id }.to_json)
-      .to_return(status: 200, body: { mensaje: 'Reserva cancelada con éxito' }.to_json)
+    stub_helper.stub_request_get_reservas_abiertas_cancelables_exito(api_url, user_id, [reserva])
+    stub_helper.stub_request_patch_cancelar_reserva_abierta_exito_con_id(api_url, 1, user_id)
 
     navegar_hasta_menu_cancelar(token)
     seleccionar_cancelar_reserva_abierta(token)

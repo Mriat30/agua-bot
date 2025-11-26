@@ -662,19 +662,20 @@ class StubRequestHelper # rubocop:disable Metrics/ClassLength
       )
   end
 
-  def stub_request_get_reservas_abiertas_cancelables_exito(_api_url, _username, _reservas = [])
-    stub_request(:get, 'http://fake_url.com/usuarios/0000000000/reservas?abierta=true&cancelable=true')
-      .with(
-        headers: {
-          'Accept' => '*/*',
-          'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
-          'Content-Type' => 'application/json',
-          'User-Agent' => 'Faraday v2.7.4'
-        }
-      )
-      .to_return(status: 200, body: [
-        { 'id' => 1, 'deporte' => 'Futbol', 'cancha_id' => 1, 'fecha_hora' => '26-11-2025 18:00' },
-        { 'id' => 2, 'deporte' => 'Tenis', 'cancha_id' => 2, 'fecha_hora' => '27-11-2025 19:00' }
-      ].to_json, headers: { 'Content-Type' => 'application/json' })
+  def stub_request_get_reservas_abiertas_cancelables_exito(api_url, username, reservas = [])
+    reservas_default = [
+      { 'id' => 1, 'deporte' => 'Futbol', 'cancha_id' => 1, 'fecha_hora' => '26-11-2025 18:00' },
+      { 'id' => 2, 'deporte' => 'Tenis', 'cancha_id' => 2, 'fecha_hora' => '27-11-2025 19:00' }
+    ]
+
+    stub_request(:get, "#{api_url}/usuarios/#{username}/reservas")
+      .with(query: { 'abierta' => 'true', 'cancelable' => 'true' })
+      .to_return(status: 200, body: (reservas.empty? ? reservas_default : reservas).to_json, headers: { 'Content-Type' => 'application/json' })
+  end
+
+  def stub_request_patch_cancelar_reserva_abierta_exito_con_id(api_url, reserva_id, username)
+    stub_request(:patch, "#{api_url}/reservas/abiertas/#{reserva_id}")
+      .with(body: { username: }.to_json)
+      .to_return(status: 200, body: { mensaje: 'Reserva cancelada con éxito' }.to_json)
   end
 end

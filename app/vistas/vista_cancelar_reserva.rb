@@ -1,7 +1,7 @@
 require_relative 'vista_base'
 require 'time'
 
-class VistaReservas < VistaBase
+class VistaReservas < VistaBase # rubocop:disable Metrics/ClassLength
   def mostrar_opciones_cancelacion
     opciones = [
       [crear_boton('Cancelar reserva única', 'cancelar_reserva_unica')],
@@ -29,8 +29,8 @@ class VistaReservas < VistaBase
 
     reservas = reservas.reject { |r| r.estado == 'cancelada' }
 
-    opciones = Array(reservas).map do |reserva|
-      [crear_boton(texto_boton_para_reserva_recurrente(reserva), callback_data_para_reserva_recurrente(reserva))]
+    opciones = Array(reservas).map.with_index(1) do |reserva, index|
+      [crear_boton(texto_boton_detallado_para_reserva_recurrente(reserva, index), callback_data_para_reserva_recurrente(reserva))]
     end
 
     markup = crear_teclado(opciones)
@@ -44,7 +44,9 @@ class VistaReservas < VistaBase
   def mostrar_reservas_cancelables(reservas)
     return mostrar_reservas_cancelables_vacias if reservas.nil? || reservas.empty?
 
-    opciones = Array(reservas).map { |reserva| [crear_boton(texto_boton_para_reserva(reserva), callback_data_para_reserva(reserva))] }
+    opciones = Array(reservas).map.with_index(1) do |reserva, index|
+      [crear_boton(texto_boton_detallado_para_reserva(reserva, index), callback_data_para_reserva(reserva))]
+    end
     markup = crear_teclado(opciones)
     mandar_mensaje('Tus reservas:', reply_markup: markup)
   end
@@ -56,7 +58,9 @@ class VistaReservas < VistaBase
   def mostrar_reservas_abiertas_cancelables(reservas)
     return mostrar_reservas_abiertas_cancelables_vacias if reservas.nil? || reservas.empty?
 
-    opciones = Array(reservas).map { |reserva| [crear_boton(texto_boton_para_reserva(reserva), callback_data_para_reserva_abierta(reserva))] }
+    opciones = Array(reservas).map.with_index(1) do |reserva, index|
+      [crear_boton(texto_boton_detallado_para_reserva_abierta(reserva, index), callback_data_para_reserva_abierta(reserva))]
+    end
     markup = crear_teclado(opciones)
     mandar_mensaje('Tus reservas:', reply_markup: markup)
   end
@@ -79,8 +83,42 @@ class VistaReservas < VistaBase
     "#{reserva.deporte} - #{reserva.cancha_id} - #{fecha_formateada} #{hora_formateada}".strip
   end
 
+  def texto_boton_detallado_para_reserva(reserva, index)
+    datetime = reserva.fecha_y_hora
+    fecha = datetime ? datetime.strftime('%d/%m') : 'sin fecha'
+    hora = datetime ? datetime.strftime('%H:%M') : 'sin hora'
+
+    "#{index}. #{reserva.deporte} | #{fecha} #{hora}"
+  end
+
+  def texto_boton_detallado_para_reserva_abierta(reserva, index)
+    datetime = reserva.fecha_y_hora
+    fecha = datetime ? datetime.strftime('%d/%m') : 'sin fecha'
+    hora = datetime ? datetime.strftime('%H:%M') : 'sin hora'
+
+    "#{index}. 👥 #{reserva.deporte} | #{fecha} #{hora}"
+  end
+
   def texto_boton_para_reserva_recurrente(reserva)
     "#{reserva.deporte} - #{reserva.cancha_id} - #{reserva.dia_semana} #{reserva.hora}".strip
+  end
+
+  def texto_boton_detallado_para_reserva_recurrente(reserva, index)
+    dia = traducir_dia(reserva.turno.dia_semana)
+    "#{index}. 🔁 #{reserva.deporte} | #{dia} #{reserva.turno.hora}"
+  end
+
+  def traducir_dia(dia_ingles)
+    dias = {
+      'monday' => 'Lun',
+      'tuesday' => 'Mar',
+      'wednesday' => 'Mié',
+      'thursday' => 'Jue',
+      'friday' => 'Vie',
+      'saturday' => 'Sáb',
+      'sunday' => 'Dom'
+    }
+    dias[dia_ingles.to_s.downcase] || dia_ingles
   end
 
   def callback_data_para_reserva(reserva)
