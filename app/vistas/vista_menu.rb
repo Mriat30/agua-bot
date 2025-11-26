@@ -17,7 +17,8 @@ class VistaMenu < VistaBase
     botones = [
       [crear_boton('Único', 'reservar_unica')],
       [crear_boton('Recurrente', 'reservar_recurrente')],
-      [crear_boton('Abierta', 'reservar_abierta')]
+      [crear_boton('Abierta', 'reservar_abierta')],
+      [crear_boton('Inscribirme en reserva abierta', 'inscribirse_reserva_abierta')]
     ]
     markup = crear_teclado(botones)
 

@@ -34,6 +34,10 @@ class SistemaCancha
     @conector_api.horarios_disponibles_cancha_recurrente(cancha_id, dia)
   end
 
+  def obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)
+    @conector_api.obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)
+  end
+
   def horarios_disponibles_cancha_abierta(cancha_id, fecha)
     @conector_api.horarios_disponibles_cancha_abierta(cancha_id, fecha)
   end

@@ -164,7 +164,8 @@ def then_i_get_reservation_type_keyboard(token)
     inline_keyboard: [
       [{ 'text' => 'Único', 'callback_data' => 'reservar_unica' }],
       [{ 'text' => 'Recurrente', 'callback_data' => 'reservar_recurrente' }],
-      [{ 'text' => 'Abierta', 'callback_data' => 'reservar_abierta' }]
+      [{ 'text' => 'Abierta', 'callback_data' => 'reservar_abierta' }],
+      [{ 'text' => 'Inscribirme en reserva abierta', 'callback_data' => 'inscribirse_reserva_abierta' }]
     ]
   }.to_json
 
