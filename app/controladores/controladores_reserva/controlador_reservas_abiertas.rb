@@ -6,7 +6,7 @@ require_relative '../../parsers/reservas_abiertas_callback_parser'
 require_relative '../../servicios/servicio_notificacion'
 require 'date'
 
-class ControladorReservasAbiertas < ControladorBase
+class ControladorReservasAbiertas < ControladorBase # rubocop:disable Metrics/ClassLength
   include Routing
 
   def initialize(bot, mensaje)

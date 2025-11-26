@@ -1,6 +1,6 @@
 class Version
   MAYOR = 1
-  MINOR = 2
+  MINOR = 3
   PATCH = 2
 
   def self.current
