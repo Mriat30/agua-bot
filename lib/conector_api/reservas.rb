@@ -186,6 +186,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     respuesta.status == 200
   end
 
+  def reservas_abiertas_cancelables_por_usuario(username); end
+
   private
 
   def construir_url_con_parametros(base_url, parametros)

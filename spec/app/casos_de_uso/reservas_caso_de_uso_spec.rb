@@ -4,6 +4,7 @@ require_relative '../../../app/casos_de_uso/reservas_caso_de_uso'
 describe ReservasCasoDeUso do
   let(:username) { '1234567890' }
   let(:conector) { instance_double('ConectorApiReservas') }
+  let(:ahora) { DateTime.new(2024, 6, 1, 12, 0) }
 
   it 'reservar envia username, deporte, fecha y horario a la api y devuelve la reserva' do
     reserva = instance_double('Reserva', mensaje: 'Reserva registrada con Ã©xito', id: 42, cancha_id: 2,
@@ -33,8 +34,8 @@ describe ReservasCasoDeUso do
   end
 
   it 'obtener_reservas_cancelables devuelve las reservas que pueden ser canceladas' do
-    reservas = [instance_double('Reserva', id: 1, fecha_y_hora: DateTime.now + 2),
-                instance_double('Reserva', id: 3, fecha_y_hora: DateTime.now + 3)]
+    reservas = [instance_double('Reserva', id: 1, fecha_y_hora: ahora + 2),
+                instance_double('Reserva', id: 3, fecha_y_hora: ahora + 3)]
     allow(conector).to receive(:reservas_cancelables_por_usuario)
       .with(username)
       .and_return(reservas)
@@ -58,7 +59,7 @@ describe ReservasCasoDeUso do
     expect(resultado).to be true
   end
 
-  describe 'Obtener reservas recurrentes cancelables por usuario' do
+  describe 'Obtener reservas recurrentes cancelables por usuario' do # rubocop:disable RSpec/MultipleMemoizedHelpers
     let(:cancha) { instance_double('Cancha', id: '1', descripcion: 'Cancha 1', deporte: 'Futbol') }
     let(:usuario) { instance_double('Usuario', username:) }
     let(:turno) { instance_double('Turno', hora: '10:00', dia: 'Lunes') }
@@ -89,5 +90,18 @@ describe ReservasCasoDeUso do
       resultado = caso_de_uso.cancelar_reserva_abierta(reserva_id, username)
       expect(resultado).to be true
     end
+  end
+
+  it 'consultar reservas abiertas cancelables devuelve las reservas abiertas que pueden ser canceladas' do
+    reservas = [instance_double('Reserva', id: 11, fecha_y_hora: ahora + 2),
+                instance_double('Reserva', id: 12, fecha_y_hora: ahora + 3)]
+    allow(conector).to receive(:reservas_abiertas_cancelables_por_usuario)
+      .with(username)
+      .and_return(reservas)
+
+    caso_de_uso = described_class.new(conector)
+    reservas_cancelables = caso_de_uso.obtener_reservas_abiertas_cancelables_por_usuario(username)
+
+    expect(reservas_cancelables.map(&:id)).to contain_exactly(11, 12)
   end
 end

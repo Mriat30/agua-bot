@@ -5,7 +5,6 @@ require_relative '../stub_request_helper'
 describe ConectorApiReservas do
   let(:api_url) { 'http://fake_url.com' }
   let(:stub_request_helper) { StubRequestHelper.new(api_url) }
-
   let(:username) { '0000000000' }
 
   it 'llama a la api de reservas y devuelve los datos esperados de la reserva' do

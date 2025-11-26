@@ -23,7 +23,6 @@ describe 'Cancelar reserva abierta' do
     dado_que_estoy_registrado(token)
   end
 
-  # Helper para crear reservas abiertas cancelables
   def crear_reserva_abierta_cancelable(id:, dias_desde_hoy:, deporte: 'Futbol', hora: '18:00', cancha: 'Cancha 1')
     {
       'id' => id,
@@ -52,19 +51,16 @@ describe 'Cancelar reserva abierta' do
     app.run_once
   end
 
-  # Helper para seleccionar cancelar reserva abierta
   def seleccionar_cancelar_reserva_abierta(token)
     when_i_send_keyboard_updates(token, '¿Qué reserva deseas cancelar?', 'cancelar_reserva_abierta')
     app.run_once
   end
 
-  # Helper para cancelar una reserva abierta específica
   def cancelar_reserva_abierta_especifica(token, reserva_id)
     when_i_send_keyboard_updates(token, 'Tus reservas:', "cancelar_reserva_abierta:#{reserva_id}")
     app.run_once
   end
 
-  # Helper para verificar mensaje de Telegram
   def verificar_mensaje_telegram(token, texto_regex, debe_existir: true)
     expectation = expect(
       a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")

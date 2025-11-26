@@ -73,6 +73,10 @@ class ConectorApi
     @reservas.reservas_recurrentes_usuario(username)
   end
 
+  def reservas_abiertas_cancelables_por_usuario(username)
+    @reservas.reservas_abiertas_cancelables_por_usuario(username)
+  end
+
   private
 
   def format_fecha(fecha)
