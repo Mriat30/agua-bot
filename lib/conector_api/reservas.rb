@@ -81,6 +81,7 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   def construir_reserva(reserva_data)
     @logger&.debug "Construyendo reserva con datos: #{reserva_data.inspect}"
     fecha_y_hora = parsear_fecha(extraer_fecha_str(reserva_data), reserva_data)
+    cancha = Cancha.new(reserva_data['cancha_id'] || reserva_data['cancha'], reserva_data['descripcion_cancha'], reserva_data['deporte'])
 
     Reserva.new(
       reserva_data['id'],
@@ -89,7 +90,8 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       reserva_data['cancha_id'] || reserva_data['cancha'],
       fecha_y_hora,
       reserva_data['descripcion_cancha'],
-      reserva_data['estado']
+      reserva_data['estado'],
+      cancha
     )
   end
 
@@ -186,7 +188,20 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     respuesta.status == 200
   end
 
-  def reservas_abiertas_cancelables_por_usuario(username); end
+  def reservas_abiertas_cancelables_por_usuario(username)
+    @logger&.debug "Obteniendo reservas abiertas cancelables para usuario #{username}"
+    url_base = "#{@api_url}/usuarios/#{username}/reservas"
+    params = {
+      'abierta' => 'true',
+      'cancelable' => 'true'
+    }
+
+    url = construir_url_con_parametros(url_base, params)
+    respuesta = hacer_request_reservas(url)
+
+    datos = JSON.parse(respuesta.body)
+    Array(datos).map { |reserva_data| construir_reserva(reserva_data) }
+  end
 
   private
 

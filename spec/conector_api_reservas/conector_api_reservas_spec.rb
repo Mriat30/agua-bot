@@ -184,5 +184,19 @@ describe ConectorApiReservas do
         ).to have_been_made.once
       end
     end
+
+    it 'consultar por reservas abiertas cancelables por usuario llama a la api y devuelve las reservas abiertas cancelables' do
+      stub_request_helper.stub_request_get_reservas_abiertas_cancelables_exito(api_url, username)
+      resultado = described_class.new(api_url, nil)
+      reservas = resultado.reservas_abiertas_cancelables_por_usuario(username)
+
+      expect(reservas.size).to eq(2)
+      expect(reservas.first.cancha.deporte).to eq('Futbol')
+
+      expect(
+        a_request(:get, "#{api_url}/usuarios/#{username}/reservas")
+          .with(query: { 'cancelable' => 'true', 'abierta' => 'true' })
+      ).to have_been_made.once
+    end
   end
 end
