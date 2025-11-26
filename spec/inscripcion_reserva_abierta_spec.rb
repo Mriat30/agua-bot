@@ -2,11 +2,11 @@ require 'spec_helper'
 require_relative 'stub_request_helper'
 require_relative 'bot_client_spec'
 
-describe 'Inscripción en reserva abierta' do
+describe 'Inscripción en reserva abierta' do # rubocop:disable RSpec/MultipleMemoizedHelpers
   let(:api_url) { 'http://fake_url.com' }
   let(:stub_helper) { StubRequestHelper.new(api_url) }
   let(:user_id) { '141733544' }
-  let(:user_id_2) { '987654321' }
+  let(:user_id_2) { '987654321' } # rubocop:disable Naming/VariableNumber
   let(:token) { 'fake_token' }
   let(:app) { BotClient.new(token) }
 
@@ -34,7 +34,7 @@ describe 'Inscripción en reserva abierta' do
     end
   end
 
-  xit 'bIRA1 - Cuando se completa una reserva abierta, notifica a todos los usuarios inscritos' do
+  xit 'bIRA1 - Cuando se completa una reserva abierta, notifica a todos los usuarios inscritos' do # rubocop:disable RSpec/ExampleLength
     # Stub para inscripción que completa la reserva
     stub_request(:post, "#{api_url}/reservas/abiertas/1/inscribirse")
       .with(body: { username: user_id }.to_json)
@@ -61,7 +61,7 @@ describe 'Inscripción en reserva abierta' do
     verificar_mensaje_telegram(token, /18:00/i)
   end
 
-  xit 'bIRA2 - Cuando me inscribo pero NO se completa la reserva, NO notifica' do
+  xit 'bIRA2 - Cuando me inscribo pero NO se completa la reserva, NO notifica' do # rubocop:disable RSpec/ExampleLength
     # Stub para inscripción que NO completa la reserva
     stub_request(:post, "#{api_url}/reservas/abiertas/1/inscribirse")
       .with(body: { username: user_id }.to_json)

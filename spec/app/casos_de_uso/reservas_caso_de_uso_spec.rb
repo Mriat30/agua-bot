@@ -107,7 +107,7 @@ describe ReservasCasoDeUso do
   end
 
   describe 'Notificar a usuarios inscritos en reserva abierta' do
-    it 'inscribir_en_reserva_abierta llama al conector de reservas y devuelve el resultado de la inscripción' do
+    it 'inscribir_en_reserva_abierta llama al conector de reservas y devuelve el resultado de la inscripción' do # rubocop:disable RSpec/ExampleLength
       conector_api = instance_double('ConectorApiReservas')
       usuario_creador = instance_double('Usuario', username: 'creador_reserva')
       usuarios_inscriptos = [instance_double('Usuario', username: 'user1'),
