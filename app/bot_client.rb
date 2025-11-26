@@ -36,13 +36,23 @@ class BotClient
   def run_once
     run_client do |bot|
       bot.fetch_updates do |message|
-        @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
+        @logger.debug "From: @#{message.from.username}, message: #{format_message(message)}"
         @manejador.handle(bot, message)
       end
     end
   end
 
   private
+
+  def format_message(message)
+    if message.is_a?(Telegram::Bot::Types::CallbackQuery)
+      "callback_query(data: #{message.data})"
+    elsif message.is_a?(Telegram::Bot::Types::Message)
+      "message(text: #{message.text})"
+    else
+      message.class.name
+    end
+  end
 
   def run_client(&block)
     Telegram::Bot::Client.run(@token, logger: @logger) { |bot| block.call bot }
@@ -57,7 +67,7 @@ class BotClient
                        end
       Thread.current[:cid] = correlation_id
       SemanticLogger.tagged(correlation_id) do
-        @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
+        @logger.debug "From: @#{message.from.username}, message: #{format_message(message)}"
         @manejador.handle(bot, message)
       end
     rescue StandardError => e
