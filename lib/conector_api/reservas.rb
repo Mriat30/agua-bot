@@ -78,18 +78,16 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
     )
   end
 
-  def construir_reserva(reserva_data) # rubocop:disable Metrics/AbcSize
+  def construir_reserva(reserva_data)
     @logger&.debug "Construyendo reserva con datos: #{reserva_data.inspect}"
     fecha_y_hora = parsear_fecha(extraer_fecha_str(reserva_data), reserva_data)
     cancha = Cancha.new(reserva_data['cancha_id'] || reserva_data['cancha'], reserva_data['descripcion_cancha'], reserva_data['deporte'])
+    usuario = Usuario.new(reserva_data['usuario'] || reserva_data['username'])
 
     Reserva.new(
       reserva_data['id'],
-      reserva_data['usuario'] || reserva_data['username'],
-      reserva_data['deporte'],
-      reserva_data['cancha_id'] || reserva_data['cancha'],
+      usuario,
       fecha_y_hora,
-      reserva_data['descripcion_cancha'],
       reserva_data['estado'],
       cancha
     )
