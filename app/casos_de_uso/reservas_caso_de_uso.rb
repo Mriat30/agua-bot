@@ -48,6 +48,13 @@ class ReservasCasoDeUso
     []
   end
 
+  def obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)
+    @api.obtener_reservas_abiertas_en_cancha_y_fecha(
+      cancha_id,
+      fecha.strftime('%d-%m-%Y')
+    )
+  end
+
   def cancelar_reserva(reserva_id, username)
     @api.cancelar_reserva(reserva_id, username)
   end

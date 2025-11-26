@@ -2,6 +2,7 @@ require_relative 'controlador_base'
 require_relative 'controladores_reserva/controlador_crear_reservas'
 require_relative 'controladores_reserva/controlador_mis_reservas'
 require_relative 'controladores_reserva/controlador_cancelar_reserva'
+require_relative 'controladores_reserva/controlador_reservas_abiertas'
 require_relative 'controlador_reputacion'
 require_relative '../vistas/vista_menu'
 
@@ -35,8 +36,12 @@ class ControladorMenu < ControladorBase
 
     when 'reservar_recurrente'
       ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_recurrente
+
     when 'reservar_abierta'
       ControladorCrearReserva.new(bot, mensaje).iniciar_flujo_abierta
+
+    when 'inscribirse_reserva_abierta'
+      ControladorReservasAbiertas.new(bot, mensaje).iniciar_flujo_inscripcion
     end
   end
 

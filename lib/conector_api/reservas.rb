@@ -165,15 +165,29 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
 
   def obtener_reservas_abiertas_en_cancha_y_fecha(cancha_id, fecha)
     url = "#{@api_url}/reservas/abiertas?cancha_id=#{cancha_id}&fecha=#{fecha}"
-    @logger&.debug "Obteniendo reservas abiertas en cancha #{cancha_id} para fecha #{fecha}"
     respuesta = hacer_request_reservas(url)
-    if respuesta.status == 200
-      datos = JSON.parse(respuesta.body)
-      Array(datos).map { |reserva_data| construir_reserva(reserva_data) }
-    else
-      @logger&.error "Error al obtener reservas abiertas: status #{respuesta.status}"
-      []
+    return [] unless respuesta.status == 200
+
+    datos = JSON.parse(respuesta.body)
+
+    # Caso Swagger: { "horarios_disponibles": ["16:00"] }
+    if datos.is_a?(Hash) && datos.key?('horarios_disponibles')
+      # Convertir los horarios a la estructura esperada
+      return datos['horarios_disponibles'].map do |hora|
+        {
+          id: nil, # No tenemos ID de reserva aún
+          hora: Time.parse("#{fecha} #{hora}"),
+          lugares_disponibles: 10, # Valor por defecto o consultar a la API
+          deporte: nil,
+          cancha_id:
+        }
+      end
     end
+
+    # Si es un array, asumimos que el backend sí envió reservas completas
+    return datos.map { |reserva_data| construir_reserva(reserva_data) } if datos.is_a?(Array)
+
+    []
   end
 
   def cancelar_reserva_abierta(reserva_id, username)
@@ -249,7 +263,11 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
   end
 
   def extraer_fecha_str(reserva_data)
-    reserva_data['fecha_hora'] || reserva_data['fecha_y_hora'] || (reserva_data['fecha'] && reserva_data['hora'] ? "#{reserva_data['fecha']} #{reserva_data['hora']}" : nil)
+    return nil unless reserva_data.is_a?(Hash)
+
+    reserva_data['fecha_hora'] ||
+      reserva_data['fecha_y_hora'] ||
+      (reserva_data['fecha'] && reserva_data['hora'] ? "#{reserva_data['fecha']} #{reserva_data['hora']}" : nil)
   end
 
   def parsear_fecha(fecha_str, reserva_data)
@@ -389,5 +407,10 @@ class ConectorApiReservas # rubocop:disable Metrics/ClassLength
       req.headers['X-API-KEY'] = ENV['AGUA_API_KEY']
       req.body = body.to_json
     end
+  end
+
+  def obtener_hora(reserva_data)
+    hora_str = reserva_data['fecha_y_hora'] || reserva_data['fecha_hora'] || reserva_data['hora']
+    Time.parse(hora_str)
   end
 end
