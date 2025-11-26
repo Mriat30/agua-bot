@@ -1,8 +1,9 @@
 require_relative '../modelos/reserva'
 
 class ReservasCasoDeUso
-  def initialize(conector_api)
+  def initialize(conector_api, servicio_notificaciones = nil)
     @api = conector_api
+    @servicio_notificaciones = servicio_notificaciones
   end
 
   def obtener_reservas_usuario(username)
@@ -31,7 +32,9 @@ class ReservasCasoDeUso
   end
 
   def registrar_reserva_abierta(username, deporte, dia, hora, cancha_id)
-    @api.registrar_reserva_abierta(username, deporte, dia, hora, cancha_id)
+    reserva_abierta = @api.registrar_reserva_abierta(username, deporte, dia, hora, cancha_id)
+    @servicio_notificaciones&.notificar_reserva_abierta_completa(reserva_abierta)
+    reserva_abierta
   rescue StandardError => e
     puts "ERROR en registrar_reserva_abierta: #{e.message}"
     false

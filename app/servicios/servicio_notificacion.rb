@@ -1,0 +1,35 @@
+require 'telegram/bot'
+
+class ServicioNotificacion
+  def initialize(bot)
+    @bot = bot
+  end
+
+  def notificar_reserva_abierta_completa(usuarios_inscriptos, reserva_info)
+    mensaje = construir_mensaje_reserva_completa(reserva_info)
+
+    usuarios_inscriptos.each do |username|
+      enviar_notificacion(username, mensaje)
+    end
+  end
+
+  private
+
+  def construir_mensaje_reserva_completa(reserva_info)
+    "🎉 ¡La reserva abierta está completa!\n\n" \
+    "⚽ Deporte: #{reserva_info[:deporte]}\n" \
+    "🏟️ Cancha: #{reserva_info[:cancha_id]}\n" \
+    "📅 Fecha: #{reserva_info[:fecha]}\n" \
+    "🕒 Hora: #{reserva_info[:hora]}\n\n" \
+    '¡Nos vemos en la cancha!'
+  end
+
+  def enviar_notificacion(username, mensaje)
+    @bot.api.send_message(
+      chat_id: username,
+      text: mensaje
+    )
+  rescue StandardError => e
+    puts "Error al enviar notificación a #{username}: #{e.message}"
+  end
+end

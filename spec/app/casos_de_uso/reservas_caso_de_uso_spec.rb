@@ -5,6 +5,7 @@ describe ReservasCasoDeUso do
   let(:username) { '1234567890' }
   let(:conector) { instance_double('ConectorApiReservas') }
   let(:ahora) { DateTime.new(2024, 6, 1, 12, 0) }
+  let(:servicio_notificaciones) { instance_double('ServicioNotificaciones') }
 
   it 'reservar envia username, deporte, fecha y horario a la api y devuelve la reserva' do
     reserva = instance_double('Reserva', mensaje: 'Reserva registrada con Ã©xito', id: 42, cancha_id: 2,
@@ -103,5 +104,27 @@ describe ReservasCasoDeUso do
     reservas_cancelables = caso_de_uso.obtener_reservas_abiertas_cancelables_por_usuario(username)
 
     expect(reservas_cancelables.map(&:id)).to contain_exactly(11, 12)
+  end
+
+  describe 'Notificar a usuarios inscritos en reserva abierta' do
+    it 'inscribir_en_reserva_abierta llama al conector de reservas y devuelve el resultado de la inscripción' do
+      conector_api = instance_double('ConectorApiReservas')
+      usuario_creador = instance_double('Usuario', username: 'creador_reserva')
+      usuarios_inscriptos = [instance_double('Usuario', username: 'user1'),
+                             instance_double('Usuario', username: 'user2')]
+      reserva_abierta = instance_double('ReservaAbierta', status: :ok)
+
+      expect(servicio_notificaciones).to receive(:notificar_reserva_abierta_completa).with(reserva_abierta).once
+      allow(conector_api).to receive(:registrar_reserva_abierta)
+        .with(usuario_creador.username, 'Futbol', ahora, ahora.to_time, '1')
+        .and_return(reserva_abierta)
+      allow(reserva_abierta).to receive(:usuarios_inscriptos)
+        .and_return(usuarios_inscriptos)
+      allow(servicio_notificaciones).to receive(:notificar_reserva_abierta_completa)
+
+      caso_de_uso = described_class.new(conector_api, servicio_notificaciones)
+      resultado = caso_de_uso.registrar_reserva_abierta(usuario_creador.username, 'Futbol', ahora, ahora.to_time, '1')
+      expect(resultado.status).to eq :ok
+    end
   end
 end
